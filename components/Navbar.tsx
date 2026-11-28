@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "next-auth/react";
-import { Menu, X, Zap } from "lucide-react";
+import { Menu, Search, X, Zap } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -50,6 +50,25 @@ export function Navbar({ session }: { session: NavSession }) {
         </div>
 
         <div className="hidden items-center gap-2 md:flex">
+          {/* Search: kotak input di layar lebar, ikon di tablet */}
+          <form action="/search" method="get" role="search" className="relative hidden lg:block">
+            <Search size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              name="q"
+              placeholder="Cari creator…"
+              aria-label="Cari creator"
+              maxLength={60}
+              className="h-9 w-44 rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-2 text-sm text-slate-900 placeholder:text-slate-400 focus:w-56 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+            />
+          </form>
+          <Link
+            href="/search"
+            aria-label="Cari creator"
+            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+          >
+            <Search size={18} />
+          </Link>
           {session ? (
             <>
               <Link href="/wallet" className={buttonClasses("outline", "sm")}>
@@ -82,14 +101,19 @@ export function Navbar({ session }: { session: NavSession }) {
           )}
         </div>
 
-        {/* Mobile toggle */}
-        <button
-          className="rounded-lg p-2 hover:bg-slate-100 md:hidden"
-          onClick={() => setOpen((v) => !v)}
-          aria-label="Menu"
-        >
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        {/* Mobile: search + toggle */}
+        <div className="flex items-center gap-1 md:hidden">
+          <Link href="/search" aria-label="Cari creator" className="rounded-lg p-2 hover:bg-slate-100">
+            <Search size={20} />
+          </Link>
+          <button
+            className="rounded-lg p-2 hover:bg-slate-100"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Menu"
+          >
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile menu */}
