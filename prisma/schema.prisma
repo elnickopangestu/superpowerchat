@@ -1,0 +1,134 @@
+// Superpowerchat — schema aktif untuk development lokal (SQLite).
+// Untuk produksi (Supabase / Neon): salin prisma/schema.postgres.prisma
+// menjadi prisma/schema.prisma lalu jalankan `npx prisma db push`.
+// SEMUA MODEL DI BAWAH SAMA PERSIS untuk kedua provider.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  username      String    @unique
+  name          String
+  passwordHash  String? // untuk login email+password (login Google tidak pakai)
+  avatarUrl     String?
+  bio           String?
+  role          String    @default("USER") // USER, ADMIN
+  category      String    @default("LAINNYA") // GAMING, MASAK, EDUKASI, MUSIK, BISNIS, LAINNYA
+
+  // KYC & Verifikasi
+  kycStatus     String    @default("NONE") // NONE, PENDING, VERIFIED, REJECTED
+  ktpNumber     String?
+  ktpPhotoUrl   String?
+  selfieUrl     String?
+  bankName      String?
+  bankAccount   String?
+  bankHolder    String? // Harus sama dengan nama KTP
+
+  // Level
+  isVerified    Boolean   @default(false) // Centang Biru
+  isPro         Boolean   @default(false)
+  proUntil      DateTime?
+
+  // Harga - BEBAS
+  chatPrice        Int     @default(10000) // Minimal 1000, Maksimal tidak ada
+  supportPagePrice Int     @default(10000)
+  supportPageBanner String?
+  supportPageColor  String? @default("#1E90FF")
+
+  // Kredit - SEMUA HANYA DATABASE
+  kreditTersedia Int    @default(0)
+  kreditTerkunci Int    @default(0)
+
+  // Statistik
+  totalEarned        Int     @default(0)
+  totalSupported     Int     @default(0)
+  responseRate       Float   @default(100)
+  avgResponseMinutes Int     @default(0)
+  rating             Float   @default(5.0)
+  ratingCount        Int     @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  supportsSent     Support[]       @relation("Sender")
+  supportsReceived Support[]       @relation("Receiver")
+  ledgers          Ledger[]
+  globalSupports   GlobalSupport[]
+
+  @@index([category])
+  @@index([isPro])
+}
+
+model Support {
+  id              String    @id @default(cuid())
+  senderId        String
+  sender          User      @relation("Sender", fields: [senderId], references: [id])
+  receiverId      String
+  receiver        User      @relation("Receiver", fields: [receiverId], references: [id])
+  type            String // PERSONAL_CHAT, SUPPORT_PAGE, GLOBAL_SUPPORT
+  message         String // Max 500 karakter
+  amount          Int // Harga Support, minimal 1000
+  feeAmount       Int // 20% dari amount
+  creatorAmount   Int // 80% dari amount
+  status          String    @default("WAITING") // WAITING, REPLIED, EXPIRED, REFUNDED
+  replyMessage    String?
+  repliedAt       DateTime?
+  expiresAt       DateTime // createdAt + 24 jam
+  rating          Int?
+  globalSupportId String?
+  globalSupport   GlobalSupport? @relation(fields: [globalSupportId], references: [id])
+  createdAt       DateTime  @default(now())
+
+  @@index([senderId, status])
+  @@index([receiverId, status])
+  @@index([expiresAt, status])
+  @@index([globalSupportId])
+}
+
+model GlobalSupport {
+  id               String    @id @default(cuid())
+  creatorId        String
+  creator          User      @relation(fields: [creatorId], references: [id])
+  totalBudget      Int
+  perCreatorAmount Int
+  targetCount      Int
+  targetCategory   String? // ALL, GAMING, MASAK, EDUKASI, MUSIK, BISNIS, PRO_ONLY, RANDOM
+  message          String
+  totalReplied     Int       @default(0)
+  totalExpired     Int       @default(0)
+  totalRefunded    Int       @default(0)
+  supports         Support[]
+  createdAt        DateTime  @default(now())
+}
+
+model Ledger {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  type         String // TOPUP, WITHDRAW, SUPPORT_SENT, SUPPORT_RECEIVED, FEE, REFUND, PRO_PAYMENT
+  amount       Int // + atau - , contoh: -50000, +40000, +10000
+  balanceAfter Int
+  description  String
+  referenceId  String? // ID Support / GlobalSupport
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model ProSubscription {
+  id              String   @id @default(cuid())
+  userId          String
+  amount          Int      @default(50000)
+  status          String // ACTIVE, EXPIRED, FAILED
+  startAt         DateTime
+  endAt           DateTime
+  dokuRecurringId String?
+  createdAt       DateTime @default(now())
+}

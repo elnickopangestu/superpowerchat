@@ -1,0 +1,9 @@
+{
+  "buildCommand": "cp prisma/schema.postgres.prisma prisma/schema.prisma && npm run build",
+  "crons": [
+    {
+      "path": "/api/cron/expired",
+      "schedule": "*/5 * * * *"
+    }
+  ]
+}
