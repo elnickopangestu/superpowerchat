@@ -13,8 +13,8 @@ export const dynamic = "force-dynamic";
  * Balas non-200 hanya bila perlu dicoba ulang oleh Xendit.
  */
 export async function POST(req: Request) {
-  if (!xenditEnabled()) return NextResponse.json({ error: "Gateway tidak aktif." }, { status: 503 });
-  if (!verifyCallbackToken(req.headers.get("x-callback-token"))) {
+  if (!(await xenditEnabled())) return NextResponse.json({ error: "Gateway tidak aktif." }, { status: 503 });
+  if (!(await verifyCallbackToken(req.headers.get("x-callback-token")))) {
     return NextResponse.json({ error: "Token tidak valid." }, { status: 401 });
   }
   const body = (await req.json().catch(() => null)) as { data?: { payment_session_id?: string; reference_id?: string } } | null;

@@ -13,10 +13,10 @@ export const dynamic = "force-dynamic";
  * Balas non-200 hanya bila perlu dicoba ulang oleh Midtrans.
  */
 export async function POST(req: Request) {
-  if (!midtransEnabled()) return NextResponse.json({ error: "Gateway tidak aktif." }, { status: 503 });
+  if (!(await midtransEnabled())) return NextResponse.json({ error: "Gateway tidak aktif." }, { status: 503 });
   const n = (await req.json().catch(() => null)) as MidtransStatus | null;
   if (!n || typeof n.order_id !== "string") return NextResponse.json({ error: "Payload tidak valid." }, { status: 400 });
-  if (!verifySignature(n)) return NextResponse.json({ error: "Tanda tangan tidak valid." }, { status: 401 });
+  if (!(await verifySignature(n))) return NextResponse.json({ error: "Tanda tangan tidak valid." }, { status: 401 });
 
   const id = idFromOrderId(n.order_id);
   const order = id ? await db.paymentOrder.findUnique({ where: { id }, select: { id: true } }) : null;

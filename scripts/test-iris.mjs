@@ -20,6 +20,7 @@ const payouts = new Map(); // ref -> { status, amount, notes, idem }
 const seen = { creates: [], approves: [] };
 const knob = { create: "ok", holderName: "ANDI KURNIA" };
 let seq = 0;
+const RUN = Date.now().toString(36); // nomor referensi unik per run (DB lokal menyimpan payout dari run sebelumnya)
 const mock = http.createServer((req, res) => {
   const send = (code, obj) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(obj)); };
   const auth = req.headers.authorization || "";
@@ -42,7 +43,7 @@ const mock = http.createServer((req, res) => {
       seen.creates.push({ ...it, idem: req.headers["x-idempotency-key"] });
       if (knob.create === "reject") return send(422, { error_message: "beneficiary account invalid" });
       if (knob.create === "error500") return send(500, { error: "boom" });
-      const ref = "ref" + ++seq;
+      const ref = "ref" + RUN + "-" + ++seq;
       payouts.set(ref, { status: "queued", amount: it.amount, notes: it.notes });
       return send(201, { payouts: [{ status: "queued", reference_no: ref }] });
     }

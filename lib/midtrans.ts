@@ -1,17 +1,18 @@
 // Klien Midtrans (Snap + Status API). Aktif hanya bila MIDTRANS_SERVER_KEY diisi.
 // Tanpa kunci, aplikasi memakai mock top up lama (langsung berhasil) supaya pengembangan lokal tetap jalan.
 import crypto from "crypto";
+import { getCreds } from "@/lib/credentials";
 
-export const midtransEnabled = () => !!process.env.MIDTRANS_SERVER_KEY;
-const serverKey = () => process.env.MIDTRANS_SERVER_KEY || "";
-const isProd = () => process.env.MIDTRANS_IS_PRODUCTION === "true";
+// Kunci dibaca dari panel admin (/admin/api), cadangannya env. URL dasar boleh diganti lewat env (uji lokal).
+export const midtransEnabled = async () => (await getCreds()).has("midtrans.serverKey");
+const isProd = (c: { get: (id: string) => string }) => c.get("midtrans.isProduction") === "true";
 
 // URL dasar bisa diganti lewat env (dipakai uji lokal dengan server Midtrans tiruan).
-const snapBase = () =>
-  process.env.MIDTRANS_SNAP_URL || (isProd() ? "https://app.midtrans.com/snap/v1" : "https://app.sandbox.midtrans.com/snap/v1");
-const apiBase = () =>
-  process.env.MIDTRANS_API_URL || (isProd() ? "https://api.midtrans.com/v2" : "https://api.sandbox.midtrans.com/v2");
-const authHeader = () => "Basic " + Buffer.from(serverKey() + ":").toString("base64");
+const snapBase = (prod: boolean) =>
+  process.env.MIDTRANS_SNAP_URL || (prod ? "https://app.midtrans.com/snap/v1" : "https://app.sandbox.midtrans.com/snap/v1");
+const apiBase = (prod: boolean) =>
+  process.env.MIDTRANS_API_URL || (prod ? "https://api.midtrans.com/v2" : "https://api.sandbox.midtrans.com/v2");
+const authHeader = (key: string) => "Basic " + Buffer.from(key + ":").toString("base64");
 
 /** order_id yang dikirim ke Midtrans = "SPC-" + id PaymentOrder. */
 export const orderIdFor = (id: string) => `SPC-${id}`;
@@ -28,10 +29,11 @@ export type MidtransStatus = {
   signature_key?: string;
 };
 
-async function call(url: string, init: RequestInit) {
-  const res = await fetch(url, {
+async function call(url: (prod: boolean) => string, init: RequestInit) {
+  const c = await getCreds();
+  const res = await fetch(url(isProd(c)), {
     ...init,
-    headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: authHeader(), ...(init.headers || {}) },
+    headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: authHeader(c.get("midtrans.serverKey")), ...(init.headers || {}) },
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
   });
@@ -41,8 +43,8 @@ async function call(url: string, init: RequestInit) {
 
 /** Buat transaksi Snap; pengguna diarahkan ke redirectUrl untuk memilih metode dan membayar. */
 export async function createSnap(p: { orderId: string; amount: number; finishUrl: string }) {
-  const enabled = (process.env.MIDTRANS_ENABLED_PAYMENTS || "").split(",").map((s) => s.trim()).filter(Boolean);
-  const r = await call(`${snapBase()}/transactions`, {
+  const enabled = ((await getCreds()).get("midtrans.enabledPayments") || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const r = await call((prod) => `${snapBase(prod)}/transactions`, {
     method: "POST",
     body: JSON.stringify({
       transaction_details: { order_id: p.orderId, gross_amount: p.amount },
@@ -62,7 +64,7 @@ export async function createSnap(p: { orderId: string; amount: number; finishUrl
 
 /** Ambil status transaksi langsung dari Midtrans (sumber kebenaran, bukan isi notifikasi). */
 export async function getStatus(orderId: string): Promise<MidtransStatus | null> {
-  const r = await call(`${apiBase()}/${encodeURIComponent(orderId)}/status`, { method: "GET" });
+  const r = await call((prod) => `${apiBase(prod)}/${encodeURIComponent(orderId)}/status`, { method: "GET" });
   if (!r.ok) throw new Error(`Midtrans status HTTP ${r.status}`);
   // Midtrans membalas HTTP 200 dengan status_code "404" bila order belum punya transaksi (belum memilih metode).
   if (String(r.json?.status_code) === "404") return null;
@@ -70,9 +72,9 @@ export async function getStatus(orderId: string): Promise<MidtransStatus | null>
 }
 
 /** signature_key = SHA512(order_id + status_code + gross_amount + serverKey). */
-export function verifySignature(n: MidtransStatus): boolean {
+export async function verifySignature(n: MidtransStatus): Promise<boolean> {
   if (!n.order_id || !n.status_code || !n.gross_amount || !n.signature_key) return false;
-  const expected = crypto.createHash("sha512").update(n.order_id + n.status_code + n.gross_amount + serverKey()).digest("hex");
+  const expected = crypto.createHash("sha512").update(n.order_id + n.status_code + n.gross_amount + (await getCreds()).get("midtrans.serverKey")).digest("hex");
   const a = Buffer.from(expected);
   const b = Buffer.from(String(n.signature_key));
   return a.length === b.length && crypto.timingSafeEqual(a, b);
@@ -87,4 +89,18 @@ export function mapStatus(s: MidtransStatus): "PAID" | "PENDING" | "FAILED" | "E
   if (t === "deny" || t === "cancel" || t === "failure") return "FAILED";
   if (t === "expire") return "EXPIRED";
   return "IGNORE"; // refund, partial_refund, chargeback: ditangani manual oleh admin
+}
+
+/** Tes koneksi (hanya baca): status order fiktif. 404 = kunci diterima, 401 = kunci salah. */
+export async function ping(): Promise<{ ok: boolean; message: string }> {
+  if (!(await midtransEnabled())) return { ok: false, message: "Server key Midtrans belum diisi." };
+  try {
+    const r = await call((prod) => `${apiBase(prod)}/SPC-CONNECTION-TEST/status`, { method: "GET" });
+    const code = String(r.json?.status_code ?? r.status);
+    if (r.status === 401 || code === "401") return { ok: false, message: "Ditolak: server key Midtrans salah (atau mode sandbox/produksi tidak cocok)." };
+    if (r.status === 404 || code === "404" || r.ok) return { ok: true, message: "Kunci Midtrans diterima." };
+    return { ok: false, message: `Midtrans membalas HTTP ${r.status}.` };
+  } catch (e) {
+    return { ok: false, message: `Midtrans tidak terjangkau: ${e instanceof Error ? e.message : "error"}` };
+  }
 }

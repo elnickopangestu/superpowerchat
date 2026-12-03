@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/prisma";
 import { applyPayoutDetail } from "@/lib/payouts";
 import { getPayout, irisEnabled } from "@/lib/iris";
+import { getCreds } from "@/lib/credentials";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +12,8 @@ export const dynamic = "force-dynamic";
  * Bila IRIS_WEBHOOK_TOKEN diisi, URL wajib memuat ?token=... yang sama (lapisan tambahan).
  */
 export async function POST(req: Request) {
-  if (!irisEnabled()) return NextResponse.json({ error: "Gateway tidak aktif." }, { status: 503 });
-  const expected = process.env.IRIS_WEBHOOK_TOKEN;
+  if (!(await irisEnabled())) return NextResponse.json({ error: "Gateway tidak aktif." }, { status: 503 });
+  const expected = (await getCreds()).get("iris.webhookToken");
   if (expected && new URL(req.url).searchParams.get("token") !== expected) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

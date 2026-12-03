@@ -5,10 +5,12 @@
 // Daftar status Iris yang dipakai di sini belum diverifikasi dari dokumentasi resmi; status yang tidak dikenal
 // TIDAK pernah menyelesaikan atau me-refund payout (lihat mapPayoutStatus).
 
-export const irisEnabled = () => !!process.env.IRIS_CREATOR_KEY;
-const isProd = () => process.env.IRIS_IS_PRODUCTION === "true";
-const base = () =>
-  process.env.IRIS_API_URL || (isProd() ? "https://app.midtrans.com/iris/api/v1" : "https://app.sandbox.midtrans.com/iris/api/v1");
+import { getCreds } from "@/lib/credentials";
+
+// Kunci dibaca dari panel admin (/admin/api), cadangannya env.
+export const irisEnabled = async () => (await getCreds()).has("iris.creatorKey");
+const base = (prod: boolean) =>
+  process.env.IRIS_API_URL || (prod ? "https://app.midtrans.com/iris/api/v1" : "https://app.sandbox.midtrans.com/iris/api/v1");
 const basic = (key: string) => "Basic " + Buffer.from(key + ":").toString("base64");
 
 /** definitive=true: Iris jelas menolak (tidak ada payout dibuat). false: hasil tidak pasti (timeout, 5xx, jaringan). */
@@ -19,14 +21,15 @@ export class IrisError extends Error {
 }
 
 async function call(path: string, o: { method?: string; key?: string; body?: unknown; headers?: Record<string, string> } = {}) {
+  const c = await getCreds();
   let res: Response;
   try {
-    res = await fetch(base() + path, {
+    res = await fetch(base(c.get("iris.isProduction") === "true") + path, {
       method: o.method ?? "GET",
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
-        Authorization: basic(o.key ?? process.env.IRIS_CREATOR_KEY ?? ""),
+        Authorization: basic(o.key ?? c.get("iris.creatorKey")),
         ...(o.headers ?? {}),
       },
       body: o.body === undefined ? undefined : JSON.stringify(o.body),
@@ -116,7 +119,7 @@ export async function createPayout(p: { id: string; name: string; account: strin
 
 /** Persetujuan otomatis (opsional, butuh IRIS_APPROVER_KEY). Tanpa itu, setujui manual di dashboard Iris. */
 export async function approvePayout(referenceNo: string) {
-  const key = process.env.IRIS_APPROVER_KEY;
+  const key = (await getCreds()).get("iris.approverKey");
   if (!key) return false;
   const r = await call("/payouts/approve", { method: "POST", key, body: { reference_nos: [referenceNo] } });
   return r.ok;
@@ -137,4 +140,18 @@ export function mapPayoutStatus(s?: string): "COMPLETED" | "FAILED" | "PROCESSIN
   if (["failed", "rejected", "error", "cancelled", "canceled"].includes(t)) return "FAILED";
   if (["queued", "approved", "processed", "processing", "pending"].includes(t)) return "PROCESSING";
   return "UNRECOGNIZED";
+}
+
+/** Tes koneksi (hanya baca): daftar bank tujuan. Dipakai tombol "Tes koneksi" di panel admin. */
+export async function ping(): Promise<{ ok: boolean; message: string }> {
+  if (!(await irisEnabled())) return { ok: false, message: "Creator key Iris belum diisi." };
+  try {
+    const r = await call("/beneficiary_banks");
+    if (r.ok) return { ok: true, message: "Kunci Iris diterima." };
+    if (r.status === 401) return { ok: false, message: "Ditolak: creator key Iris salah (atau mode sandbox/produksi tidak cocok)." };
+    if (r.status === 403) return { ok: false, message: "Ditolak (HTTP 403): Iris belum aktif untuk akun ini atau IP belum di-whitelist." };
+    return { ok: false, message: `Iris membalas HTTP ${r.status}.` };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Iris tidak terjangkau." };
+  }
 }

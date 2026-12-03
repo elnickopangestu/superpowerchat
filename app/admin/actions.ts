@@ -10,6 +10,10 @@ import { adminAdjustBalance, adminRefundSupport } from "@/lib/ledger";
 import { createStatus } from "@/lib/social";
 import { completePayout, failPayout, syncPayout } from "@/lib/payouts";
 import { getSettings, parseSettings, saveSettings, SETTING_META, type SettingKey } from "@/lib/settings";
+import { CRED_FIELDS, clearCred, setCred, type Provider } from "@/lib/credentials";
+import { ping as pingXendit } from "@/lib/xendit";
+import { ping as pingMidtrans } from "@/lib/midtrans";
+import { ping as pingIris } from "@/lib/iris";
 
 function back(path: string, kind: "ok" | "err", msg: string): never {
   const sep = path.includes("?") ? "&" : "?";
@@ -218,4 +222,52 @@ export async function resolvePayoutAction(formData: FormData) {
   await audit(admin.id, outcome === "failed" ? "PAYOUT_FAIL_REFUND" : "PAYOUT_MARK_COMPLETED", `${reason}`, id);
   revalidatePath("/admin/uang");
   back("/admin/uang", "ok", outcome === "failed" ? "Payout digagalkan dan Kredit dikembalikan." : "Payout ditandai selesai.");
+}
+
+// ---------- Pengaturan API gateway ----------
+const PROVIDERS: Provider[] = ["xendit", "midtrans", "iris"];
+const providerOf = (f: FormData): Provider => {
+  const p = str(f, "provider") as Provider;
+  if (!PROVIDERS.includes(p)) back("/admin/api", "err", "Penyedia tidak dikenal.");
+  return p;
+};
+
+/**
+ * Simpan kunci satu penyedia. Wajib konfirmasi password admin: mengganti kunci payout bisa mengalihkan uang,
+ * jadi sesi yang tercuri saja tidak cukup. Nilai TIDAK dicatat di audit (hanya nama field) dan tidak dikirim balik.
+ */
+export async function saveApiSettingsAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const provider = providerOf(formData);
+  const password = String(formData.get("adminPassword") ?? "");
+  if (!admin.passwordHash || !password || !(await bcrypt.compare(password, admin.passwordHash))) {
+    back("/admin/api", "err", "Password admin salah. Tidak ada yang disimpan.");
+  }
+  const changes: string[] = [];
+  try {
+    for (const f of CRED_FIELDS.filter((x) => x.provider === provider)) {
+      if (formData.get(`clear:${f.id}`) === "on") {
+        await clearCred(f.id);
+        changes.push(`${f.id} dihapus`);
+        continue;
+      }
+      const v = str(formData, f.id);
+      if (v) {
+        await setCred(f.id, v);
+        changes.push(`${f.id} diisi`);
+      }
+    }
+  } catch (e) {
+    back("/admin/api", "err", e instanceof Error ? e.message : "Gagal menyimpan.");
+  }
+  await audit(admin.id, "API_KEYS_UPDATE", `${provider}: ${changes.join(", ") || "tanpa perubahan"}`);
+  revalidatePath("/admin/api");
+  back("/admin/api", "ok", changes.length ? `Tersimpan (${changes.length} perubahan). Berlaku dalam ±15 detik.` : "Tidak ada perubahan.");
+}
+
+export async function testApiAction(formData: FormData) {
+  await requireAdmin();
+  const provider = providerOf(formData);
+  const r = await { xendit: pingXendit, midtrans: pingMidtrans, iris: pingIris }[provider]();
+  back("/admin/api", r.ok ? "ok" : "err", `${provider[0].toUpperCase() + provider.slice(1)}: ${r.message}`);
 }

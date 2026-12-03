@@ -1,12 +1,13 @@
 // Klien Xendit untuk Top Up (Payment Session = halaman bayar yang dihosting Xendit, termasuk QRIS).
 // Aktif hanya bila XENDIT_SECRET_KEY diisi. Webhook hanya pemicu: status selalu diambil ulang lewat GET /sessions/{id}.
 import crypto from "crypto";
+import { getCreds } from "@/lib/credentials";
 
-export const xenditEnabled = () => !!process.env.XENDIT_SECRET_KEY;
-const secretKey = () => process.env.XENDIT_SECRET_KEY || "";
+// Kunci dibaca dari panel admin (/admin/api), cadangannya env.
+export const xenditEnabled = async () => (await getCreds()).has("xendit.secretKey");
 // Kunci test (xnd_development_...) dan live memakai host yang sama; kunci yang menentukan mode.
 const apiBase = () => (process.env.XENDIT_API_URL || "https://api.xendit.co").replace(/\/$/, "");
-const authHeader = () => "Basic " + Buffer.from(secretKey() + ":").toString("base64");
+const authHeader = (key: string) => "Basic " + Buffer.from(key + ":").toString("base64");
 
 /** reference_id yang dikirim ke Xendit = "SPC-" + id PaymentOrder (sama dengan pola Midtrans). */
 export const refFor = (id: string) => `SPC-${id}`;
@@ -23,9 +24,10 @@ export type XenditSession = {
 };
 
 async function call(path: string, init: RequestInit) {
+  const key = (await getCreds()).get("xendit.secretKey");
   const res = await fetch(apiBase() + path, {
     ...init,
-    headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: authHeader(), ...(init.headers || {}) },
+    headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: authHeader(key), ...(init.headers || {}) },
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
   });
@@ -35,7 +37,7 @@ async function call(path: string, init: RequestInit) {
 
 /** Buat Payment Session; pengguna diarahkan ke payment_link_url untuk memilih metode (mis. QRIS) dan membayar. */
 export async function createSession(p: { referenceId: string; amount: number; returnUrl: string }) {
-  const channels = (process.env.XENDIT_ALLOWED_CHANNELS || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const channels = ((await getCreds()).get("xendit.allowedChannels") || "").split(",").map((s) => s.trim()).filter(Boolean);
   const minutes = Math.min(Math.max(parseInt(process.env.XENDIT_SESSION_MINUTES || "120", 10) || 120, 10), 2880);
   const r = await call("/sessions", {
     method: "POST",
@@ -69,8 +71,8 @@ export async function getSession(sessionId: string): Promise<XenditSession | nul
 }
 
 /** Header x-callback-token harus sama dengan token webhook di dashboard (XENDIT_WEBHOOK_TOKEN). Tanpa token = tolak. */
-export function verifyCallbackToken(received: string | null): boolean {
-  const expected = process.env.XENDIT_WEBHOOK_TOKEN || "";
+export async function verifyCallbackToken(received: string | null): Promise<boolean> {
+  const expected = (await getCreds()).get("xendit.webhookToken");
   if (!expected || !received) return false;
   const a = Buffer.from(expected);
   const b = Buffer.from(received);
@@ -84,4 +86,18 @@ export function mapSessionStatus(s: string | undefined): "PAID" | "PENDING" | "F
   if (s === "EXPIRED") return "EXPIRED";
   if (s === "CANCELED") return "FAILED";
   return "IGNORE";
+}
+
+/** Tes koneksi (hanya baca): GET /balance. Dipakai tombol "Tes koneksi" di panel admin. */
+export async function ping(): Promise<{ ok: boolean; message: string }> {
+  if (!(await xenditEnabled())) return { ok: false, message: "Secret key Xendit belum diisi." };
+  try {
+    const r = await call("/balance", { method: "GET" });
+    if (r.ok) return { ok: true, message: "Kunci Xendit diterima." };
+    if (r.status === 401) return { ok: false, message: "Ditolak: secret key Xendit salah." };
+    if (r.status === 403) return { ok: true, message: "Kunci valid, tetapi tidak punya izin membaca saldo (HTTP 403). Pastikan izin Payment Sessions aktif." };
+    return { ok: false, message: `Xendit membalas HTTP ${r.status}.` };
+  } catch (e) {
+    return { ok: false, message: `Xendit tidak terjangkau: ${e instanceof Error ? e.message : "error"}` };
+  }
 }

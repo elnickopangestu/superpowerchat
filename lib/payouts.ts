@@ -37,7 +37,7 @@ export async function requestWithdraw(userId: string, amount: number) {
 
   // Validasi rekening SEBELUM uang bergerak (hanya mode Iris).
   let bankCode: string | null = null;
-  const live = irisEnabled();
+  const live = await irisEnabled();
   if (live) {
     try {
       const bank = await resolveBank(user.bankName);
@@ -140,7 +140,7 @@ export async function applyPayoutDetail(payoutId: string, d: IrisPayout) {
 export async function syncPayout(payoutId: string, userId?: string) {
   const p = await db.payout.findFirst({ where: { id: payoutId, ...(userId ? { userId } : {}) } });
   if (!p) throw new Error("Payout tidak ditemukan.");
-  if (!ACTIVE.includes(p.status) || !p.irisRef || !irisEnabled()) return p;
+  if (!ACTIVE.includes(p.status) || !p.irisRef || !(await irisEnabled())) return p;
   const d = await getPayout(p.irisRef);
   if (d) await applyPayoutDetail(p.id, d);
   return db.payout.findUniqueOrThrow({ where: { id: p.id } });

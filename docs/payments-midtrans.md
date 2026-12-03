@@ -88,3 +88,15 @@ Status: **Top Up terpasang, menunggu kunci test Xendit.** Withdraw lewat Xendit 
 
 ## Uji lokal
 `scripts/test-xendit.mjs` (Xendit tiruan, 23 pemeriksaan: token webhook, webhook palsu, ganda/paralel, nominal, kepemilikan, referensi/id sesi tidak cocok, status asing). Menguji logika kita, bukan Xendit sungguhan.
+
+# Pengaturan API lewat panel admin (/admin/api)
+
+Kunci Xendit, Midtrans, dan Iris bisa diisi di **Panel Admin -> Pengaturan API**, tanpa Vercel.
+
+- **Prioritas:** nilai panel menimpa env; bila kosong dipakai env (env lama tetap berfungsi). Perubahan berlaku dalam ±15 detik (cache per instance).
+- **Penyimpanan (`lib/credentials.ts`):** tabel `Setting`, kunci `cred.<penyedia>.<field>`. Nilai rahasia dienkripsi AES-256-GCM dengan kunci turunan dari `CREDENTIALS_ENCRYPTION_KEY` (atau `NEXTAUTH_SECRET` bila tidak ada). **Jangan mengganti kunci enkripsi itu** setelah menyimpan: nilai lama tidak bisa dibaca dan panel menandainya "rusak" (isi ulang). Disarankan menetapkan `CREDENTIALS_ENCRYPTION_KEY` khusus di Vercel sekali saja.
+- **Tidak bocor:** nilai rahasia tidak pernah dikirim ke browser (hanya status dan 4 karakter terakhir), tidak masuk URL, dan tidak masuk Log Aktivitas (hanya nama field: `API_KEYS_UPDATE`).
+- **Perlindungan perubahan:** setiap simpan wajib password admin (mengganti kunci payout bisa mengalihkan uang). Hanya role ADMIN (dicek ulang ke DB), non-admin mendapat 404.
+- **Tes koneksi:** tombol per penyedia memanggil endpoint baca-saja (Xendit `/balance`, Midtrans status order fiktif, Iris daftar bank). Hanya memastikan kunci diterima.
+- Opsi yang tetap dari env saja (untuk uji lokal): `MIDTRANS_SNAP_URL`, `MIDTRANS_API_URL`, `IRIS_API_URL`, `XENDIT_API_URL`.
+- Tes: `npx --yes tsx scripts/test-credentials.ts` (21 pemeriksaan: enkripsi, GCM, prioritas panel/env, tidak bocor, validasi).

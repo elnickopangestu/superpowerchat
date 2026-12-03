@@ -8,8 +8,8 @@ import { createSession, getSession, mapSessionStatus, refFor, xenditEnabled, typ
 export const MAX_TOPUP = 20_000_000;
 
 /** Penyedia aktif: Xendit bila kuncinya diisi, lalu Midtrans, selain itu mock. */
-export const topUpProvider = () => (xenditEnabled() ? "XENDIT" : midtransEnabled() ? "MIDTRANS" : "MOCK") as "XENDIT" | "MIDTRANS" | "MOCK";
-export const gatewayEnabled = () => topUpProvider() !== "MOCK";
+export const topUpProvider = async () => ((await xenditEnabled()) ? "XENDIT" : (await midtransEnabled()) ? "MIDTRANS" : "MOCK") as "XENDIT" | "MIDTRANS" | "MOCK";
+export const gatewayEnabled = async () => (await topUpProvider()) !== "MOCK";
 
 /** Mulai Top Up. Dengan gateway: buat order + sesi bayar lalu kembalikan redirectUrl. Tanpa kunci: mock lama. */
 export async function startTopUp(userId: string, amount: number, origin: string) {
@@ -19,7 +19,7 @@ export async function startTopUp(userId: string, amount: number, origin: string)
   }
   if (amount > MAX_TOPUP) throw new Error(`Top Up maksimal Rp ${MAX_TOPUP.toLocaleString("id-ID")} per transaksi.`);
 
-  const provider = topUpProvider();
+  const provider = await topUpProvider();
   if (provider === "MOCK") {
     const r = await topUp(userId, amount); // mock
     return { mode: "mock" as const, ...r };
@@ -130,11 +130,11 @@ export async function syncOrder(userId: string, orderId: string) {
   if (!order) throw new Error("Order tidak ditemukan.");
   if (order.status !== "PENDING") return order;
   if (order.provider === "XENDIT") {
-    if (!xenditEnabled() || !order.gatewayRef) return order;
+    if (!(await xenditEnabled()) || !order.gatewayRef) return order;
     const s = await getSession(order.gatewayRef);
     if (s && s.reference_id === refFor(order.id)) await applySessionStatus(order.id, s);
   } else {
-    if (!midtransEnabled()) return order;
+    if (!(await midtransEnabled())) return order;
     const st = await getStatus(orderIdFor(order.id));
     if (st) await applyGatewayStatus(order.id, st);
   }

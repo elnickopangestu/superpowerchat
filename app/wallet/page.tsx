@@ -24,7 +24,8 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
   const me0 = await db.user.findUnique({ where: { id: session.user.id } });
   if (!me0) redirect("/login");
   // Withdraw yang masih diproses: tanya Iris sekarang supaya status/saldo langsung terbarui.
-  if (irisEnabled()) {
+  const irisLive = await irisEnabled();
+  if (irisLive) {
     const open = await db.payout.findMany({ where: { userId: me0.id, status: "PROCESSING", irisRef: { not: null } }, take: 3, select: { id: true } });
     for (const p of open) await syncPayout(p.id, me0.id).catch(() => null);
   }
@@ -36,7 +37,7 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
     db.paymentOrder.findMany({ where: { userId: me.id }, orderBy: { createdAt: "desc" }, take: 5 }),
     db.payout.findMany({ where: { userId: me.id }, orderBy: { createdAt: "desc" }, take: 5 }),
   ]);
-  const live = gatewayEnabled();
+  const live = await gatewayEnabled();
   const cfg = await getSettings();
   const minTopup = cfg.minTopup;
   const bank = me.bankName && me.bankAccount ? { name: me.bankName, masked: `••••${me.bankAccount.slice(-4)}`, holder: me.bankHolder ?? "-" } : null;
@@ -67,7 +68,7 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
           minWithdraw={cfg.minWithdraw}
           feeBase={cfg.withdrawFee}
           bank={bank}
-          live={irisEnabled()}
+          live={irisLive}
         />
       </div>
 
