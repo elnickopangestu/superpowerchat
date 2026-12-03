@@ -39,7 +39,7 @@ export function TopUpForm({ live = false, min = 50000 }: { live?: boolean; min?:
       if (!res.ok) setError(data.error ?? "Gagal Top Up.");
       else if (data.redirectUrl) {
         setSuccess("Mengalihkan ke halaman pembayaran…");
-        window.location.assign(data.redirectUrl); // Midtrans Snap: pilih QRIS, VA, atau e-wallet di sana
+        window.location.assign(data.redirectUrl); // halaman bayar gateway: pilih QRIS atau metode lain di sana
         return;
       } else {
         setSuccess(`Pembayaran ${method} berhasil! +${formatRupiah(amount)} masuk ke Kredit kamu. (Transaksi: ${data.transactionId})`);

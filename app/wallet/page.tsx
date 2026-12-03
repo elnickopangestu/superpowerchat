@@ -5,11 +5,11 @@ import { db } from "@/lib/prisma";
 import { WalletCard } from "@/components/WalletCard";
 import { TopUpForm, WithdrawForm } from "./wallet-forms";
 import { formatLedgerAmount, cn, formatTanggalWaktu, ledgerText, formatRupiah } from "@/lib/utils";
-import { midtransEnabled } from "@/lib/midtrans";
+
 import { irisEnabled } from "@/lib/iris";
 import { syncPayout } from "@/lib/payouts";
 import { getSettings } from "@/lib/settings";
-import { syncOrder } from "@/lib/payments";
+import { gatewayEnabled, syncOrder } from "@/lib/payments";
 import { CheckOrderButton } from "@/components/wallet-order-check";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
     db.paymentOrder.findMany({ where: { userId: me.id }, orderBy: { createdAt: "desc" }, take: 5 }),
     db.payout.findMany({ where: { userId: me.id }, orderBy: { createdAt: "desc" }, take: 5 }),
   ]);
-  const live = midtransEnabled();
+  const live = gatewayEnabled();
   const cfg = await getSettings();
   const minTopup = cfg.minTopup;
   const bank = me.bankName && me.bankAccount ? { name: me.bankName, masked: `••••${me.bankAccount.slice(-4)}`, holder: me.bankHolder ?? "-" } : null;

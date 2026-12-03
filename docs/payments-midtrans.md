@@ -60,3 +60,31 @@ Lihat kepala `scripts/test-midtrans.mjs` (server Midtrans tiruan, 19 pemeriksaan
 
 ## Uji lokal
 `scripts/test-iris.mjs` (Iris tiruan, 28 pemeriksaan: balapan saldo, refund sekali, UNKNOWN, status asing). Menguji logika kita, bukan Iris sungguhan.
+
+# Top Up lewat Xendit (QRIS dan metode lain)
+
+Status: **Top Up terpasang, menunggu kunci test Xendit.** Withdraw lewat Xendit BELUM dibangun (field payout bank Indonesia di API v3 dan satuan nominal belum terverifikasi; lihat bawah).
+
+## Pemilihan penyedia
+`XENDIT_SECRET_KEY` terisi -> Top Up lewat Xendit. Bila tidak, `MIDTRANS_SERVER_KEY` -> Midtrans. Bila keduanya kosong -> mock. Order lama tetap diproses oleh penyedianya sendiri (kolom `PaymentOrder.provider`).
+
+## Cara kerja (`lib/xendit.ts`, `lib/payments.ts`)
+1. Top Up membuat `PaymentOrder` lalu **Payment Session** Xendit (`POST /sessions`, mode `PAYMENT_LINK`, IDR, country ID). Pengguna diarahkan ke `payment_link_url` (halaman bayar Xendit). `reference_id` = `SPC-<orderId>`, id sesi disimpan di `gatewayRef`.
+2. Webhook `payment_session.completed/expired` ke `/api/payments/xendit/notify`: header `x-callback-token` harus cocok dengan `XENDIT_WEBHOOK_TOKEN` (tanpa token = tolak 401).
+3. Isi webhook **tidak dipercaya**: status diambil ulang lewat `GET /sessions/{id}`; `reference_id` sesi harus cocok dengan order dan nominal sesi harus sama dengan order.
+4. `COMPLETED` menambah Kredit tepat sekali (klaim `PENDING -> PAID` atomik), menulis Ledger `TOPUP`. `EXPIRED/CANCELED` menutup order. Status tak dikenal tidak mengubah apa pun.
+
+## Setup (sandbox/test)
+1. Dashboard Xendit mode **Test** -> Settings -> API Keys: buat secret key (izin untuk Payment Sessions). Jangan kirim kunci ke chat.
+2. Vercel env: `XENDIT_SECRET_KEY`, `XENDIT_WEBHOOK_TOKEN` (token dari Settings -> Webhooks di dashboard), opsional `XENDIT_ALLOWED_CHANNELS` (mis. `QRIS`), `XENDIT_SESSION_MINUTES` (default 120).
+3. Dashboard Xendit -> Webhooks: isi URL event Payment Session dengan `https://superpowerchat.com/api/payments/xendit/notify`.
+4. Top Up Rp50.000, bayar lewat simulasi di halaman test Xendit, cek saldo dan Ledger.
+
+## Yang BELUM terverifikasi
+- Kunci/izin API dan nama kode kanal (`allowed_payment_channels`) di akunmu; bentuk webhook dibaca dari docs, belum dicoba live.
+- Apakah Payment Session aktif di akun test tanpa langkah tambahan.
+- Mode live butuh verifikasi bisnis Xendit (syarat dokumen belum dicek).
+- **Withdraw via Xendit:** `POST /v3/payouts` mewajibkan `recipient` (type, relationship, address), `source_of_fund`, `purpose_code`, `routing_type_1/value_1`; nilai routing untuk bank Indonesia ada di "Dynamic Schema Sheet" (tabel Airtable) dan satuan nominal v3 ("minor units") perlu dipastikan di sandbox sebelum kode payout ditulis.
+
+## Uji lokal
+`scripts/test-xendit.mjs` (Xendit tiruan, 23 pemeriksaan: token webhook, webhook palsu, ganda/paralel, nominal, kepemilikan, referensi/id sesi tidak cocok, status asing). Menguji logika kita, bukan Xendit sungguhan.
