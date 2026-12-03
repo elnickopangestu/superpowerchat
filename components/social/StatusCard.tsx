@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Pin, Globe2, Eye } from "lucide-react";
+import { Pin, Globe2, Eye, Repeat2 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { ClaimBox, SendToGlobal } from "@/components/social/StatusActions";
+import { StatusBar } from "@/components/social/StatusBar";
+import { EMPTY_ENG, type Eng } from "@/lib/engage";
 import { getT } from "@/lib/i18n/server";
 import { formatRupiah } from "@/lib/utils";
 
@@ -18,6 +20,7 @@ export type CardStatus = {
   claimedCount: number;
   globalState: string;
   globalExpiresAt: Date | null;
+  boostOfId?: string | null;
   author: { id: string; username: string; name: string; isVerified: boolean };
 };
 
@@ -36,12 +39,16 @@ export function StatusCard({
   claimed,
   pinned,
   showClaim = true,
+  eng,
+  repostedBy,
 }: {
   s: CardStatus;
   viewerId?: string | null;
   claimed?: boolean;
   pinned?: boolean;
   showClaim?: boolean;
+  eng?: Eng;
+  repostedBy?: string;
 }) {
   const t = getT();
   const isMine = viewerId === s.author.id;
@@ -54,6 +61,11 @@ export function StatusCard({
         <Avatar name={s.author.name} username={s.author.username} size={40} />
       </Link>
       <div className="min-w-0 flex-1">
+        {repostedBy && (
+          <p className="mb-1 flex items-center gap-1 text-xs font-semibold text-ink-subtle">
+            <Repeat2 size={12} /> {repostedBy} me-repost
+          </p>
+        )}
         {pinned && (
           <p className="mb-1 flex items-center gap-1 text-xs font-semibold text-ink-subtle">
             <Pin size={12} /> {t("s.pinned")}
@@ -64,7 +76,7 @@ export function StatusCard({
             {s.author.username}
           </Link>
           {s.author.isVerified && <VerifiedBadge size={14} />}
-          <span className="text-sm text-ink-subtle">{timeAgo(s.createdAt)}</span>
+          <Link href={`/status/${s.id}`} className="text-sm text-ink-subtle hover:underline">{timeAgo(s.createdAt)}</Link>
           {s.isGlobal && (
             <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary-ink">
               <Globe2 size={12} /> {t("s.global")}
@@ -88,7 +100,8 @@ export function StatusCard({
             {t("s.claimed")} · +{formatRupiah(s.perClaimAmount)}
           </p>
         )}
-        <div className="mt-3 flex items-center gap-3 text-xs text-ink-subtle">
+        <StatusBar statusId={s.id} eng={eng ?? EMPTY_ENG} loggedIn={!!viewerId} isMine={isMine} canBoost={isMine && s.isGlobal && s.globalState !== "ACTIVE"} />
+        <div className="mt-1 flex items-center gap-3 text-xs text-ink-subtle">
           <span className="inline-flex items-center gap-1">
             <Eye size={14} /> {new Intl.NumberFormat("id-ID").format(s.viewCount)} {t("s.views")}
           </span>

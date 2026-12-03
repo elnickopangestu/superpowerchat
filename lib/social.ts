@@ -30,7 +30,7 @@ const hours = (h: number) => h * 3600 * 1000;
 type NotifInput = {
   userId: string;
   actorId?: string | null;
-  type: "FOLLOW" | "CLAIM" | "EARN" | "MENTION" | "DONATION" | "MESSAGE";
+  type: "FOLLOW" | "CLAIM" | "EARN" | "MENTION" | "DONATION" | "MESSAGE" | "LIKE" | "COMMENT" | "REPOST";
   statusId?: string | null;
   amount?: number;
   text?: string;
@@ -56,7 +56,7 @@ export function extractMentions(text: string): string[] {
   return [...out].slice(0, 10);
 }
 
-async function notifyMentions(
+export async function notifyMentions(
   tx: typeof db,
   actorId: string,
   text: string,
@@ -228,6 +228,8 @@ export async function claimStatus(statusId: string, claimerId: string, reply: st
       await tx.claim.create({
         data: { statusId, claimerId, replyBody: text, amount: s.perClaimAmount },
       });
+      // Semua balasan masuk ke komentar (balasan claim ditandai isClaim).
+      await tx.comment.create({ data: { statusId, authorId: claimerId, body: text, isClaim: true } });
 
       const claimer = await tx.user.update({
         where: { id: claimerId },

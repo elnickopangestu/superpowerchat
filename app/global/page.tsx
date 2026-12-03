@@ -6,7 +6,7 @@ import { db } from "@/lib/prisma";
 import { StatusCard } from "@/components/social/StatusCard";
 import { Tabs, SearchBar, PageTitle } from "@/components/social/Tabs";
 import { ViewBeacon } from "@/components/social/ViewBeacon";
-import { claimedSet, followingIds, lazyExpire, statusInclude } from "@/lib/feed";
+import { claimedSet, engagementMap, followingIds, lazyExpire, statusInclude } from "@/lib/feed";
 import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +31,7 @@ export default async function GlobalPage({ searchParams }: { searchParams: { tab
 
   const statuses = await db.status.findMany({ where, orderBy: { createdAt: "desc" }, take: 50, include: statusInclude });
   const claimed = await claimedSet(me, statuses.map((s) => s.id));
+  const eng = await engagementMap(statuses.map((s) => s.id), me);
   const href = (tb: string) => `/global?tab=${tb}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 
   return (
@@ -55,7 +56,7 @@ export default async function GlobalPage({ searchParams }: { searchParams: { tab
       {statuses.length === 0 ? (
         <p className="px-6 py-16 text-center text-sm text-ink-muted">{t("s.empty")}</p>
       ) : (
-        statuses.map((s) => <StatusCard key={s.id} s={s} viewerId={me} claimed={claimed.has(s.id)} />)
+        statuses.map((s) => <StatusCard key={s.id} s={s} viewerId={me} claimed={claimed.has(s.id)} eng={eng.get(s.id)} />)
       )}
       <ViewBeacon ids={statuses.map((s) => s.id)} />
     </div>

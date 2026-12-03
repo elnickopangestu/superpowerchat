@@ -162,6 +162,8 @@ model Status {
   globalExpiresAt DateTime?
   // Support langsung dari profil: hanya targetUserId yang boleh claim (isGlobal tetap false).
   targetUserId    String?
+  // Boost: salinan status yang dikirim ulang ke Global (menunjuk ke status asal)
+  boostOfId       String?
   createdAt       DateTime  @default(now())
 
   claims Claim[]
@@ -273,4 +275,62 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// ============================================================
+// Interaksi status: like, simpan, repost, komentar (reply bersarang), akun tertaut
+// Sengaja tanpa relasi Prisma (hanya id) agar tabel lama tidak berubah.
+// ============================================================
+model StatusLike {
+  id        String   @id @default(cuid())
+  statusId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([statusId, userId])
+  @@index([userId, createdAt])
+}
+
+model StatusSave {
+  id        String   @id @default(cuid())
+  statusId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([statusId, userId])
+  @@index([userId, createdAt])
+}
+
+model StatusRepost {
+  id        String   @id @default(cuid())
+  statusId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([statusId, userId])
+  @@index([userId, createdAt])
+}
+
+// Semua balasan masuk sini, termasuk balasan claim Global (isClaim = true).
+model Comment {
+  id        String   @id @default(cuid())
+  statusId  String
+  authorId  String
+  parentId  String? // balasan ke komentar lain
+  body      String
+  isClaim   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([statusId, createdAt])
+  @@index([authorId])
+}
+
+// Akun yang bisa dipindah-pakai: userId boleh switch ke linkedUserId (searah).
+model LinkedAccount {
+  id           String   @id @default(cuid())
+  userId       String
+  linkedUserId String
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, linkedUserId])
 }

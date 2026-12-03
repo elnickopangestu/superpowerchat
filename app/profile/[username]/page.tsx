@@ -10,7 +10,7 @@ import { FollowButton } from "@/components/social/FollowButton";
 import { StatusCard } from "@/components/social/StatusCard";
 import { Tabs } from "@/components/social/Tabs";
 import { ViewBeacon } from "@/components/social/ViewBeacon";
-import { claimedSet, lazyExpire, statusInclude } from "@/lib/feed";
+import { claimedSet, engagementMap, lazyExpire, repostedStatuses, statusInclude } from "@/lib/feed";
 import { myTopSupporters, profileStats } from "@/lib/social";
 import { getT } from "@/lib/i18n/server";
 import { cn, formatRupiah, rupiahSingkat } from "@/lib/utils";
@@ -44,18 +44,21 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
   const isFollowing = me && !isMe ? !!(await db.follow.findUnique({ where: { followerId_followingId: { followerId: me, followingId: user.id } } })) : false;
 
   // Feeds: status sendiri + status Global yang di-claim (menempel selamanya), diurutkan waktu.
-  const [own, claims] =
+  const [own, claims, reposts] =
     tab === "feeds"
       ? await Promise.all([
           db.status.findMany({ where: { authorId: user.id }, orderBy: { createdAt: "desc" }, take: 50, include: statusInclude }),
           db.claim.findMany({ where: { claimerId: user.id }, orderBy: { createdAt: "desc" }, take: 50, include: { status: { include: statusInclude } } }),
+          repostedStatuses([user.id], 50),
         ])
-      : [[], []];
+      : [[], [], []];
   const feed = [
     ...own.map((s) => ({ s, at: s.createdAt, pinned: false })),
     ...claims.map((c) => ({ s: c.status, at: c.createdAt, pinned: true })),
+    ...(reposts as { s: any; at: Date; by: string }[]).map((r) => ({ s: r.s, at: r.at, pinned: false, by: r.by })),
   ].sort((a, b) => +b.at - +a.at);
   const claimed = await claimedSet(me, feed.map((f) => f.s.id));
+  const eng = await engagementMap(feed.map((f) => f.s.id), me);
   const supporters = tab === "lb" ? await myTopSupporters(user.id) : [];
   const base = `/profile/${user.username}`;
 
@@ -104,7 +107,7 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
         feed.length === 0 ? (
           <p className="px-6 py-16 text-center text-sm text-ink-muted">{t("s.empty")}</p>
         ) : (
-          feed.map((f) => <StatusCard key={f.s.id + (f.pinned ? "p" : "")} s={f.s} viewerId={me} claimed={claimed.has(f.s.id)} pinned={f.pinned} />)
+          feed.map((f) => <StatusCard key={f.s.id + (f.pinned ? "p" : "") + ((f as any).by ?? "")} s={f.s} viewerId={me} claimed={claimed.has(f.s.id)} pinned={f.pinned} eng={eng.get(f.s.id)} repostedBy={(f as any).by || undefined} />)
         )
       ) : supporters.length === 0 ? (
         <p className="px-6 py-16 text-center text-sm text-ink-muted">{t("s.empty")}</p>

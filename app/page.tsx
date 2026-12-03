@@ -16,7 +16,7 @@ import { db } from "@/lib/prisma";
 import { Avatar } from "@/components/Avatar";
 import { StatusCard } from "@/components/social/StatusCard";
 import { ViewBeacon } from "@/components/social/ViewBeacon";
-import { claimedSet, followingIds, lazyExpire, statusInclude } from "@/lib/feed";
+import { claimedSet, engagementMap, followingIds, lazyExpire, repostedStatuses, statusInclude } from "@/lib/feed";
 import { getT } from "@/lib/i18n/server";
 import type { Key } from "@/lib/i18n/dict";
 import { getTopCreators, getTopSupporters } from "@/lib/leaderboard";
@@ -131,7 +131,14 @@ export default async function HomePage() {
     take: 50,
     include: statusInclude,
   });
-  const claimed = await claimedSet(me, statuses.map((x) => x.id));
+  const reposts = await repostedStatuses(ids);
+  const items = [
+    ...statuses.map((x) => ({ s: x, at: x.createdAt, by: "" })),
+    ...reposts.filter((r) => !statuses.some((x) => x.id === r.s.id)),
+  ].sort((a, b) => +b.at - +a.at);
+  const allIds = items.map((i) => i.s.id);
+  const claimed = await claimedSet(me, allIds);
+  const eng = await engagementMap(allIds, me);
   const name = session.user.name || session.user.username;
   return (
     <div className="mx-auto max-w-[640px]">
@@ -139,7 +146,7 @@ export default async function HomePage() {
         <Avatar name={name} username={session.user.username} size={40} />
         <span className="text-[15px] text-ink-subtle">{t("c.placeholder")}</span>
       </Link>
-      {statuses.length === 0 ? (
+      {items.length === 0 ? (
         <div className="px-6 py-16 text-center text-sm text-ink-muted">
           <p>{t("s.empty")}</p>
           <p className="mt-1">{t("s.emptyFollow")}</p>
@@ -148,9 +155,9 @@ export default async function HomePage() {
           </Link>
         </div>
       ) : (
-        statuses.map((x) => <StatusCard key={x.id} s={x} viewerId={me} claimed={claimed.has(x.id)} />)
+        items.map((x) => <StatusCard key={x.s.id + x.by} s={x.s} viewerId={me} claimed={claimed.has(x.s.id)} eng={eng.get(x.s.id)} repostedBy={x.by || undefined} />)
       )}
-      <ViewBeacon ids={statuses.map((x) => x.id)} />
+      <ViewBeacon ids={allIds} />
     </div>
   );
 }

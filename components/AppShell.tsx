@@ -20,8 +20,10 @@ import {
   LogOut,
   Languages,
   ShieldCheck,
+  Bookmark,
 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
+import { AccountSwitcher } from "@/components/AccountSwitcher";
 import { buttonClasses } from "@/components/ui/button";
 import { applyTheme } from "@/lib/theme";
 import { cn, rupiahSingkat } from "@/lib/utils";
@@ -146,6 +148,21 @@ export function AppShell({ session, children }: { session: NavSession; children:
           })}
         </nav>
         <div className="mt-auto flex flex-col gap-1">
+          {session && (
+            <Link
+              href="/saved"
+              aria-label="Tersimpan"
+              aria-current={path.startsWith("/saved") ? "page" : undefined}
+              className={cn(
+                "flex h-11 items-center gap-3 rounded-md px-3 text-sm font-bold md:justify-center lg:justify-start",
+                path.startsWith("/saved") ? "bg-primary-soft text-primary-ink" : "text-ink-muted hover:bg-surface-sunken hover:text-ink"
+              )}
+            >
+              <Bookmark size={20} />
+              <span className="hidden lg:inline">Tersimpan</span>
+            </Link>
+          )}
+          {session && <AccountSwitcher me={session} />}
           {session?.role === "ADMIN" && (
             <Link
               href="/admin"
@@ -214,6 +231,11 @@ export function AppShell({ session, children }: { session: NavSession; children:
             <Link href="/search" aria-label={t("nav.search")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden">
               <Search size={22} />
             </Link>
+            {session && (
+              <span className="md:hidden">
+                <AccountSwitcher me={session} label={false} className="w-11 justify-center rounded-full px-0 text-ink" />
+              </span>
+            )}
             <Link href="/settings/preferences" aria-label={t("nav.settings")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden">
               <Settings size={22} />
             </Link>

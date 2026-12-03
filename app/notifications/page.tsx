@@ -54,7 +54,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         items.map((n) => {
           const a = n.actorId ? am.get(n.actorId) : null;
           const label = TEXT[n.type] ? t(TEXT[n.type]) : n.text;
-          const target = n.type === "FOLLOW" && a ? `/profile/${a.username}` : n.type === "MESSAGE" ? "/messages?tab=vip" : n.type === "DONATION" && a ? `/profile/${a.username}` : "/";
+          const target = n.statusId && ["LIKE", "COMMENT", "REPOST"].includes(n.type) ? `/status/${n.statusId}` : n.type === "FOLLOW" && a ? `/profile/${a.username}` : n.type === "MESSAGE" ? "/messages?tab=vip" : n.type === "DONATION" && a ? `/profile/${a.username}` : "/";
           return (
             <Link key={n.id} href={target} className={cn("flex gap-3 border-b border-border px-4 py-3 md:px-6", !n.readAt && "bg-primary-soft")}>
               <Avatar name={a?.name ?? "S"} username={a?.username ?? "platform"} size={40} />
