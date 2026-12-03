@@ -5,7 +5,7 @@ import { db } from "@/lib/prisma";
 
 export const SETTING_DEFAULTS = {
   feePercent: 20, // fee platform (%), sisanya untuk Creator
-  withdrawFee: 1500, // biaya cairkan Kredit (non-PRO)
+  withdrawFee: 1500, // biaya Withdraw (non-PRO)
   minWithdraw: 100000,
   minTopup: 10000,
   minSupport: 1000,
@@ -21,9 +21,9 @@ export const SETTING_META: Record<
   { label: string; hint: string; min: number; max: number; unit: "Rp" | "%" | "jam" }
 > = {
   feePercent: { label: "Fee platform", hint: "Potongan dari tiap Support yang dibalas", min: 0, max: 50, unit: "%" },
-  withdrawFee: { label: "Biaya cairkan Kredit", hint: "Gratis untuk akun PRO", min: 0, max: 100000, unit: "Rp" },
-  minWithdraw: { label: "Minimal cairkan Kredit", hint: "Nominal terkecil untuk withdraw", min: 1000, max: 100000000, unit: "Rp" },
-  minTopup: { label: "Minimal beli Kredit", hint: "Nominal terkecil untuk top up", min: 1000, max: 100000000, unit: "Rp" },
+  withdrawFee: { label: "Biaya Withdraw", hint: "Gratis untuk akun PRO", min: 0, max: 100000, unit: "Rp" },
+  minWithdraw: { label: "Minimal Withdraw", hint: "Nominal terkecil untuk withdraw", min: 1000, max: 100000000, unit: "Rp" },
+  minTopup: { label: "Minimal Top Up", hint: "Nominal terkecil untuk top up", min: 1000, max: 100000000, unit: "Rp" },
   minSupport: { label: "Minimal Support", hint: "Harga terendah satu Support", min: 100, max: 10000000, unit: "Rp" },
   highAmountThreshold: {
     label: "Batas nominal besar",

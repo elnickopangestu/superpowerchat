@@ -9,7 +9,7 @@ import { formatRupiah } from "@/lib/utils";
 // Form Kirim Support (PRD 5.4 / 5.5).
 // - type PERSONAL_CHAT: harga = chatPrice creator.
 // - type SUPPORT_PAGE: nominal bebas (min 1.000) + tombol cepat.
-// Kalau Kredit tidak cukup, tombol jadi [Beli Kredit Dulu] → /wallet.
+// Kalau Kredit tidak cukup, tombol jadi [Top Up Dulu] → /wallet.
 export function SupportForm({
   receiverUsername,
   type,
@@ -166,7 +166,7 @@ export function SupportForm({
 
       {insufficient ? (
         <a href="/wallet#beli" className={buttonClasses("gold", "lg") + " mt-3 w-full"}>
-          Beli Kredit Dulu
+          Top Up Dulu
         </a>
       ) : (
         <Button type="submit" size="lg" className="mt-3 w-full" disabled={loading}>

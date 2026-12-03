@@ -26,7 +26,7 @@ export default function TermsPage() {
           80%. Setiap perubahan Kredit dicatat dalam Riwayat Kredit (Ledger).
         </p>
         <p>
-          <b>Cairkan Kredit.</b> Creator yang sudah terverifikasi (KYC) dapat mencairkan Kredit minimal
+          <b>Withdraw.</b> Creator yang sudah terverifikasi (KYC) dapat mencairkan Kredit minimal
           Rp100.000 dengan biaya Rp1.500 per pencairan (gratis untuk Creator PRO). Nama pemilik rekening harus
           sama dengan nama pada KTP.
         </p>

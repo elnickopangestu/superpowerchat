@@ -111,7 +111,7 @@ async function main() {
   const meBad = await GET(jarBad, "/api/me");
   check(meBad.status === 401, "Password salah ditolak");
 
-  console.log("\n=== 3. Beli Kredit (Mock DOKU) — saldo nambah ===");
+  console.log("\n=== 3. Top Up (Mock DOKU) — saldo nambah ===");
   const t1 = await POSTjson(jar1, "/api/wallet/topup", { amount: 200000 });
   check(t1.status === 200, "Top up Rp 200.000 sukses (mock DOKU)", JSON.stringify(t1.data));
   const t2 = await POSTjson(jar1, "/api/wallet/topup", { amount: 5000 });
@@ -185,7 +185,7 @@ async function main() {
   const refundLedger = await db.ledger.findFirst({ where: { type: "REFUND", referenceId: s8b.data.supportId } });
   check(!!refundLedger && refundLedger.amount === 100000, "Baris Ledger REFUND +100.000 tercatat");
 
-  console.log("\n=== 8. Cairkan Kredit: wajib KYC, min 100rb, biaya 1.500 ===");
+  console.log("\n=== 8. Withdraw: wajib KYC, min 100rb, biaya 1.500 ===");
   const w1 = await POSTjson(jar1, "/api/wallet/withdraw", { amount: 100000 });
   check(w1.status === 400 && w1.data.error?.includes("Verifikasi KTP"), "Withdraw sebelum KYC ditolak", JSON.stringify(w1.data));
   const k1 = await POSTjson(jar1, "/api/settings/kyc", {

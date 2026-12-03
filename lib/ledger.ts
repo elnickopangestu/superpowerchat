@@ -48,7 +48,7 @@ export async function ensurePlatformUser(tx: Tx) {
 export async function topUp(userId: string, amount: number) {
   const cfg = await getSettings();
   if (!Number.isInteger(amount) || amount < cfg.minTopup) {
-    throw new Error(`Beli Kredit minimal Rp ${cfg.minTopup.toLocaleString("id-ID")}.`);
+    throw new Error(`Top Up minimal Rp ${cfg.minTopup.toLocaleString("id-ID")}.`);
   }
   const pay = await dokuCheckout(amount); // MOCK di MVP
   if (!pay.success) throw new Error("Pembayaran gagal. Coba lagi.");
@@ -67,7 +67,7 @@ export async function topUp(userId: string, amount: number) {
         type: "TOPUP",
         amount: +amount,
         balanceAfter: newBalance,
-        description: `Beli Kredit via DOKU (${pay.transactionId})`,
+        description: `Top Up via DOKU (${pay.transactionId})`,
       },
     });
     return { balanceAfter: newBalance, transactionId: pay.transactionId };
@@ -101,7 +101,7 @@ export async function sendSupport(
     const receiver = await tx.user.findUnique({ where: { id: receiverId } });
     if (!sender || !receiver) throw new Error("User tidak ditemukan.");
     if (sender.kreditTersedia < amount) {
-      throw new Error("Kredit tidak cukup. Beli Kredit dulu.");
+      throw new Error("Kredit tidak cukup. Top Up dulu.");
     }
     if (sender.isBanned) throw new Error("Akun kamu diblokir. Hubungi admin.");
     if (receiver.isBanned) throw new Error("Creator ini tidak tersedia.");
@@ -321,17 +321,17 @@ export async function checkExpiredSupports() {
 export async function withdraw(userId: string, amount: number) {
   const cfg = await getSettings();
   if (!Number.isInteger(amount) || amount < cfg.minWithdraw) {
-    throw new Error(`Minimal Cairkan Kredit Rp ${cfg.minWithdraw.toLocaleString("id-ID")}.`);
+    throw new Error(`Minimal Withdraw Rp ${cfg.minWithdraw.toLocaleString("id-ID")}.`);
   }
 
   const user = await db.user.findUnique({ where: { id: userId } });
   if (!user) throw new Error("User tidak ditemukan.");
   if (user.isBanned) throw new Error("Akun kamu diblokir. Hubungi admin.");
   if (user.kycStatus !== "VERIFIED") {
-    throw new Error("Verifikasi KTP dulu untuk Cairkan Kredit.");
+    throw new Error("Verifikasi KTP dulu untuk Withdraw.");
   }
   if (user.kreditTersedia < amount) {
-    throw new Error("Kredit tidak cukup untuk dicairkan.");
+    throw new Error("Kredit tidak cukup untuk Withdraw.");
   }
   if (!user.bankAccount || !user.bankName) {
     throw new Error("Lengkapi data rekening di Settings KYC dulu.");
@@ -352,7 +352,7 @@ export async function withdraw(userId: string, amount: number) {
         type: "WITHDRAW",
         amount: -amount,
         balanceAfter: updated.kreditTersedia,
-        description: `Cairkan Kredit ke ${user.bankName} ••••${user.bankAccount!.slice(-4)} (biaya Rp ${fee}, diterima Rp ${amount - fee}) — ${payout.payoutId}`,
+        description: `Withdraw ke ${user.bankName} ••••${user.bankAccount!.slice(-4)} (biaya Rp ${fee}, diterima Rp ${amount - fee}) — ${payout.payoutId}`,
       },
     });
     return { received: amount - fee, fee, payoutId: payout.payoutId, balanceAfter: updated.kreditTersedia };

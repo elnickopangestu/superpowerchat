@@ -68,7 +68,7 @@ export function CreateForm({ balance }: { balance: number }) {
           </p>
           {total > balance && (
             <Link href="/wallet" className="text-xs font-bold text-primary-ink">
-              Beli Kredit →
+              Top Up →
             </Link>
           )}
         </div>

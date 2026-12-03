@@ -4,7 +4,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/utils";
 import { getT } from "@/lib/i18n/server";
 
-// Kartu saldo (PRD 5.3): Saldo, Tersedia, Terkunci, tombol [Beli Kredit] [Cairkan Kredit].
+// Kartu saldo (PRD 5.3): Saldo, Tersedia, Terkunci, tombol [Top Up] [Withdraw].
 // Desain sistem: nominal pakai font mono, satu tombol primary, tanpa gradien.
 export function WalletCard({
   tersedia,

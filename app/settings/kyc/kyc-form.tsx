@@ -87,7 +87,7 @@ export function KycForm({ verified }: { verified: boolean }) {
           <div>
             <div className="text-lg font-extrabold text-success">Terverifikasi (VERIFIED)</div>
             <div className="text-sm text-ink-muted">
-              Centang Biru aktif. Kamu bisa menerima Support di atas Rp500.000 dan Cairkan Kredit.
+              Centang Biru aktif. Kamu bisa menerima Support di atas Rp500.000 dan Withdraw.
             </div>
           </div>
         </div>

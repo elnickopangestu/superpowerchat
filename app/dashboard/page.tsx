@@ -5,7 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
 import { WalletCard } from "@/components/WalletCard";
 import { ChatCard, type SupportCardData } from "@/components/ChatCard";
-import { formatLedgerAmount, cn } from "@/lib/utils";
+import { formatLedgerAmount, cn, ledgerText } from "@/lib/utils";
 import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -153,7 +153,7 @@ export default async function DashboardPage({
                     <div className={cn("text-sm font-semibold", l.amount >= 0 ? "text-success" : "text-danger")}>
                       {formatLedgerAmount(l.amount)}
                     </div>
-                    <div className="truncate text-sm text-ink-muted">{l.description}</div>
+                    <div className="truncate text-sm text-ink-muted">{ledgerText(l.description)}</div>
                     <div className="text-xs text-ink-muted">
                       {new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(l.createdAt)}
                     </div>

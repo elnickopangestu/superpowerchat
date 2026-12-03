@@ -111,7 +111,7 @@ export async function sendToGlobal(statusId: string, userId: string, perClaimAmo
       where: { id: userId, kreditTersedia: { gte: budget } },
       data: { kreditTersedia: { decrement: budget } },
     });
-    if (dec.count !== 1) throw new Error("Kredit tidak cukup. Beli Kredit dulu.");
+    if (dec.count !== 1) throw new Error("Kredit tidak cukup. Top Up dulu.");
     const user = await tx.user.findUnique({ where: { id: userId } });
 
     // Guard: hanya satu proses yang bisa mengubah isGlobal false -> true.
@@ -163,7 +163,7 @@ export async function supportFromProfile(senderId: string, receiverUsername: str
       where: { id: senderId, kreditTersedia: { gte: amount } },
       data: { kreditTersedia: { decrement: amount } },
     });
-    if (dec.count !== 1) throw new Error("Kredit tidak cukup. Beli Kredit dulu.");
+    if (dec.count !== 1) throw new Error("Kredit tidak cukup. Top Up dulu.");
     const sender = await tx.user.findUnique({ where: { id: senderId } });
     const status = await tx.status.create({
       data: {
@@ -357,7 +357,7 @@ async function lockFromSender(tx: any, senderId: string, amount: number, convId:
     where: { id: senderId, kreditTersedia: { gte: amount } },
     data: { kreditTersedia: { decrement: amount }, kreditTerkunci: { increment: amount } },
   });
-  if (dec.count !== 1) throw new Error("Kredit tidak cukup. Beli Kredit dulu.");
+  if (dec.count !== 1) throw new Error("Kredit tidak cukup. Top Up dulu.");
   const u = await tx.user.findUnique({ where: { id: senderId } });
   await tx.ledger.create({
     data: { userId: senderId, type: "MESSAGE_SENT", amount: -amount, balanceAfter: u.kreditTersedia, description: "Pesan (dikunci sampai dibalas)", referenceId: convId },
@@ -374,7 +374,7 @@ async function payRecipient(tx: any, fromId: string, toId: string, amount: numbe
       where: { id: fromId, kreditTersedia: { gte: amount } },
       data: { kreditTersedia: { decrement: amount } },
     });
-    if (dec.count !== 1) throw new Error("Kredit tidak cukup. Beli Kredit dulu.");
+    if (dec.count !== 1) throw new Error("Kredit tidak cukup. Top Up dulu.");
     const f = await tx.user.findUnique({ where: { id: fromId } });
     await tx.ledger.create({
       data: { userId: fromId, type: "MESSAGE_SENT", amount: -amount, balanceAfter: f.kreditTersedia, description: "Pesan VIP", referenceId: convId },

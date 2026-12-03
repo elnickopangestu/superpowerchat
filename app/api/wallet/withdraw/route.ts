@@ -14,6 +14,6 @@ export async function POST(req: Request) {
     const result = await withdraw(session.user.id, amount);
     return NextResponse.json({ ok: true, ...result });
   } catch (e: any) {
-    return NextResponse.json({ error: e?.message ?? "Gagal cairkan Kredit." }, { status: 400 });
+    return NextResponse.json({ error: e?.message ?? "Gagal Withdraw." }, { status: 400 });
   }
 }

@@ -22,7 +22,7 @@ export function TopUpForm() {
     setError(null);
     setSuccess(null);
     if (!Number.isInteger(amount) || amount < 10000) {
-      setError("Beli Kredit minimal Rp10.000.");
+      setError("Top Up minimal Rp10.000.");
       return;
     }
     setLoading(true);
@@ -35,7 +35,7 @@ export function TopUpForm() {
         body: JSON.stringify({ amount }),
       });
       const data = await res.json();
-      if (!res.ok) setError(data.error ?? "Gagal beli Kredit.");
+      if (!res.ok) setError(data.error ?? "Gagal Top Up.");
       else {
         setSuccess(`Pembayaran ${method} berhasil! +${formatRupiah(amount)} masuk ke Kredit kamu. (Transaksi: ${data.transactionId})`);
         router.refresh();
@@ -49,7 +49,7 @@ export function TopUpForm() {
 
   return (
     <form onSubmit={submit} id="beli" className="card p-5 shadow-sm">
-      <h2 className="text-base font-bold md:text-lg">Beli Kredit</h2>
+      <h2 className="text-base font-bold md:text-lg">Top Up</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         {QUICK.map((v) => (
           <button
@@ -90,7 +90,7 @@ export function TopUpForm() {
       {error && <div className="mt-3 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
       {success && <div className="mt-3 rounded-md bg-success-soft p-3 text-sm font-medium text-success">{success}</div>}
       <Button type="submit" size="lg" className="mt-4 w-full sm:w-auto" disabled={loading}>
-        {loading ? "Memproses pembayaran..." : `Beli Kredit ${formatRupiah(amount)}`}
+        {loading ? "Memproses pembayaran..." : `Top Up ${formatRupiah(amount)}`}
       </Button>
     </form>
   );
@@ -110,9 +110,9 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
   if (!isVerified) {
     return (
       <div id="cairkan" className="card p-5 shadow-sm">
-        <h2 className="text-base font-bold md:text-lg">Cairkan Kredit</h2>
+        <h2 className="text-base font-bold md:text-lg">Withdraw</h2>
         <div className="mt-3 rounded-md bg-warning-soft p-4 text-sm font-medium text-warning">
-          Verifikasi KTP dulu untuk Cairkan Kredit.{" "}
+          Verifikasi KTP dulu untuk Withdraw.{" "}
           <a href="/settings/kyc" className="underline">
             Verifikasi sekarang →
           </a>
@@ -126,7 +126,7 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
     setError(null);
     setSuccess(null);
     if (!Number.isInteger(amount) || amount < 100000) {
-      setError("Minimal Cairkan Kredit Rp100.000.");
+      setError("Minimal Withdraw Rp100.000.");
       return;
     }
     setLoading(true);
@@ -138,7 +138,7 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
         body: JSON.stringify({ amount }),
       });
       const data = await res.json();
-      if (!res.ok) setError(data.error ?? "Gagal cairkan Kredit.");
+      if (!res.ok) setError(data.error ?? "Gagal Withdraw.");
       else {
         setSuccess(`Berhasil! Rp ${data.received.toLocaleString("id-ID")} dikirim ke rekening kamu. (Payout: ${data.payoutId})`);
         router.refresh();
@@ -152,7 +152,7 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
 
   return (
     <form onSubmit={submit} id="cairkan" className="card p-5 shadow-sm">
-      <h2 className="text-base font-bold md:text-lg">Cairkan Kredit</h2>
+      <h2 className="text-base font-bold md:text-lg">Withdraw</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Minimal Rp100.000 · biaya {isPro ? "gratis (PRO)" : "Rp1.500"} · masuk ke rekening terdaftar di KYC.
       </p>
@@ -174,7 +174,7 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
       {error && <div className="mt-3 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
       {success && <div className="mt-3 rounded-md bg-success-soft p-3 text-sm font-medium text-success">{success}</div>}
       <Button type="submit" size="lg" className="mt-4 w-full sm:w-auto" disabled={loading}>
-        {loading ? "Memproses payout..." : `Cairkan ${formatRupiah(amount)}`}
+        {loading ? "Memproses payout..." : `Withdraw ${formatRupiah(amount)}`}
       </Button>
     </form>
   );

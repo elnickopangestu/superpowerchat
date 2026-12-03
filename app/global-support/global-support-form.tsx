@@ -140,7 +140,7 @@ export function GlobalSupportForm({ myBalance }: { myBalance: number }) {
 
       {insufficient ? (
         <a href="/wallet#beli" className="mt-4 flex h-12 w-full items-center justify-center rounded-full bg-accent font-bold text-on-accent hover:bg-accent-hover">
-          Beli Kredit Dulu
+          Top Up Dulu
         </a>
       ) : (
         <Button type="submit" size="lg" className="mt-4 w-full" disabled={loading}>

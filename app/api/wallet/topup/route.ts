@@ -14,6 +14,6 @@ export async function POST(req: Request) {
     const result = await topUp(session.user.id, amount);
     return NextResponse.json({ ok: true, ...result });
   } catch (e: any) {
-    return NextResponse.json({ error: e?.message ?? "Gagal beli Kredit." }, { status: 400 });
+    return NextResponse.json({ error: e?.message ?? "Gagal Top Up." }, { status: 400 });
   }
 }

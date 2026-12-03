@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
 import { WalletCard } from "@/components/WalletCard";
 import { TopUpForm, WithdrawForm } from "./wallet-forms";
-import { formatLedgerAmount, cn, formatTanggalWaktu } from "@/lib/utils";
+import { formatLedgerAmount, cn, formatTanggalWaktu, ledgerText } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +44,7 @@ export default async function WalletPage() {
                   <div className={cn("text-sm font-semibold", l.amount >= 0 ? "text-success" : "text-danger")}>
                     {formatLedgerAmount(l.amount)}
                   </div>
-                  <div className="truncate text-sm text-ink-muted">{l.description}</div>
+                  <div className="truncate text-sm text-ink-muted">{ledgerText(l.description)}</div>
                   <div className="text-xs text-ink-muted">{formatTanggalWaktu(l.createdAt)}</div>
                 </div>
                 <div className="shrink-0 text-right text-xs text-ink-muted">

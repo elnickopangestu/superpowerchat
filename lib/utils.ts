@@ -81,3 +81,8 @@ export const KATEGORI_LABEL: Record<string, string> = {
   RANDOM: "Random",
   LAINNYA: "Lainnya",
 };
+
+/** Istilah riwayat lama disamakan dengan istilah baru saat ditampilkan (data di database tidak diubah). */
+export function ledgerText(desc: string): string {
+  return desc.replace(/^Beli Kredit/, "Top Up").replace(/^Cairkan Kredit/, "Withdraw");
+}
