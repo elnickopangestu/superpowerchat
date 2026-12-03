@@ -89,7 +89,7 @@ export default async function DashboardPage({
       <WalletCard tersedia={me.kreditTersedia} terkunci={me.kreditTerkunci} waitingCount={inbox.length} />
 
       <div>
-        <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.015em]">{t("dash.hello", { name: me.name })}</h1>
+        <h1 className="text-[22px] md:text-[28px] font-extrabold leading-7 md:leading-[34px] tracking-[-0.015em]">{t("dash.hello", { name: me.name })}</h1>
         <p className="mt-1 text-sm text-ink-muted">
           @{me.username} ·{" "}
           <Link href={`/support/${me.username}`} className="font-semibold text-primary-ink hover:underline">

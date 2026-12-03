@@ -62,7 +62,7 @@ export default async function StatusPage({ params }: { params: { id: string } })
                 </span>
               )}
             </div>
-            <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-6 text-ink">{c.body}</p>
+            <p className="mt-0.5 whitespace-pre-wrap break-words text-sm leading-5 md:text-[15px] md:leading-6 text-ink">{c.body}</p>
             <CommentActions
               statusId={s!.id}
               commentId={c.id}

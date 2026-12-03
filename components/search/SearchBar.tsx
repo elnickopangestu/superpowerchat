@@ -117,7 +117,7 @@ export function SearchBar({
                     setSheet(false);
                     router.replace(url(value, c.value));
                   }}
-                  className="flex h-14 w-full items-center justify-between rounded-md px-2 text-left text-[15px] font-semibold text-ink hover:bg-surface-sunken"
+                  className="flex h-14 w-full items-center justify-between rounded-md px-2 text-left text-sm md:text-[15px] font-semibold text-ink hover:bg-surface-sunken"
                 >
                   {c.label}
                   {active && (

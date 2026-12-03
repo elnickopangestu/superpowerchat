@@ -33,7 +33,7 @@ export function NewMessageForm({ username, price }: { username: string; price: s
         maxLength={500}
         rows={5}
         placeholder={t("msg.placeholder")}
-        className="w-full resize-none rounded-lg border border-border-strong bg-surface-sunken p-4 text-[15px] text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:shadow-focus"
+        className="w-full resize-none rounded-lg border border-border-strong bg-surface-sunken p-4 text-sm md:text-[15px] text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:shadow-focus"
       />
       <p className="text-xs text-ink-muted">{t("msg.vipHint", { amt: price })} {t("msg.reqHint")}</p>
       {err && <p className="text-sm font-semibold text-danger">{err}</p>}

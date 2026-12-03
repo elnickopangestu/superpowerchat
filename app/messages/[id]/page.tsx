@@ -55,7 +55,7 @@ export default async function ConversationPage({ params }: { params: { id: strin
         {c.messages.map((m) => {
           const mine = m.authorId === me;
           return (
-            <div key={m.id} className={cn("max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-[15px]", mine ? "ml-auto bg-primary text-on-primary" : "bg-surface-raised text-ink")}>
+            <div key={m.id} className={cn("max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-sm md:text-[15px]", mine ? "ml-auto bg-primary text-on-primary" : "bg-surface-raised text-ink")}>
               {m.body}
             </div>
           );

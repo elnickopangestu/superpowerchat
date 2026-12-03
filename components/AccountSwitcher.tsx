@@ -101,7 +101,7 @@ export function AccountSwitcher({ me, variant = "chip", className }: { me: Me; v
         aria-haspopup="dialog"
         className={cn("relative flex h-11 min-w-0 max-w-full items-center gap-1 rounded-full px-1.5 text-ink hover:bg-surface-sunken", className)}
       >
-        <span className="truncate text-[17px] font-extrabold tracking-tight">{me.username}</span>
+        <span className="truncate text-[15px] font-extrabold tracking-tight">{me.username}</span>
         {me.isVerified && <VerifiedBadge size={15} className="shrink-0" />}
         <ChevronDown size={18} strokeWidth={2.4} className="shrink-0" />
         {dot && <span className="absolute right-0 top-2 h-2.5 w-2.5 rounded-full bg-danger ring-2 ring-bg" aria-label="Ada notifikasi di akun lain" />}

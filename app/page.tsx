@@ -144,7 +144,7 @@ export default async function HomePage() {
     <div className="mx-auto max-w-[640px]">
       <Link href="/create" className="flex items-center gap-3 border-b border-border px-4 py-4 md:px-6">
         <Avatar name={name} username={session.user.username} size={40} />
-        <span className="text-[15px] text-ink-subtle">{t("c.placeholder")}</span>
+        <span className="text-sm text-ink-subtle md:text-[15px]">{t("c.placeholder")}</span>
       </Link>
       {items.length === 0 ? (
         <div className="px-6 py-16 text-center text-sm text-ink-muted">

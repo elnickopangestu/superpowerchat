@@ -28,7 +28,7 @@ export function RecentSearches({ category }: { category: string }) {
   return (
     <section aria-label="Pencarian terakhir" className="px-4 pt-4 md:px-6">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-[15px] font-extrabold text-ink">Terakhir</h2>
+        <h2 className="text-sm md:text-[15px] font-extrabold text-ink">Terakhir</h2>
         <button type="button" onClick={clear} className="flex h-9 items-center px-1 text-sm font-semibold text-ink-muted hover:text-ink">
           Hapus
         </button>

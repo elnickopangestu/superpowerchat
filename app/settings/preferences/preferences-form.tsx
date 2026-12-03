@@ -48,7 +48,7 @@ export function PreferencesForm() {
   return (
     <div className="space-y-4">
       <section className="card p-5 md:p-6">
-        <h2 className="text-lg font-bold">{t("pref.theme")}</h2>
+        <h2 className="text-base font-bold md:text-lg">{t("pref.theme")}</h2>
         <p className="mb-4 mt-1 text-sm text-ink-muted">{t("pref.themeDesc")}</p>
         <Segmented<ThemePref>
           label={t("pref.theme")}
@@ -66,7 +66,7 @@ export function PreferencesForm() {
       </section>
 
       <section className="card p-5 md:p-6">
-        <h2 className="text-lg font-bold">{t("pref.language")}</h2>
+        <h2 className="text-base font-bold md:text-lg">{t("pref.language")}</h2>
         <p className="mb-4 mt-1 text-sm text-ink-muted">{t("pref.languageDesc")}</p>
         <Segmented<Lang>
           label={t("pref.language")}

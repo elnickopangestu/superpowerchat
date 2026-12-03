@@ -18,7 +18,7 @@ export default async function PreferencesPage() {
   ];
   return (
     <div className="mx-auto max-w-[640px] px-4 py-8 md:px-6">
-      <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.015em]">{t("pref.title")}</h1>
+      <h1 className="text-[22px] md:text-[28px] font-extrabold leading-7 md:leading-[34px] tracking-[-0.015em]">{t("pref.title")}</h1>
       <p className="mb-6 mt-1 text-sm text-ink-muted">{t("pref.sub")}</p>
       <PreferencesForm />
       <section className="mt-8">

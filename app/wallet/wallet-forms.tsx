@@ -49,7 +49,7 @@ export function TopUpForm() {
 
   return (
     <form onSubmit={submit} id="beli" className="card p-5 shadow-sm">
-      <h2 className="text-lg font-bold">Beli Kredit</h2>
+      <h2 className="text-base font-bold md:text-lg">Beli Kredit</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         {QUICK.map((v) => (
           <button
@@ -110,7 +110,7 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
   if (!isVerified) {
     return (
       <div id="cairkan" className="card p-5 shadow-sm">
-        <h2 className="text-lg font-bold">Cairkan Kredit</h2>
+        <h2 className="text-base font-bold md:text-lg">Cairkan Kredit</h2>
         <div className="mt-3 rounded-md bg-warning-soft p-4 text-sm font-medium text-warning">
           Verifikasi KTP dulu untuk Cairkan Kredit.{" "}
           <a href="/settings/kyc" className="underline">
@@ -152,7 +152,7 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
 
   return (
     <form onSubmit={submit} id="cairkan" className="card p-5 shadow-sm">
-      <h2 className="text-lg font-bold">Cairkan Kredit</h2>
+      <h2 className="text-base font-bold md:text-lg">Cairkan Kredit</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Minimal Rp100.000 · biaya {isPro ? "gratis (PRO)" : "Rp1.500"} · masuk ke rekening terdaftar di KYC.
       </p>

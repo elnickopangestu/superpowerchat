@@ -59,7 +59,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: { t
               <Avatar name={other.name} username={other.username} size={44} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-[15px] font-bold text-ink">{other.username}</span>
+                  <span className="truncate text-sm md:text-[15px] font-bold text-ink">{other.username}</span>
                   <span className="text-xs text-ink-subtle">{timeAgo(c.lastMessageAt)}</span>
                   {c.state === "REQUEST" && last?.amount ? (
                     <span className="ml-auto text-xs font-bold text-success">{formatRupiah(last.amount)}</span>

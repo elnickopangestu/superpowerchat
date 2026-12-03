@@ -67,11 +67,11 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
       <section className="px-4 pt-5 md:px-6">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-ink">
+            <h1 className="flex items-center gap-2 text-xl md:text-2xl font-extrabold tracking-tight text-ink">
               <span className="truncate">{user.name}</span>
               {user.isVerified && <VerifiedBadge size={20} />}
             </h1>
-            <p className="text-[15px] text-ink-muted">@{user.username}</p>
+            <p className="text-sm md:text-[15px] text-ink-muted">@{user.username}</p>
           </div>
           <Avatar name={user.name} username={user.username} size={72} />
         </div>
@@ -80,7 +80,7 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
           <Stat value={nf(stats.followers)} label={t("p.followers")} />
           <Stat value={rupiahSingkat(stats.earned)} label={t("p.earned")} />
         </dl>
-        {user.bio && <p className="mt-4 whitespace-pre-wrap break-words text-[15px] leading-6 text-ink">{user.bio}</p>}
+        {user.bio && <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-5 md:text-[15px] md:leading-6 text-ink">{user.bio}</p>}
         <div className="mt-4 flex gap-2">
           {isMe ? (
             <>

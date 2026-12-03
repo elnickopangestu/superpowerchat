@@ -22,7 +22,7 @@ export default async function GlobalSupportPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 md:px-6 py-8">
-      <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.015em]">Global Support</h1>
+      <h1 className="text-[22px] md:text-[28px] font-extrabold leading-7 md:leading-[34px] tracking-[-0.015em]">Global Support</h1>
       <p className="mt-1 text-sm text-ink-muted">
         Sebar Support ke banyak Creator sekaligus. Satu pesan untuk semua, refund otomatis 24 jam untuk yang tidak
         dibalas.
@@ -32,7 +32,7 @@ export default async function GlobalSupportPage() {
         <GlobalSupportForm myBalance={me.kreditTersedia} />
       </div>
 
-      <h2 className="mb-3 mt-8 text-lg font-bold">Global Support Kamu</h2>
+      <h2 className="mb-3 mt-8 text-base font-bold md:text-lg">Global Support Kamu</h2>
       {myGlobalSupports.length === 0 ? (
         <p className="card p-6 text-center text-sm text-ink-muted">
           Belum ada Global Support.

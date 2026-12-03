@@ -37,7 +37,13 @@ export function SearchBar({ placeholder, q, hidden }: { placeholder: string; q?:
         placeholder={placeholder}
         aria-label={placeholder}
         maxLength={60}
-        className="h-11 w-full rounded-full border border-border-strong bg-surface-sunken px-4 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:shadow-focus"
+        inputMode="search"
+        enterKeyHint="search"
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        className="h-11 w-full rounded-full border border-transparent bg-surface-sunken px-4 text-sm md:text-[15px] text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:shadow-focus [&::-webkit-search-cancel-button]:hidden"
       />
     </form>
   );
@@ -46,7 +52,7 @@ export function SearchBar({ placeholder, q, hidden }: { placeholder: string; q?:
 export function PageTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between px-4 pt-4 md:px-6">
-      <h1 className="text-xl font-extrabold tracking-tight text-ink">{children}</h1>
+      <h1 className="text-lg font-extrabold tracking-tight text-ink md:text-xl">{children}</h1>
       {right}
     </div>
   );

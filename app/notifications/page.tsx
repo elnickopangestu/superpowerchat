@@ -59,7 +59,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
             <Link key={n.id} href={target} className={cn("flex gap-3 border-b border-border px-4 py-3 md:px-6", !n.readAt && "bg-primary-soft")}>
               <Avatar name={a?.name ?? "S"} username={a?.username ?? "platform"} size={40} />
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] text-ink">
+                <p className="text-sm md:text-[15px] text-ink">
                   <b>{a?.username ?? "Superpowerchat"}</b> {label} <span className="text-ink-subtle">{timeAgo(n.createdAt)}</span>
                 </p>
                 {n.text && TEXT[n.type] && n.type !== "FOLLOW" && <p className="mt-0.5 truncate text-sm text-ink-muted">{n.text}</p>}

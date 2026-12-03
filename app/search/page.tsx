@@ -28,7 +28,7 @@ function Row({ u, q, me, following }: { u: SearchResult; q: string; me: string |
         <Avatar name={u.name} username={u.username} size={44} />
         <span className="min-w-0">
           <span className="flex items-center gap-1.5">
-            <span className="truncate text-[15px] font-bold text-ink">{u.username}</span>
+            <span className="truncate text-sm md:text-[15px] font-bold text-ink">{u.username}</span>
             {u.isVerified && <VerifiedBadge size={14} />}
             {u.isPro && <span className="text-[11px] font-bold text-warning">PRO</span>}
           </span>
@@ -80,7 +80,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
 
       {!hasQuery && <RecentSearches category={category} />}
 
-      <h2 className="px-4 pb-1 pt-5 text-[15px] font-extrabold text-ink md:px-6">
+      <h2 className="px-4 pb-1 pt-5 text-sm md:text-[15px] font-extrabold text-ink md:px-6">
         {hasQuery ? t("search.results", { n: rows.length }) : "Disarankan untuk kamu"}
       </h2>
 

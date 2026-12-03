@@ -72,18 +72,18 @@ export function StatusCard({
           </p>
         )}
         <div className="flex items-center gap-1.5">
-          <Link href={`/profile/${s.author.username}`} className="truncate text-[15px] font-bold text-ink hover:underline">
+          <Link href={`/profile/${s.author.username}`} className="truncate text-sm md:text-[15px] font-bold text-ink hover:underline">
             {s.author.username}
           </Link>
           {s.author.isVerified && <VerifiedBadge size={14} />}
-          <Link href={`/status/${s.id}`} className="text-sm text-ink-subtle hover:underline">{timeAgo(s.createdAt)}</Link>
+          <Link href={`/status/${s.id}`} className="text-[13px] text-ink-subtle hover:underline md:text-sm">{timeAgo(s.createdAt)}</Link>
           {s.isGlobal && (
             <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary-ink">
               <Globe2 size={12} /> {t("s.global")}
             </span>
           )}
         </div>
-        <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-6 text-ink">{s.body}</p>
+        <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-5 md:text-[15px] md:leading-6 text-ink">{s.body}</p>
 
         {(s.isGlobal || targeted) && (
           <p className="mt-2 text-xs font-semibold text-ink-muted">

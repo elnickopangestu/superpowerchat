@@ -129,3 +129,8 @@ input[type="number"] {
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* iOS Safari memperbesar halaman bila font input < 16px; Android tidak. Hanya iOS yang dipaksa 16px. */
+@supports (-webkit-touch-callout: none) {
+  input, textarea, select { font-size: 16px !important; }
+}

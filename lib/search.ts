@@ -5,7 +5,7 @@ export const SEARCH_CATEGORIES = ["GAMING", "MASAK", "EDUKASI", "MUSIK", "BISNIS
 // Postgres butuh mode "insensitive" agar pencarian tidak peka huruf besar/kecil.
 // SQLite (dev lokal) tidak mendukung opsi itu, tapi LIKE-nya sudah case-insensitive.
 const isSqlite = (process.env.DATABASE_URL || "").startsWith("file:");
-const textMatch = (q: string) =>
+export const textMatch = (q: string) =>
   isSqlite ? { contains: q } : { contains: q, mode: "insensitive" as const };
 
 export type SearchResult = {

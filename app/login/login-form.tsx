@@ -37,7 +37,7 @@ export function LoginForm() {
     <div className="mx-auto w-full max-w-sm">
       <form onSubmit={submit} className="card p-6 shadow-sm">
         <Logo size={44} className="mb-4" />
-        <h1 className="text-2xl font-extrabold">Masuk</h1>
+        <h1 className="text-xl md:text-2xl font-extrabold">Masuk</h1>
         <p className="mt-1 text-sm text-ink-muted">Lanjutkan Support ke Creator favoritmu.</p>
 
         <div className="mt-5 space-y-4">

@@ -92,7 +92,7 @@ export function PriceSetter({
           step={500}
           value={harga}
           onChange={(e) => setPrice(Number(e.target.value))}
-          className="h-12 w-full rounded-md border border-border-strong px-3 text-lg font-bold focus:border-accent focus:outline-none focus:shadow-focus"
+          className="h-12 w-full rounded-md border border-border-strong px-3 text-base font-bold md:text-lg focus:border-accent focus:outline-none focus:shadow-focus"
         />
       </div>
 
@@ -116,7 +116,7 @@ export function PriceSetter({
             step={500}
             value={pagePrice}
             onChange={(e) => setPagePrice(Number(e.target.value))}
-            className="h-12 w-full rounded-md border border-border-strong px-3 text-lg font-bold focus:border-accent focus:outline-none focus:shadow-focus"
+            className="h-12 w-full rounded-md border border-border-strong px-3 text-base font-bold md:text-lg focus:border-accent focus:outline-none focus:shadow-focus"
           />
         </div>
       )}

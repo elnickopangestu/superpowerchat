@@ -6,7 +6,7 @@ export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTML
     <input
       ref={ref}
       className={cn(
-        "h-12 w-full rounded-sm border border-border-strong bg-surface-sunken px-4 text-[15px] text-ink placeholder:text-ink-subtle hover:border-ink-muted focus:border-accent focus:outline-none focus:shadow-focus disabled:opacity-40",
+        "h-12 w-full rounded-sm border border-border-strong bg-surface-sunken px-4 text-sm md:text-[15px] text-ink placeholder:text-ink-subtle hover:border-ink-muted focus:border-accent focus:outline-none focus:shadow-focus disabled:opacity-40",
         className
       )}
       {...props}
@@ -20,7 +20,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttrib
     <textarea
       ref={ref}
       className={cn(
-        "min-h-[96px] w-full rounded-sm border border-border-strong bg-surface-sunken px-4 py-3 text-[15px] text-ink placeholder:text-ink-subtle hover:border-ink-muted focus:border-accent focus:outline-none focus:shadow-focus",
+        "min-h-[96px] w-full rounded-sm border border-border-strong bg-surface-sunken px-4 py-3 text-sm md:text-[15px] text-ink placeholder:text-ink-subtle hover:border-ink-muted focus:border-accent focus:outline-none focus:shadow-focus",
         className
       )}
       {...props}
@@ -34,7 +34,7 @@ export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<H
     <select
       ref={ref}
       className={cn(
-        "h-12 w-full rounded-sm border border-border-strong bg-surface-sunken px-4 text-[15px] text-ink focus:border-accent focus:outline-none focus:shadow-focus",
+        "h-12 w-full rounded-sm border border-border-strong bg-surface-sunken px-4 text-sm md:text-[15px] text-ink focus:border-accent focus:outline-none focus:shadow-focus",
         className
       )}
       {...props}

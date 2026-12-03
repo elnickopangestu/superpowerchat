@@ -33,7 +33,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
                 <Avatar name={r.name} username={r.username} size={40} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate text-[15px] font-bold text-ink">{r.name}</span>
+                    <span className="truncate text-sm md:text-[15px] font-bold text-ink">{r.name}</span>
                     {r.isVerified && <VerifiedBadge size={14} />}
                   </div>
                   <p className="truncate text-sm text-ink-muted">@{r.username}</p>

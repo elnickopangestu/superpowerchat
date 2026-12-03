@@ -15,7 +15,7 @@ export default async function ProSettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 md:px-6 py-8">
-      <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.015em]">Creator PRO</h1>
+      <h1 className="text-[22px] md:text-[28px] font-extrabold leading-7 md:leading-[34px] tracking-[-0.015em]">Creator PRO</h1>
       <div className="mt-6">
         <ProActions
           isPro={me.isPro}

@@ -230,7 +230,7 @@ export function AppShell({ session, children }: { session: NavSession; children:
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
         <header className={cn("sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-bg px-4 md:px-6", path.startsWith("/search") && "max-md:hidden")}>
-          <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-extrabold tracking-tight text-ink md:hidden" aria-label="Superpowerchat">
+          <Link href="/" className="flex shrink-0 items-center gap-2 text-base font-extrabold tracking-tight text-ink md:hidden" aria-label="Superpowerchat">
             <Logo size={32} />
             {!session && <span className="hidden min-[390px]:inline">Superpowerchat</span>}
           </Link>

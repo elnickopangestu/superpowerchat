@@ -44,7 +44,7 @@ export function CreateForm({ balance }: { balance: number }) {
         autoFocus
         rows={6}
         placeholder={t("c.placeholder")}
-        className="w-full resize-none rounded-lg border border-border-strong bg-surface-sunken p-4 text-[15px] text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:shadow-focus"
+        className="w-full resize-none rounded-lg border border-border-strong bg-surface-sunken p-4 text-sm md:text-[15px] text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:shadow-focus"
       />
       <p className="-mt-2 text-right text-xs text-ink-subtle">{body.length}/500</p>
 

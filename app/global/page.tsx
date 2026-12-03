@@ -4,35 +4,34 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
 import { StatusCard } from "@/components/social/StatusCard";
-import { Tabs, SearchBar, PageTitle } from "@/components/social/Tabs";
+import { SearchBar, PageTitle } from "@/components/social/Tabs";
 import { ViewBeacon } from "@/components/social/ViewBeacon";
 import { claimedSet, engagementMap, followingIds, lazyExpire, statusInclude } from "@/lib/feed";
 import { getT } from "@/lib/i18n/server";
+import { textMatch } from "@/lib/search";
 
 export const dynamic = "force-dynamic";
 
-export default async function GlobalPage({ searchParams }: { searchParams: { tab?: string; q?: string } }) {
+export default async function GlobalPage({ searchParams }: { searchParams: { q?: string } }) {
   const t = getT();
   const session = await getServerSession(authOptions);
   const me = session?.user?.id ?? null;
-  const tab = ["earn", "friends"].includes(searchParams.tab ?? "") ? (searchParams.tab as string) : "all";
   const q = (searchParams.q ?? "").trim().slice(0, 60);
   await lazyExpire();
 
   const now = new Date();
   const activeGlobal = { isGlobal: true, globalState: "ACTIVE", globalExpiresAt: { gt: now } };
   const friends = me ? await followingIds(me) : [];
-  const search = q ? { OR: [{ body: { contains: q } }, { author: { username: { contains: q } } }, { author: { name: { contains: q } } }] } : {};
-
-  let where: any;
-  if (tab === "earn") where = { ...activeGlobal, ...(me ? { authorId: { not: me } } : {}), ...search };
-  else if (tab === "friends") where = { authorId: { in: friends.length ? friends : ["-"] }, ...search };
-  else where = { OR: [activeGlobal, { authorId: { in: friends.length ? friends : ["-"] } }], ...search };
+  // Yang boleh tampil: status Global yang aktif, atau status dari orang yang kamu ikuti.
+  const visible = { OR: [activeGlobal, { authorId: { in: friends.length ? friends : ["-"] } }] };
+  // Pencarian: tidak peka huruf besar/kecil (Postgres) dan DIGABUNG dengan AND,
+  // supaya batasan "yang boleh tampil" tidak tertimpa (sebelumnya status pribadi orang lain ikut muncul).
+  const search = q ? { OR: [{ body: textMatch(q) }, { author: { username: textMatch(q) } }, { author: { name: textMatch(q) } }] } : null;
+  const where = search ? { AND: [visible, search] } : visible;
 
   const statuses = await db.status.findMany({ where, orderBy: { createdAt: "desc" }, take: 50, include: statusInclude });
   const claimed = await claimedSet(me, statuses.map((s) => s.id));
   const eng = await engagementMap(statuses.map((s) => s.id), me);
-  const href = (tb: string) => `/global?tab=${tb}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 
   return (
     <div className="mx-auto max-w-[640px]">
@@ -45,14 +44,7 @@ export default async function GlobalPage({ searchParams }: { searchParams: { tab
       >
         {t("t.global")}
       </PageTitle>
-      <SearchBar placeholder={t("g.search")} q={q} hidden={{ tab }} />
-      <Tabs
-        items={[
-          { href: href("all"), label: t("f.all"), active: tab === "all" },
-          { href: href("earn"), label: `${t("f.earn")} ($)`, active: tab === "earn" },
-          { href: href("friends"), label: t("f.friends"), active: tab === "friends" },
-        ]}
-      />
+      <SearchBar placeholder={t("g.search")} q={q} />
       {statuses.length === 0 ? (
         <p className="px-6 py-16 text-center text-sm text-ink-muted">{t("s.empty")}</p>
       ) : (
