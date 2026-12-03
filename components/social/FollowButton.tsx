@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/components/I18nProvider";
 
-export function FollowButton({ username, initial, loggedIn }: { username: string; initial: boolean; loggedIn: boolean }) {
+export function FollowButton({ username, initial, loggedIn, className, size }: { username: string; initial: boolean; loggedIn: boolean; className?: string; size?: "sm" | "md" }) {
   const { t } = useI18n();
   const router = useRouter();
   const [following, setFollowing] = useState(initial);
@@ -24,7 +24,7 @@ export function FollowButton({ username, initial, loggedIn }: { username: string
     router.refresh();
   }
   return (
-    <Button type="button" variant={following ? "outline" : "default"} onClick={toggle} disabled={busy} className="flex-1">
+    <Button type="button" variant={following ? "outline" : "default"} size={size} onClick={toggle} disabled={busy} className={className ?? "flex-1"}>
       {following ? t("p.following") : t("p.follow")}
     </Button>
   );

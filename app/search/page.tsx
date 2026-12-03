@@ -1,118 +1,100 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { X } from "lucide-react";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { Avatar } from "@/components/Avatar";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { FollowButton } from "@/components/social/FollowButton";
+import { SearchBar } from "@/components/search/SearchBar";
+import { RecentSearches } from "@/components/search/RecentSearches";
+import { ResultLink } from "@/components/search/ResultLink";
+import { followingIds } from "@/lib/feed";
 import { getT } from "@/lib/i18n/server";
-import { searchUsers, SEARCH_CATEGORIES } from "@/lib/search";
-import { cn, formatRupiah, KATEGORI_LABEL } from "@/lib/utils";
+import { searchUsers, suggestedUsers, SEARCH_CATEGORIES, type SearchResult } from "@/lib/search";
+import { KATEGORI_LABEL } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Cari kreator · Superpowerchat" };
+export const metadata = { title: "Cari · Superpowerchat" };
 
 type SP = { q?: string; category?: string };
 
+const nf = (n: number) => new Intl.NumberFormat("id-ID").format(n);
+
+function Row({ u, q, me, following }: { u: SearchResult; q: string; me: string | null; following: boolean }) {
+  return (
+    <li className="flex items-center gap-3 border-b border-border px-4 py-3 md:px-6">
+      <ResultLink href={`/profile/${u.username}`} term={q} className="flex min-w-0 flex-1 items-center gap-3">
+        <Avatar name={u.name} username={u.username} size={44} />
+        <span className="min-w-0">
+          <span className="flex items-center gap-1.5">
+            <span className="truncate text-[15px] font-bold text-ink">{u.username}</span>
+            {u.isVerified && <VerifiedBadge size={14} />}
+            {u.isPro && <span className="text-[11px] font-bold text-warning">PRO</span>}
+          </span>
+          <span className="block truncate text-sm text-ink-muted">{u.name}</span>
+          <span className="block truncate text-xs text-ink-subtle">
+            {nf(u.followers)} follower · {KATEGORI_LABEL[u.category] ?? u.category}
+          </span>
+        </span>
+      </ResultLink>
+      {me !== u.id && <FollowButton username={u.username} initial={following} loggedIn={!!me} size="sm" className="shrink-0" />}
+    </li>
+  );
+}
+
 export default async function SearchPage({ searchParams }: { searchParams: SP }) {
   const t = getT();
+  const session = await getServerSession(authOptions);
+  const me = session?.user?.id ?? null;
   const q = (searchParams.q || "").trim();
   const category = SEARCH_CATEGORIES.includes(searchParams.category || "") ? searchParams.category! : "";
-  const results = await searchUsers({ q, category });
   const hasQuery = Boolean(q || category);
 
-  const catHref = (c: string) => {
-    const p = new URLSearchParams();
-    if (q) p.set("q", q);
-    if (c) p.set("category", c);
-    const s = p.toString();
-    return `/search${s ? `?${s}` : ""}`;
-  };
+  const [rows, mine] = await Promise.all([
+    hasQuery ? searchUsers({ q, category }) : suggestedUsers({ excludeId: me }),
+    me ? followingIds(me) : Promise.resolve([] as string[]),
+  ]);
+  const following = new Set(mine);
+  const categories = SEARCH_CATEGORIES.map((c) => ({ value: c, label: KATEGORI_LABEL[c] ?? c }));
 
   return (
-    <div className="mx-auto max-w-3xl px-4 md:px-6 py-8">
-      <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.015em]">{t("search.title")}</h1>
-      <p className="mt-1 text-sm text-ink-muted">{t("search.sub")}</p>
+    <div className="mx-auto w-full max-w-[640px]">
+      {/* Mobile: header global disembunyikan di halaman ini, bilah cari menempel di atas */}
+      <div className="sticky top-0 z-20 bg-bg px-2 py-2 md:top-16 md:px-4">
+        <SearchBar q={q} category={category} categories={categories} placeholder={t("nav.search")} />
+      </div>
 
-      <form action="/search" method="get" className="mt-5 flex gap-2" role="search">
-        {category && <input type="hidden" name="category" value={category} />}
-        <div className="relative flex-1">
-          <Search size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder={t("search.ph")}
-            autoFocus
-            maxLength={60}
-            aria-label={t("search.title")}
-            className="h-12 w-full rounded-full border border-border-strong bg-surface-sunken pl-11 pr-4 text-[15px] text-ink placeholder:text-ink-subtle hover:border-ink-muted focus:border-accent focus:outline-none focus:shadow-focus"
-          />
-        </div>
-        <button
-          type="submit"
-          className="h-12 rounded-full bg-primary px-6 text-sm font-bold text-on-primary hover:bg-primary-hover"
-        >
-          {t("search.go")}
-        </button>
-      </form>
-
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-bold uppercase tracking-wide text-ink-muted">{t("search.category")}</span>
-        <Link href={catHref("")} className={cn("tab-link", !category && "tab-link-active")}>
-          {t("search.all")}
-        </Link>
-        {SEARCH_CATEGORIES.map((c) => (
-          <Link key={c} href={catHref(c)} className={cn("tab-link", category === c && "tab-link-active")}>
-            {KATEGORI_LABEL[c] ?? c}
+      {category && (
+        <div className="px-4 pb-1 pt-2 md:px-6">
+          <Link
+            href={q ? `/search?q=${encodeURIComponent(q)}` : "/search"}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary-soft px-3.5 text-sm font-bold text-primary-ink"
+            aria-label="Hapus filter kategori"
+          >
+            {KATEGORI_LABEL[category] ?? category}
+            <X size={14} />
           </Link>
-        ))}
-      </div>
+        </div>
+      )}
 
-      <div className="mt-6">
-        {!hasQuery ? (
-          <p className="rounded-lg border border-dashed border-border-strong p-8 text-center text-sm text-ink-muted">
-            {t("search.hint")}
-          </p>
-        ) : results.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-border-strong p-8 text-center text-sm text-ink-muted">
-            {t("search.none")}{q ? <> dengan &ldquo;{q}&rdquo;</> : null}.
-          </p>
-        ) : (
-          <>
-            <p className="mb-3 text-xs font-semibold text-ink-muted">
-              {t("search.results", { n: results.length })}{results.length === 30 ? ` · ${t("search.top")}` : ""}
-            </p>
-            <ul className="flex flex-col gap-2">
-              {results.map((u) => (
-                <li key={u.username}>
-                  <Link
-                    href={`/profile/${u.username}`}
-                    className="card card-hover flex items-center gap-3 p-3 sm:p-4"
-                  >
-                    <Avatar name={u.name} username={u.username} size={44} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                        <span className="truncate font-bold text-ink">{u.name}</span>
-                        {u.isVerified && (
-                          <VerifiedBadge size={14} />
-                        )}
-                        {u.isPro && <span className="text-xs font-bold text-warning">PRO</span>}
-                      </div>
-                      <div className="truncate text-xs text-ink-muted">
-                        @{u.username} · {KATEGORI_LABEL[u.category] ?? u.category}
-                      </div>
-                      {u.bio && <p className="mt-1 line-clamp-1 text-sm text-ink-muted">{u.bio}</p>}
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <div className="font-mono text-sm font-semibold text-ink">{formatRupiah(u.chatPrice)}</div>
-                      <div className="text-[11px] text-ink-muted">{t("search.perChat")}</div>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
+      {!hasQuery && <RecentSearches category={category} />}
+
+      <h2 className="px-4 pb-1 pt-5 text-[15px] font-extrabold text-ink md:px-6">
+        {hasQuery ? t("search.results", { n: rows.length }) : "Disarankan untuk kamu"}
+      </h2>
+
+      {rows.length === 0 ? (
+        <p className="px-6 py-14 text-center text-sm text-ink-muted">
+          {hasQuery ? <>{t("search.none")}{q ? <> untuk &ldquo;{q}&rdquo;</> : null}.</> : "Belum ada saran."}
+        </p>
+      ) : (
+        <ul>
+          {rows.map((u) => (
+            <Row key={u.id} u={u} q={q} me={me} following={following.has(u.id)} />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

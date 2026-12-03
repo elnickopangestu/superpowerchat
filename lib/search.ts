@@ -9,6 +9,7 @@ const textMatch = (q: string) =>
   isSqlite ? { contains: q } : { contains: q, mode: "insensitive" as const };
 
 export type SearchResult = {
+  id: string;
   username: string;
   name: string;
   bio: string | null;
@@ -18,7 +19,42 @@ export type SearchResult = {
   chatPrice: number;
   rating: number;
   ratingCount: number;
+  followers: number;
 };
+
+const SELECT = {
+  id: true,
+  username: true,
+  name: true,
+  bio: true,
+  category: true,
+  isVerified: true,
+  isPro: true,
+  chatPrice: true,
+  rating: true,
+  ratingCount: true,
+} as const;
+
+// Akun sistem (pencatat fee) tidak boleh muncul di pencarian. Admin/pemilik tetap bisa dicari.
+const NOT_SYSTEM = { username: { not: "platform" } } as const;
+
+async function withFollowers<T extends { id: string }>(rows: T[]): Promise<(T & { followers: number })[]> {
+  if (!rows.length) return [];
+  const g = await db.follow.groupBy({ by: ["followingId"], where: { followingId: { in: rows.map((r) => r.id) } }, _count: { _all: true } });
+  const m = new Map(g.map((x) => [x.followingId, x._count._all]));
+  return rows.map((r) => ({ ...r, followers: m.get(r.id) ?? 0 }));
+}
+
+/** Saran akun untuk halaman Cari saat belum mengetik (verified dan berpenghasilan teratas). */
+export async function suggestedUsers({ limit = 12, excludeId }: { limit?: number; excludeId?: string | null } = {}): Promise<SearchResult[]> {
+  const rows = await db.user.findMany({
+    where: { ...NOT_SYSTEM, ...(excludeId ? { id: { not: excludeId } } : {}) },
+    select: SELECT,
+    orderBy: [{ isVerified: "desc" }, { totalEarned: "desc" }, { createdAt: "asc" }],
+    take: limit,
+  });
+  return withFollowers(rows);
+}
 
 /** Cari user/creator berdasarkan nama atau username, opsional difilter kategori. */
 export async function searchUsers({
@@ -34,24 +70,15 @@ export async function searchUsers({
   const cat = category && SEARCH_CATEGORIES.includes(category) ? category : undefined;
   if (!query && !cat) return [];
 
-  return db.user.findMany({
+  const rows = await db.user.findMany({
     where: {
-      role: "USER",
+      ...NOT_SYSTEM,
       ...(cat ? { category: cat } : {}),
       ...(query ? { OR: [{ username: textMatch(query) }, { name: textMatch(query) }] } : {}),
     },
-    select: {
-      username: true,
-      name: true,
-      bio: true,
-      category: true,
-      isVerified: true,
-      isPro: true,
-      chatPrice: true,
-      rating: true,
-      ratingCount: true,
-    },
+    select: SELECT,
     orderBy: [{ isVerified: "desc" }, { isPro: "desc" }, { totalEarned: "desc" }, { createdAt: "asc" }],
     take: limit,
   });
+  return withFollowers(rows);
 }

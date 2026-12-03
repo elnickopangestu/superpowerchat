@@ -229,7 +229,7 @@ export function AppShell({ session, children }: { session: NavSession; children:
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-bg px-4 md:px-6">
+        <header className={cn("sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-bg px-4 md:px-6", path.startsWith("/search") && "max-md:hidden")}>
           <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-extrabold tracking-tight text-ink md:hidden" aria-label="Superpowerchat">
             <Logo size={32} />
             {!session && <span className="hidden min-[390px]:inline">Superpowerchat</span>}
@@ -240,7 +240,7 @@ export function AppShell({ session, children }: { session: NavSession; children:
               <AccountSwitcher me={session} variant="chip" />
             </span>
           )}
-          <form action="/search" method="get" role="search" className="relative ml-auto hidden max-w-[480px] flex-1 md:ml-0 md:block">
+          <form action="/search" method="get" role="search" className={cn("relative ml-auto hidden max-w-[480px] flex-1 md:ml-0", path.startsWith("/search") ? "md:invisible" : "md:block")}>
             <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
               type="search"
