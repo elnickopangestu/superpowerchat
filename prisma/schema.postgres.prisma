@@ -159,6 +159,8 @@ model Status {
   refundedAmount  Int       @default(0)
   globalState     String    @default("NONE") // NONE, ACTIVE, FULL, EXPIRED
   globalExpiresAt DateTime?
+  // Support langsung dari profil: hanya targetUserId yang boleh claim (isGlobal tetap false).
+  targetUserId    String?
   createdAt       DateTime  @default(now())
 
   claims Claim[]
@@ -167,6 +169,7 @@ model Status {
   @@index([authorId, createdAt])
   @@index([isGlobal, globalState, createdAt])
   @@index([globalExpiresAt, globalState])
+  @@index([targetUserId, globalState])
 }
 
 // Satu orang hanya bisa claim satu kali per status (unique -> anti dobel claim).

@@ -46,8 +46,8 @@ export function SupportForm({
       setError("Pesan maksimal 500 karakter.");
       return;
     }
-    if (type === "SUPPORT_PAGE" && (!Number.isInteger(amount) || amount < 1000)) {
-      setError("Minimal Support Rp1.000.");
+    if (type === "SUPPORT_PAGE" && (!Number.isInteger(amount) || amount < 100)) {
+      setError("Minimal Support Rp100.");
       return;
     }
     setLoading(true);
@@ -105,7 +105,7 @@ export function SupportForm({
       {type === "SUPPORT_PAGE" && (
         <div className="mb-3">
           <div className="flex flex-wrap gap-2">
-            {[5000, 10000, 25000, 50000].map((v) => (
+            {[1000, 5000, 10000, 50000].map((v) => (
               <button
                 key={v}
                 type="button"
@@ -121,12 +121,12 @@ export function SupportForm({
             ))}
           </div>
           <div className="mt-3">
-            <Label htmlFor={`amount-${receiverUsername}`}>Nominal bebas (minimal Rp1.000)</Label>
+            <Label htmlFor={`amount-${receiverUsername}`}>Nominal bebas (minimal Rp100)</Label>
             <input
               id={`amount-${receiverUsername}`}
               type="number"
-              min={1000}
-              step={500}
+              min={100}
+              step={100}
               value={amount}
               onChange={(e) => setAmount(Number(e.target.value))}
               className="h-11 w-full rounded-md border border-border-strong px-3 text-base font-bold focus:border-accent focus:outline-none focus:shadow-focus"
@@ -149,7 +149,9 @@ export function SupportForm({
       <div className="mt-2 rounded-md bg-primary-soft p-3 text-sm">
         <div className="font-bold text-ink">Kamu akan bayar {formatRupiah(amount)}</div>
         <div className="mt-0.5 text-xs text-ink-muted">
-          Dibalas dalam 24 jam atau uang kembali 100%
+          {type === "SUPPORT_PAGE"
+            ? "Creator klaim dengan membalas minimal 2 kata dalam 24 jam, atau uang kembali 100%"
+            : "Dibalas dalam 24 jam atau uang kembali 100%"}
         </div>
       </div>
 
@@ -158,11 +160,7 @@ export function SupportForm({
       )}
       {success && (
         <div className="mt-3 rounded-md bg-success-soft p-3 text-sm font-medium text-success">
-          Support terkirim! Menunggu balasan Creator dalam 24 jam. Cek status di{" "}
-          <a href="/dashboard?tab=terkirim" className="underline">
-            Support Terkirim
-          </a>
-          .
+          Support terkirim! @{receiverUsername} diberi tahu lewat notifikasi dan punya 24 jam untuk klaim. Statusmu tampil di feeds profilmu.
         </div>
       )}
 

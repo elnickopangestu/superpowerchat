@@ -141,6 +141,56 @@ export async function sendToGlobal(statusId: string, userId: string, perClaimAmo
   });
 }
 
+/**
+ * Support langsung dari halaman profil kreator.
+ * Dana dipotong dari saldo pengirim, dibuat status (tampil di feeds pengirim) yang hanya
+ * bisa di-claim kreator tujuan selama 24 jam (balas minimal 2 kata, Rp penuh tanpa fee).
+ * Sisa yang tidak di-claim dikembalikan oleh expireGlobals().
+ */
+export async function supportFromProfile(senderId: string, receiverUsername: string, amount: number, message: string) {
+  if (!Number.isInteger(amount) || amount < MIN_PER_CLAIM) throw new Error("Minimal Support Rp100.");
+  if (amount > 1_000_000_000) throw new Error("Nominal terlalu besar.");
+  const check = validateMessage(message);
+  if (!check.valid) throw new Error(check.error ?? "Pesan tidak valid.");
+  const text = message.trim();
+  const receiver = await db.user.findUnique({ where: { username: receiverUsername } });
+  if (!receiver || receiver.username === "platform") throw new Error("Creator tidak ditemukan.");
+  if (receiver.id === senderId) throw new Error("Tidak bisa kirim Support ke diri sendiri.");
+
+  return db.$transaction(async (tx) => {
+    const dec = await tx.user.updateMany({
+      where: { id: senderId, kreditTersedia: { gte: amount } },
+      data: { kreditTersedia: { decrement: amount } },
+    });
+    if (dec.count !== 1) throw new Error("Kredit tidak cukup. Beli Kredit dulu.");
+    const sender = await tx.user.findUnique({ where: { id: senderId } });
+    const status = await tx.status.create({
+      data: {
+        authorId: senderId,
+        body: text,
+        targetUserId: receiver.id,
+        perClaimAmount: amount,
+        targetCount: 1,
+        budget: amount,
+        globalState: "ACTIVE",
+        globalExpiresAt: new Date(Date.now() + hours(GLOBAL_EXPIRY_HOURS)),
+      },
+    });
+    await tx.ledger.create({
+      data: {
+        userId: senderId,
+        type: "SUPPORT_SENT",
+        amount: -amount,
+        balanceAfter: sender!.kreditTersedia,
+        description: `Support ke @${receiver.username}`,
+        referenceId: status.id,
+      },
+    });
+    await notify(tx, { userId: receiver.id, actorId: senderId, type: "DONATION", statusId: status.id, amount, text });
+    return { statusId: status.id, amount };
+  });
+}
+
 // ------------------------------------------------------------
 // Claim: balas minimal 2 kata, dapat uang per orang
 // ------------------------------------------------------------
@@ -153,8 +203,9 @@ export async function claimStatus(statusId: string, claimerId: string, reply: st
   try {
     return await db.$transaction(async (tx) => {
       const s = await tx.status.findUnique({ where: { id: statusId } });
-      if (!s || !s.isGlobal) throw new Error("Status tidak ditemukan.");
+      if (!s || (!s.isGlobal && !s.targetUserId)) throw new Error("Status tidak ditemukan.");
       if (s.authorId === claimerId) throw new Error("Tidak bisa claim status sendiri.");
+      if (s.targetUserId && s.targetUserId !== claimerId) throw new Error("Support ini ditujukan untuk akun lain.");
       const now = new Date();
       if (s.globalState !== "ACTIVE" || !s.globalExpiresAt || s.globalExpiresAt <= now) {
         throw new Error("Status ini sudah berakhir.");
@@ -187,7 +238,7 @@ export async function claimStatus(statusId: string, claimerId: string, reply: st
           type: "CLAIM_EARN",
           amount: s.perClaimAmount,
           balanceAfter: claimer.kreditTersedia,
-          description: "Claim status Global",
+          description: s.targetUserId ? "Claim Support dari profil" : "Claim status Global",
           referenceId: statusId,
         },
       });

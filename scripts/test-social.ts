@@ -70,5 +70,27 @@ async function mk(u: string, credit = 0) {
   await S.recordViews([st.id, st.id], "v1"); await S.recordViews([st.id], "v1"); await S.recordViews([st.id], "v2");
   ok((await db.status.findUnique({ where: { id: st.id } }))!.viewCount === 2, "view unik per penonton");
   console.log(fail ? `\n${fail} GAGAL` : "\nSemua lulus");
-  process.exit(fail ? 1 : 0);
+    console.log("Support dari profil");
+  {
+    const sup = await mk("sup" + run, 5000), cr = await mk("cr" + run), other = await mk("ot" + run);
+    ok(await rejects(S.supportFromProfile(sup.id, cr.username, 50, "halo kreator")), "tolak < Rp100");
+    ok(await rejects(S.supportFromProfile(sup.id, sup.username, 500, "halo sendiri")), "tolak support diri sendiri");
+    const r = await S.supportFromProfile(sup.id, cr.username, 500, "semangat terus ya");
+    ok((await db.user.findUnique({ where: { id: sup.id } }))!.kreditTersedia === 4500, "saldo pengirim dipotong");
+    const n = await db.notification.findFirst({ where: { userId: cr.id, type: "DONATION", statusId: r.statusId } });
+    ok(!!n && n.amount === 500, "kreator menerima notifikasi");
+    ok(await rejects(S.claimStatus(r.statusId, other.id, "bukan targetnya ya")), "orang lain tidak bisa claim");
+    ok(await rejects(S.claimStatus(r.statusId, cr.id, "satu")), "tolak balasan 1 kata");
+    await S.claimStatus(r.statusId, cr.id, "terima kasih banyak");
+    const c = await db.user.findUnique({ where: { id: cr.id } });
+    ok(c!.kreditTersedia === 500, "kreator terima Rp500 penuh tanpa fee");
+    ok((await db.claim.count({ where: { claimerId: cr.id, statusId: r.statusId } })) === 1, "claim tercatat (masuk feeds kreator)");
+    ok(await rejects(S.claimStatus(r.statusId, cr.id, "klaim lagi ya")), "tidak bisa claim dua kali");
+    const r2 = await S.supportFromProfile(sup.id, cr.username, 700, "yang ini kedaluwarsa");
+    await db.status.update({ where: { id: r2.statusId }, data: { globalExpiresAt: new Date(Date.now() - 1000) } });
+    await S.expireGlobals();
+    ok((await db.user.findUnique({ where: { id: sup.id } }))!.kreditTersedia === 4500, "sisa dikembalikan setelah 24 jam");
+  }
+
+process.exit(fail ? 1 : 0);
 })();
