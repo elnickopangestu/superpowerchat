@@ -34,7 +34,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   if (tab === "mention") where.type = "MENTION";
   const items = await db.notification.findMany({ where, orderBy: { createdAt: "desc" }, take: 100 });
   const actorIds = [...new Set(items.map((i) => i.actorId).filter(Boolean) as string[])];
-  const actors = await db.user.findMany({ where: { id: { in: actorIds } }, select: { id: true, username: true, name: true } });
+  const actors = await db.user.findMany({ where: { id: { in: actorIds } }, select: { id: true, username: true, name: true, avatarUrl: true } });
   const am = new Map(actors.map((a) => [a.id, a]));
 
   return (
@@ -58,7 +58,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
           const target = n.statusId && ["LIKE", "COMMENT", "REPOST"].includes(n.type) ? `/status/${n.statusId}` : n.type === "FOLLOW" && a ? `/profile/${a.username}` : n.type === "MESSAGE" ? "/messages?tab=vip" : n.type === "DONATION" && a ? `/profile/${a.username}` : "/";
           return (
             <Link key={n.id} href={target} className={cn("flex gap-3 border-b border-border px-4 py-3 md:px-6", !n.readAt && "bg-primary-soft")}>
-              <Avatar name={a?.name ?? "S"} username={a?.username ?? "platform"} size={40} />
+              <Avatar name={a?.name ?? "S"} username={a?.username ?? "platform"} src={a?.avatarUrl} size={40} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm md:text-[15px] text-ink">
                   <b>{a?.username ?? "Superpowerchat"}</b> {label} <span className="text-ink-subtle">{timeAgo(n.createdAt)}</span>

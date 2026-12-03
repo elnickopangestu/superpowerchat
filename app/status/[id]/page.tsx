@@ -26,7 +26,7 @@ export default async function StatusPage({ params }: { params: { id: string } })
   const comments: C[] = await db.comment.findMany({ where: { statusId: s.id }, orderBy: { createdAt: "asc" }, take: 500 });
   const authors = await db.user.findMany({
     where: { id: { in: [...new Set(comments.map((c) => c.authorId))] } },
-    select: { id: true, username: true, name: true, isVerified: true },
+    select: { id: true, username: true, name: true, isVerified: true, avatarUrl: true },
   });
   const am = new Map(authors.map((a) => [a.id, a]));
   const claims = await db.claim.findMany({ where: { statusId: s.id }, select: { claimerId: true, amount: true } });
@@ -47,7 +47,7 @@ export default async function StatusPage({ params }: { params: { id: string } })
       <div className={depth > 0 && depth <= MAX_INDENT ? "ml-4 border-l border-border pl-3 md:ml-6" : ""}>
         <div className="flex gap-3 py-3">
           <Link href={`/profile/${a?.username ?? ""}`}>
-            <Avatar name={a?.name ?? "?"} username={a?.username ?? "?"} size={32} />
+            <Avatar name={a?.name ?? "?"} username={a?.username ?? "?"} src={a?.avatarUrl} size={32} />
           </Link>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5">

@@ -334,3 +334,12 @@ model LinkedAccount {
 
   @@unique([userId, linkedUserId])
 }
+
+// Foto profil (satu per user). Disimpan terpisah dari User agar query pengguna tidak memuat data gambar.
+// Disajikan lewat /api/avatar/[username] dengan cache panjang.
+model UserAvatar {
+  userId    String   @id
+  mime      String // image/jpeg | image/png | image/webp
+  data      Bytes
+  updatedAt DateTime @updatedAt
+}

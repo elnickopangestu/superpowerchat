@@ -30,8 +30,8 @@ export default async function MessagesPage({ searchParams }: { searchParams: { t
     orderBy: { lastMessageAt: "desc" },
     take: 50,
     include: {
-      initiator: { select: { username: true, name: true } },
-      recipient: { select: { username: true, name: true } },
+      initiator: { select: { username: true, name: true, avatarUrl: true } },
+      recipient: { select: { username: true, name: true, avatarUrl: true } },
       messages: { orderBy: { createdAt: "desc" }, take: 1 },
     },
   });
@@ -56,7 +56,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: { t
           const last = c.messages[0];
           return (
             <Link key={c.id} href={`/messages/${c.id}`} className="flex items-center gap-3 border-b border-border px-4 py-3 hover:bg-surface-sunken md:px-6">
-              <Avatar name={other.name} username={other.username} size={44} />
+              <Avatar name={other.name} username={other.username} src={other.avatarUrl} size={44} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-sm md:text-[15px] font-bold text-ink">{other.username}</span>

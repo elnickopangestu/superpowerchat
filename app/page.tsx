@@ -140,10 +140,11 @@ export default async function HomePage() {
   const claimed = await claimedSet(me, allIds);
   const eng = await engagementMap(allIds, me);
   const name = session.user.name || session.user.username;
+  const myAvatar = (await db.user.findUnique({ where: { id: me }, select: { avatarUrl: true } }))?.avatarUrl;
   return (
     <div className="mx-auto max-w-[640px]">
       <Link href="/create" className="flex items-center gap-3 border-b border-border px-4 py-4 md:px-6">
-        <Avatar name={name} username={session.user.username} size={40} />
+        <Avatar name={name} username={session.user.username} src={myAvatar} size={40} />
         <span className="text-sm text-ink-subtle md:text-[15px]">{t("c.placeholder")}</span>
       </Link>
       {items.length === 0 ? (

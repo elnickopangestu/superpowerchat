@@ -35,8 +35,8 @@ export default async function DashboardPage({
       where: { receiverId: me.id, status: "WAITING" },
       orderBy: { createdAt: "desc" },
       include: {
-        sender: { select: { username: true, name: true } },
-        receiver: { select: { username: true, name: true } },
+        sender: { select: { username: true, name: true, avatarUrl: true } },
+        receiver: { select: { username: true, name: true, avatarUrl: true } },
       },
       take: 100,
     }),
@@ -44,8 +44,8 @@ export default async function DashboardPage({
       where: { senderId: me.id },
       orderBy: { createdAt: "desc" },
       include: {
-        sender: { select: { username: true, name: true } },
-        receiver: { select: { username: true, name: true } },
+        sender: { select: { username: true, name: true, avatarUrl: true } },
+        receiver: { select: { username: true, name: true, avatarUrl: true } },
       },
       take: 50,
     }),

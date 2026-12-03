@@ -541,7 +541,7 @@ export async function topSupporters(limit = 100) {
     .slice(0, limit);
   const users = await db.user.findMany({
     where: { id: { in: ranked.map((r) => r.userId) } },
-    select: { id: true, username: true, name: true, isVerified: true },
+    select: { id: true, username: true, name: true, isVerified: true, avatarUrl: true },
   });
   const map = new Map(users.map((u) => [u.id, u]));
   return ranked.flatMap((r, i) => (map.get(r.userId) ? [{ rank: i + 1, total: r.total, ...map.get(r.userId)! }] : []));
@@ -574,7 +574,7 @@ export async function myTopSupporters(userId: string, limit = 20) {
   const ranked = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit);
   const users = await db.user.findMany({
     where: { id: { in: ranked.map(([id]) => id) } },
-    select: { id: true, username: true, name: true, isVerified: true },
+    select: { id: true, username: true, name: true, isVerified: true, avatarUrl: true },
   });
   const map = new Map(users.map((u) => [u.id, u]));
   return ranked.flatMap(([id, total], i) => (map.get(id) ? [{ rank: i + 1, total, ...map.get(id)! }] : []));

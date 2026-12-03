@@ -10,6 +10,7 @@ export const textMatch = (q: string) =>
 
 export type SearchResult = {
   id: string;
+  avatarUrl: string | null;
   username: string;
   name: string;
   bio: string | null;
@@ -24,6 +25,7 @@ export type SearchResult = {
 
 const SELECT = {
   id: true,
+  avatarUrl: true,
   username: true,
   name: true,
   bio: true,

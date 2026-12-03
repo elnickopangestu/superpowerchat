@@ -21,7 +21,7 @@ export type CardStatus = {
   globalState: string;
   globalExpiresAt: Date | null;
   boostOfId?: string | null;
-  author: { id: string; username: string; name: string; isVerified: boolean };
+  author: { id: string; username: string; name: string; isVerified: boolean; avatarUrl?: string | null };
 };
 
 export function timeAgo(d: Date): string {
@@ -58,7 +58,7 @@ export function StatusCard({
   return (
     <article className="flex gap-3 border-b border-border px-4 py-4 md:px-6">
       <Link href={`/profile/${s.author.username}`} aria-label={s.author.username}>
-        <Avatar name={s.author.name} username={s.author.username} size={40} />
+        <Avatar name={s.author.name} username={s.author.username} src={s.author.avatarUrl} size={40} />
       </Link>
       <div className="min-w-0 flex-1">
         {repostedBy && (

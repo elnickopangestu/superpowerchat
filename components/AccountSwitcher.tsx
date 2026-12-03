@@ -8,8 +8,8 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type Acc = { id: string; username: string; name: string; isVerified: boolean; unread?: number };
-type Me = { username: string; name: string; isVerified?: boolean; otherUnread?: number };
+type Acc = { id: string; username: string; name: string; isVerified: boolean; unread?: number; avatarUrl?: string | null };
+type Me = { username: string; name: string; isVerified?: boolean; otherUnread?: number; avatarUrl?: string | null };
 
 async function api(url: string, method: string, body?: unknown) {
   const res = await fetch(url, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
@@ -117,7 +117,7 @@ export function AccountSwitcher({ me, variant = "chip", className }: { me: Me; v
           className
         )}
       >
-        <Avatar name={me.name} username={me.username} size={24} />
+        <Avatar name={me.name} username={me.username} src={me.avatarUrl} size={24} />
         <span className="hidden min-w-0 flex-1 truncate text-left lg:inline">{me.username}</span>
         <ChevronDown size={16} className="hidden shrink-0 lg:block" />
         {dot && <span className="absolute left-7 top-1.5 h-2.5 w-2.5 rounded-full bg-danger ring-2 ring-surface" aria-label="Ada notifikasi di akun lain" />}
@@ -143,7 +143,7 @@ export function AccountSwitcher({ me, variant = "chip", className }: { me: Me; v
 
         <ul className="rounded-lg border border-border">
           <li className="flex items-center gap-3 border-b border-border px-3 py-3">
-            <Avatar name={me.name} username={me.username} size={44} />
+            <Avatar name={me.name} username={me.username} src={me.avatarUrl} size={44} />
             <span className="flex min-w-0 flex-1 items-center gap-1.5 font-bold text-ink">
               <span className="truncate">{me.username}</span>
               {me.isVerified && <VerifiedBadge size={14} />}
@@ -155,7 +155,7 @@ export function AccountSwitcher({ me, variant = "chip", className }: { me: Me; v
           {(accounts ?? []).map((a) => (
             <li key={a.id} className="flex items-center gap-2 border-b border-border px-3 py-1 last:border-b-0">
               <button type="button" disabled={busy} onClick={() => switchTo(a)} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 text-left disabled:opacity-50">
-                <Avatar name={a.name} username={a.username} size={44} />
+                <Avatar name={a.name} username={a.username} src={a.avatarUrl} size={44} />
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 font-semibold text-ink">
                     <span className="truncate">{a.username}</span>

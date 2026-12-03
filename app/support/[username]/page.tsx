@@ -30,7 +30,7 @@ export default async function SupportPageView({
     where: { receiverId: user.id, status: "REPLIED" },
     orderBy: { repliedAt: "desc" },
     take: 10,
-    include: { sender: { select: { username: true, name: true } } },
+    include: { sender: { select: { username: true, name: true, avatarUrl: true } } },
   });
 
 
@@ -59,7 +59,7 @@ export default async function SupportPageView({
       <div className="mt-[-2rem] px-4">
         <div className="card p-5">
           <div className="flex flex-wrap items-center gap-3">
-            <Avatar name={user.name} username={user.username} size={56} className="ring-4 ring-[var(--surface)]" />
+            <Avatar name={user.name} username={user.username} src={user.avatarUrl} size={56} className="ring-4 ring-[var(--surface)]" />
             <div className="min-w-0 flex-1">
               <h1 className="flex flex-wrap items-center gap-2 text-xl font-extrabold">
                 {user.name}
@@ -114,7 +114,7 @@ export default async function SupportPageView({
             <div key={s.id} className="card p-4 shadow-sm">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Avatar name={s.sender.name} username={s.sender.username} size={26} />
+                  <Avatar name={s.sender.name} username={s.sender.username} src={s.sender.avatarUrl} size={26} />
                   <span className="text-xs font-semibold text-ink-muted">@{s.sender.username}</span>
                 </div>
                 <span className="text-sm font-bold text-primary-ink">{formatRupiah(s.amount)}</span>

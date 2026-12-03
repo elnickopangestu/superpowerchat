@@ -78,7 +78,7 @@ function RankCard({
         <div className="absolute left-3 top-3">
           <RankBadge index={index} label={rankLabel} />
         </div>
-        <Avatar name={person.name} username={person.username} size={64} />
+        <Avatar name={person.name} username={person.username} src={(person as any).avatarUrl} size={64} />
         <div className="mt-3 w-full">
           <div className="flex items-center justify-center gap-1.5">
             <span className="truncate font-bold text-ink">{person.name}</span>
@@ -114,7 +114,7 @@ function RankCard({
       className={cn("card card-hover flex items-center gap-3 p-3 sm:gap-4 sm:p-4", index === 0 && "border-primary")}
     >
       <RankBadge index={index} large label={rankLabel} />
-      <Avatar name={person.name} username={person.username} size={44} />
+      <Avatar name={person.name} username={person.username} src={(person as any).avatarUrl} size={44} />
       <div className="min-w-0 flex-1">{nameBlock}</div>
       <dl className="hidden shrink-0 items-center gap-2 sm:flex">
         {stats.map((s) => (

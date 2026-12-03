@@ -15,8 +15,8 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
   const support = await db.support.findUnique({
     where: { id: params.id },
     include: {
-      sender: { select: { id: true, username: true, name: true } },
-      receiver: { select: { id: true, username: true, name: true } },
+      sender: { select: { id: true, username: true, name: true, avatarUrl: true } },
+      receiver: { select: { id: true, username: true, name: true, avatarUrl: true } },
     },
   });
   if (!support) notFound();
@@ -56,7 +56,7 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
 
         {/* Pesan Support dari sender */}
         <div className="mt-5 flex gap-3">
-          <Avatar name={support.sender.name} username={support.sender.username} size={36} />
+          <Avatar name={support.sender.name} username={support.sender.username} src={support.sender.avatarUrl} size={36} />
           <div className="max-w-[85%] rounded-lg rounded-tl-sm bg-surface-sunken px-4 md:px-6 py-3">
             <div className="text-xs font-semibold text-ink-muted">
               <Link href={`/profile/${support.sender.username}`} className="hover:underline">
@@ -80,7 +80,7 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
               </div>
               <p className="mt-1 whitespace-pre-wrap text-sm text-ink">{support.replyMessage}</p>
             </div>
-            <Avatar name={support.receiver.name} username={support.receiver.username} size={36} />
+            <Avatar name={support.receiver.name} username={support.receiver.username} src={support.receiver.avatarUrl} size={36} />
           </div>
         )}
 

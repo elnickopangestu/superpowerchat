@@ -31,7 +31,7 @@ import { cn, rupiahSingkat } from "@/lib/utils";
 import { useI18n } from "@/components/I18nProvider";
 import type { Key } from "@/lib/i18n/dict";
 
-export type NavSession = { username: string; name: string; isVerified: boolean; isPro: boolean; unread?: number; balance?: number; role?: string; otherUnread?: number } | null;
+export type NavSession = { username: string; name: string; isVerified: boolean; isPro: boolean; unread?: number; balance?: number; role?: string; otherUnread?: number; avatarUrl?: string | null } | null;
 
 type Dest = { href: string; label: Key; icon: typeof Home; auth?: boolean; match?: (p: string) => boolean };
 
@@ -276,7 +276,7 @@ export function AppShell({ session, children }: { session: NavSession; children:
                 aria-label={`${t("nav.profile")} @${session.username}`}
                 className="hidden h-11 items-center rounded-full md:flex"
               >
-                <Avatar name={session.name} username={session.username} size={40} />
+                <Avatar name={session.name} username={session.username} src={session.avatarUrl} size={40} />
               </Link>
             ) : (
               <>

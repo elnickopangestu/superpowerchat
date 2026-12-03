@@ -30,7 +30,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
             <li key={r.id}>
               <Link href={`/profile/${r.username}`} className="flex items-center gap-3 border-b border-border px-4 py-3 hover:bg-surface-sunken md:px-6">
                 <span className="w-8 text-center font-mono text-sm font-bold text-ink-muted">{r.rank}</span>
-                <Avatar name={r.name} username={r.username} size={40} />
+                <Avatar name={r.name} username={r.username} src={(r as any).avatarUrl} size={40} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span className="truncate text-sm md:text-[15px] font-bold text-ink">{r.name}</span>

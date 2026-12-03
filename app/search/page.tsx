@@ -25,7 +25,7 @@ function Row({ u, q, me, following }: { u: SearchResult; q: string; me: string |
   return (
     <li className="flex items-center gap-3 border-b border-border px-4 py-3 md:px-6">
       <ResultLink href={`/profile/${u.username}`} term={q} className="flex min-w-0 flex-1 items-center gap-3">
-        <Avatar name={u.name} username={u.username} size={44} />
+        <Avatar name={u.name} username={u.username} src={u.avatarUrl} size={44} />
         <span className="min-w-0">
           <span className="flex items-center gap-1.5">
             <span className="truncate text-sm md:text-[15px] font-bold text-ink">{u.username}</span>

@@ -21,8 +21,8 @@ export default async function ConversationPage({ params }: { params: { id: strin
   const c = await db.conversation.findUnique({
     where: { id: params.id },
     include: {
-      initiator: { select: { username: true, name: true } },
-      recipient: { select: { username: true, name: true, chatPrice: true } },
+      initiator: { select: { username: true, name: true, avatarUrl: true } },
+      recipient: { select: { username: true, name: true, chatPrice: true, avatarUrl: true } },
       messages: { orderBy: { createdAt: "asc" }, take: 200 },
     },
   });
@@ -45,7 +45,7 @@ export default async function ConversationPage({ params }: { params: { id: strin
         <Link href="/messages" aria-label="Kembali" className="text-ink">
           <ArrowLeft size={22} />
         </Link>
-        <Avatar name={other.name} username={other.username} size={36} />
+        <Avatar name={other.name} username={other.username} src={other.avatarUrl} size={36} />
         <Link href={`/profile/${other.username}`} className="font-bold text-ink">
           {other.username}
         </Link>

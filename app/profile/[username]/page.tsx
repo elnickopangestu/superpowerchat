@@ -34,7 +34,7 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
   const me = session?.user?.id ?? null;
   const user = await db.user.findUnique({
     where: { username: params.username },
-    select: { id: true, username: true, name: true, bio: true, isVerified: true, role: true },
+    select: { id: true, username: true, name: true, bio: true, isVerified: true, role: true, avatarUrl: true },
   });
   if (!user || user.username === "platform") notFound();
   await lazyExpire();
@@ -73,7 +73,7 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
             </h1>
             <p className="text-sm md:text-[15px] text-ink-muted">@{user.username}</p>
           </div>
-          <Avatar name={user.name} username={user.username} size={64} className="shrink-0" />
+          <Avatar name={user.name} username={user.username} src={user.avatarUrl} size={64} className="shrink-0" />
         </div>
         <dl className="mt-4 flex rounded-lg border border-border py-3">
           <Stat value={nf(stats.views)} label={t("p.views")} />
@@ -117,7 +117,7 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
             <li key={r.id}>
               <Link href={`/profile/${r.username}`} className="flex items-center gap-3 border-b border-border px-4 py-3 md:px-6">
                 <span className="w-8 text-center font-mono text-sm font-bold text-ink-muted">{r.rank}</span>
-                <Avatar name={r.name} username={r.username} size={40} />
+                <Avatar name={r.name} username={r.username} src={(r as any).avatarUrl} size={40} />
                 <span className="min-w-0 flex-1 truncate font-bold text-ink">@{r.username}</span>
                 <span className="font-mono text-sm font-bold text-ink">{formatRupiah(r.total)}</span>
               </Link>
