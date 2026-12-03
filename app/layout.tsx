@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { ChromeGate } from "@/components/ChromeGate";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   if (session?.user?.id) {
     const u = await db.user.findUnique({
       where: { id: session.user.id },
-      select: { username: true, name: true, isVerified: true, isPro: true },
+      select: { username: true, name: true, isVerified: true, isPro: true, role: true },
     });
     if (u) navSession = u;
   }
@@ -26,9 +27,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="id">
       <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
-        <Navbar session={navSession} />
+        <ChromeGate>
+          <Navbar session={navSession} />
+        </ChromeGate>
         <main className="flex-1">{children}</main>
-        <Footer />
+        <ChromeGate>
+          <Footer />
+        </ChromeGate>
       </body>
     </html>
   );

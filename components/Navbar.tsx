@@ -9,7 +9,7 @@ import { Avatar } from "@/components/Avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type NavSession = { username: string; name: string; isVerified: boolean; isPro: boolean } | null;
+type NavSession = { username: string; name: string; isVerified: boolean; isPro: boolean; role?: string } | null;
 
 const LINKS = [
   { href: "/global-support", label: "Global Support" },
@@ -71,6 +71,7 @@ export function Navbar({ session }: { session: NavSession }) {
           </Link>
           {session ? (
             <>
+              {session.role === "ADMIN" && (<Link href="/admin" className={buttonClasses("secondary", "sm")}>Admin</Link>)}
               <Link href="/wallet" className={buttonClasses("outline", "sm")}>
                 Wallet
               </Link>

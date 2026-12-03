@@ -11,19 +11,20 @@ import { Prisma, PrismaClient } from "@prisma/client";
 import { db } from "@/lib/prisma";
 import { dokuCheckout, dokuPayout } from "@/lib/doku-mock";
 import { validateMessage } from "@/lib/filter";
+import { SETTING_DEFAULTS, getSettings } from "@/lib/settings";
 
 type Tx = Omit<
   PrismaClient,
   "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
 >;
 
-export const MIN_SUPPORT = 1000; // Rp 1.000
-export const MIN_TOPUP = 10000; // Rp 10.000
-export const MIN_WITHDRAW = 100000; // Rp 100.000
-export const WITHDRAW_FEE = 1500; // Rp 1.500
-export const FEE_PERCENT = 20; // fee platform 20%, creator 80%
-export const HIGH_AMOUNT_THRESHOLD = 500000; // > Rp 500.000 wajib receiver Verified
-export const SUPPORT_EXPIRY_HOURS = 24;
+export const MIN_SUPPORT = SETTING_DEFAULTS.minSupport; // default; nilai aktif: getSettings() // Rp 1.000
+export const MIN_TOPUP = SETTING_DEFAULTS.minTopup; // default; nilai aktif: getSettings() // Rp 10.000
+export const MIN_WITHDRAW = SETTING_DEFAULTS.minWithdraw; // default; nilai aktif: getSettings() // Rp 100.000
+export const WITHDRAW_FEE = SETTING_DEFAULTS.withdrawFee; // default; nilai aktif: getSettings() // Rp 1.500
+export const FEE_PERCENT = SETTING_DEFAULTS.feePercent; // default; nilai aktif: getSettings() // fee platform 20%, creator 80%
+export const HIGH_AMOUNT_THRESHOLD = SETTING_DEFAULTS.highAmountThreshold; // default; nilai aktif: getSettings() // > Rp 500.000 wajib receiver Verified
+export const SUPPORT_EXPIRY_HOURS = SETTING_DEFAULTS.expiryHours; // default; nilai aktif: getSettings()
 
 const PLATFORM_EMAIL = "platform@superpowerchat.local";
 
@@ -45,8 +46,9 @@ export async function ensurePlatformUser(tx: Tx) {
 // 1. Beli Kredit — satu-satunya uang masuk
 // ------------------------------------------------------------
 export async function topUp(userId: string, amount: number) {
-  if (!Number.isInteger(amount) || amount < MIN_TOPUP) {
-    throw new Error("Beli Kredit minimal Rp 10.000.");
+  const cfg = await getSettings();
+  if (!Number.isInteger(amount) || amount < cfg.minTopup) {
+    throw new Error(`Beli Kredit minimal Rp ${cfg.minTopup.toLocaleString("id-ID")}.`);
   }
   const pay = await dokuCheckout(amount); // MOCK di MVP
   if (!pay.success) throw new Error("Pembayaran gagal. Coba lagi.");
@@ -84,8 +86,9 @@ export async function sendSupport(
   type: string = "PERSONAL_CHAT",
   globalSupportId?: string
 ) {
-  if (!Number.isInteger(amount) || amount < MIN_SUPPORT) {
-    throw new Error("Minimal Support Rp 1.000.");
+  const cfg = await getSettings();
+  if (!Number.isInteger(amount) || amount < cfg.minSupport) {
+    throw new Error(`Minimal Support Rp ${cfg.minSupport.toLocaleString("id-ID")}.`);
   }
   if (senderId === receiverId) {
     throw new Error("Tidak bisa kirim Support ke diri sendiri.");
@@ -100,11 +103,13 @@ export async function sendSupport(
     if (sender.kreditTersedia < amount) {
       throw new Error("Kredit tidak cukup. Beli Kredit dulu.");
     }
-    if (amount > HIGH_AMOUNT_THRESHOLD && !receiver.isVerified) {
-      throw new Error("Creator belum terverifikasi (KYC) untuk menerima Support di atas Rp 500.000.");
+    if (sender.isBanned) throw new Error("Akun kamu diblokir. Hubungi admin.");
+    if (receiver.isBanned) throw new Error("Creator ini tidak tersedia.");
+    if (amount > cfg.highAmountThreshold && !receiver.isVerified) {
+      throw new Error(`Creator belum terverifikasi (KYC) untuk menerima Support di atas Rp ${cfg.highAmountThreshold.toLocaleString("id-ID")}.`);
     }
 
-    const fee = Math.floor((amount * FEE_PERCENT) / 100); // 20%
+    const fee = Math.floor((amount * cfg.feePercent) / 100);
     const creatorAmount = amount - fee; // 80%
 
     // Sender: Tersedia -= amount, Terkunci += amount
@@ -127,7 +132,7 @@ export async function sendSupport(
         feeAmount: fee,
         creatorAmount,
         status: "WAITING",
-        expiresAt: new Date(Date.now() + SUPPORT_EXPIRY_HOURS * 60 * 60 * 1000),
+        expiresAt: new Date(Date.now() + cfg.expiryHours * 60 * 60 * 1000),
         globalSupportId: globalSupportId ?? null,
       },
     });
@@ -203,7 +208,7 @@ export async function replySupport(supportId: string, replyMessage: string) {
         type: "FEE",
         amount: +support.feeAmount,
         balanceAfter: updatedPlatform.kreditTersedia,
-        description: `Fee 20% dari Support @${support.sender.username} → @${support.receiver.username}`,
+        description: `Fee dari Support @${support.sender.username} → @${support.receiver.username}`,
         referenceId: support.id,
       },
     });
@@ -314,12 +319,14 @@ export async function checkExpiredSupports() {
 // 5. Withdraw — satu-satunya uang keluar
 // ------------------------------------------------------------
 export async function withdraw(userId: string, amount: number) {
-  if (!Number.isInteger(amount) || amount < MIN_WITHDRAW) {
-    throw new Error("Minimal Cairkan Kredit Rp 100.000.");
+  const cfg = await getSettings();
+  if (!Number.isInteger(amount) || amount < cfg.minWithdraw) {
+    throw new Error(`Minimal Cairkan Kredit Rp ${cfg.minWithdraw.toLocaleString("id-ID")}.`);
   }
 
   const user = await db.user.findUnique({ where: { id: userId } });
   if (!user) throw new Error("User tidak ditemukan.");
+  if (user.isBanned) throw new Error("Akun kamu diblokir. Hubungi admin.");
   if (user.kycStatus !== "VERIFIED") {
     throw new Error("Verifikasi KTP dulu untuk Cairkan Kredit.");
   }
@@ -330,7 +337,7 @@ export async function withdraw(userId: string, amount: number) {
     throw new Error("Lengkapi data rekening di Settings KYC dulu.");
   }
 
-  const fee = user.isPro ? 0 : WITHDRAW_FEE; // PRO: withdraw gratis
+  const fee = user.isPro ? 0 : cfg.withdrawFee; // PRO: withdraw gratis
   const payout = await dokuPayout(amount - fee, user.bankAccount); // MOCK di MVP
   if (!payout.success) throw new Error("Payout gagal. Coba lagi.");
 
@@ -363,8 +370,9 @@ export async function createGlobalSupport(
   targetCategory: string,
   message: string
 ) {
-  if (!Number.isInteger(perCreatorAmount) || perCreatorAmount < MIN_SUPPORT) {
-    throw new Error("Per Creator minimal Rp 1.000.");
+  const cfg = await getSettings();
+  if (!Number.isInteger(perCreatorAmount) || perCreatorAmount < cfg.minSupport) {
+    throw new Error(`Per Creator minimal Rp ${cfg.minSupport.toLocaleString("id-ID")}.`);
   }
   if (!Number.isInteger(totalBudget) || totalBudget < 10000) {
     throw new Error("Total Budget minimal Rp 10.000.");
@@ -380,6 +388,7 @@ export async function createGlobalSupport(
   // Cari target Creator sesuai targetCategory: random (ALL/RANDOM) atau top
   const where: Prisma.UserWhereInput = {
     role: "USER",
+    isBanned: false,
     id: { not: creatorId },
   };
   if (targetCategory === "PRO_ONLY") where.isPro = true;
@@ -387,7 +396,7 @@ export async function createGlobalSupport(
     where.category = targetCategory;
   }
   // Kalau nominal per creator tinggi, hanya Creator Verified yang boleh menerima
-  if (perCreatorAmount > HIGH_AMOUNT_THRESHOLD) where.isVerified = true;
+  if (perCreatorAmount > cfg.highAmountThreshold) where.isVerified = true;
 
   const pool = await db.user.findMany({
     where,
@@ -444,4 +453,67 @@ export async function createGlobalSupport(
   });
 
   return { globalSupportId: gs.id, sent, charge: sent * perCreatorAmount };
+}
+
+// ------------------------------------------------------------
+// 7. ADMIN — koreksi saldo manual & refund paksa (selalu menulis Ledger)
+// ------------------------------------------------------------
+
+/** Tambah/kurangi Kredit Tersedia user. amount positif = tambah, negatif = kurangi. */
+export async function adminAdjustBalance(userId: string, amount: number, reason: string) {
+  if (!Number.isInteger(amount) || amount === 0) throw new Error("Nominal harus bilangan bulat selain 0.");
+  if (Math.abs(amount) > 100_000_000) throw new Error("Maksimal koreksi Rp 100.000.000 per aksi.");
+  if (reason.trim().length < 5) throw new Error("Alasan koreksi wajib diisi (min. 5 karakter).");
+
+  return db.$transaction(async (tx) => {
+    const user = await tx.user.findUnique({ where: { id: userId } });
+    if (!user) throw new Error("User tidak ditemukan.");
+    if (user.kreditTersedia + amount < 0) throw new Error("Saldo tidak boleh jadi negatif.");
+    const updated = await tx.user.update({
+      where: { id: userId },
+      data: { kreditTersedia: { increment: amount } },
+    });
+    await tx.ledger.create({
+      data: {
+        userId,
+        type: "ADJUSTMENT",
+        amount,
+        balanceAfter: updated.kreditTersedia,
+        description: `Koreksi admin: ${reason.trim().slice(0, 200)}`,
+      },
+    });
+    return { balanceAfter: updated.kreditTersedia };
+  });
+}
+
+/** Refund 100% Support yang masih WAITING sebelum waktunya (mis. sengketa). */
+export async function adminRefundSupport(supportId: string, reason: string) {
+  if (reason.trim().length < 5) throw new Error("Alasan refund wajib diisi (min. 5 karakter).");
+  return db.$transaction(async (tx) => {
+    const s = await tx.support.findUnique({ where: { id: supportId }, include: { receiver: true } });
+    if (!s) throw new Error("Support tidak ditemukan.");
+    if (s.status !== "WAITING") throw new Error("Hanya Support berstatus Menunggu Balasan yang bisa direfund.");
+    const sender = await tx.user.update({
+      where: { id: s.senderId },
+      data: { kreditTerkunci: { decrement: s.amount }, kreditTersedia: { increment: s.amount } },
+    });
+    await tx.support.update({ where: { id: s.id }, data: { status: "REFUNDED" } });
+    await tx.ledger.create({
+      data: {
+        userId: s.senderId,
+        type: "REFUND",
+        amount: +s.amount,
+        balanceAfter: sender.kreditTersedia,
+        description: `Refund admin: Support ke @${s.receiver.username} (${reason.trim().slice(0, 150)})`,
+        referenceId: s.id,
+      },
+    });
+    if (s.globalSupportId) {
+      await tx.globalSupport.update({
+        where: { id: s.globalSupportId },
+        data: { totalRefunded: { increment: s.amount } },
+      });
+    }
+    return { refunded: s.amount };
+  });
 }

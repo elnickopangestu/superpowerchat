@@ -22,6 +22,7 @@ model User {
   bio           String?
   role          String    @default("USER") // USER, ADMIN
   category      String    @default("LAINNYA") // GAMING, MASAK, EDUKASI, MUSIK, BISNIS, LAINNYA
+  isBanned      Boolean   @default(false) // diblokir admin: tidak bisa login / kirim Support
 
   // KYC & Verifikasi
   kycStatus     String    @default("NONE") // NONE, PENDING, VERIFIED, REJECTED
@@ -131,4 +132,23 @@ model ProSubscription {
   endAt           DateTime
   dokuRecurringId String?
   createdAt       DateTime @default(now())
+}
+
+// Pengaturan platform yang bisa diubah admin (key/value, nilai angka sebagai string)
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// Jejak semua aksi admin (uang, akun, pengaturan)
+model AuditLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  action    String // contoh: USER_BAN, BALANCE_ADJUST, SETTINGS_UPDATE
+  targetId  String?
+  detail    String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
