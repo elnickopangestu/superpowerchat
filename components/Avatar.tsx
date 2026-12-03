@@ -1,4 +1,5 @@
 import { avatarTier, cn, initials } from "@/lib/utils";
+import { Logo } from "@/components/Logo";
 
 // Foto belum tersedia: inisial di atas warna tier-N (desain sistem).
 export function Avatar({
@@ -14,6 +15,8 @@ export function Avatar({
   live?: boolean;
   className?: string;
 }) {
+  // Akun resmi memakai logo sebagai foto profil.
+  if (username === "superpowerchat") return <Logo size={size} className={cn("rounded-full", className)} />;
   const t = avatarTier(username);
   return (
     <div

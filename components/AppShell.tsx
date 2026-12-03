@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { AccountSwitcher } from "@/components/AccountSwitcher";
+import { Logo } from "@/components/Logo";
 import { buttonClasses } from "@/components/ui/button";
 import { applyTheme } from "@/lib/theme";
 import { cn, rupiahSingkat } from "@/lib/utils";
@@ -123,9 +124,9 @@ export function AppShell({ session, children }: { session: NavSession; children:
     <div className="flex min-h-screen">
       {/* Sidebar: penuh >= lg, ikon saja di md, disembunyikan di mobile */}
       <aside className="sticky top-0 z-30 hidden h-screen shrink-0 flex-col gap-1 border-r border-border bg-surface px-4 py-5 md:flex md:w-20 lg:w-[264px]">
-        <Link href="/" className="mb-5 px-3 text-xl font-extrabold tracking-tight text-ink" aria-label="Superpowerchat">
-          <span className="hidden lg:inline">Superpowerchat</span>
-          <span className="lg:hidden">S</span>
+        <Link href="/" className="mb-5 flex items-center gap-2.5 px-3 md:justify-center lg:justify-start" aria-label="Superpowerchat">
+          <Logo size={34} />
+          <span className="hidden text-xl font-extrabold tracking-tight text-ink lg:inline">Superpowerchat</span>
         </Link>
         <nav className="flex flex-col gap-1" aria-label={t("nav.main")}>
           {items.map((d) => {
@@ -203,7 +204,8 @@ export function AppShell({ session, children }: { session: NavSession; children:
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-bg px-4 md:px-6">
-          <Link href="/" className="text-lg font-extrabold tracking-tight text-ink md:hidden">
+          <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink md:hidden" aria-label="Superpowerchat">
+            <Logo size={30} />
             Superpowerchat
           </Link>
           <form action="/search" method="get" role="search" className="relative ml-auto hidden max-w-[480px] flex-1 md:ml-0 md:block">

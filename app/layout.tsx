@@ -9,6 +9,7 @@ import "./tokens.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://superpowerchat.com"),
   title: "Superpowerchat — Chat Siapapun Yang Kamu Mau",
   description:
     "Support Creator favoritmu, dibalas dalam 24 jam atau uang kembali 100%. Personal Chat, Support Page, Global Support.",

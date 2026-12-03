@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Wallet, Users, ScrollText, ExternalLink, Zap, Rocket } from "lucide-react";
+import { BarChart3, Wallet, Users, ScrollText, ExternalLink, Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/Logo";
 
 const ITEMS = [
   { href: "/admin", label: "Analitik", icon: BarChart3, exact: true },
@@ -21,9 +22,7 @@ export function AdminNav({ adminName }: { adminName: string }) {
     <aside className="border-b border-border bg-surface lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
       <div className="flex items-center justify-between gap-3 px-4 py-3 lg:flex-col lg:items-stretch lg:gap-6 lg:py-5">
         <Link href="/admin" className="flex items-center gap-2 text-lg font-extrabold text-ink">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-on-primary">
-            <Zap size={18} />
-          </span>
+          <Logo size={34} />
           <span className="leading-tight">
             Superpowerchat
             <span className="block text-[11px] font-semibold uppercase tracking-wider text-primary-ink">Panel Admin</span>
