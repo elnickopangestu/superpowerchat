@@ -9,7 +9,7 @@
 
 import { Prisma, PrismaClient } from "@prisma/client";
 import { db } from "@/lib/prisma";
-import { dokuCheckout, dokuPayout } from "@/lib/doku-mock";
+import { dokuCheckout } from "@/lib/doku-mock";
 import { validateMessage } from "@/lib/filter";
 import { SETTING_DEFAULTS, getSettings } from "@/lib/settings";
 
@@ -316,48 +316,8 @@ export async function checkExpiredSupports() {
 }
 
 // ------------------------------------------------------------
-// 5. Withdraw — satu-satunya uang keluar
+// 5. Withdraw dipindah ke lib/payouts.ts (requestWithdraw): potong saldo atomik + payout bank + refund aman.
 // ------------------------------------------------------------
-export async function withdraw(userId: string, amount: number) {
-  const cfg = await getSettings();
-  if (!Number.isInteger(amount) || amount < cfg.minWithdraw) {
-    throw new Error(`Minimal Withdraw Rp ${cfg.minWithdraw.toLocaleString("id-ID")}.`);
-  }
-
-  const user = await db.user.findUnique({ where: { id: userId } });
-  if (!user) throw new Error("User tidak ditemukan.");
-  if (user.isBanned) throw new Error("Akun kamu diblokir. Hubungi admin.");
-  if (user.kycStatus !== "VERIFIED") {
-    throw new Error("Verifikasi KTP dulu untuk Withdraw.");
-  }
-  if (user.kreditTersedia < amount) {
-    throw new Error("Kredit tidak cukup untuk Withdraw.");
-  }
-  if (!user.bankAccount || !user.bankName) {
-    throw new Error("Lengkapi data rekening di Settings KYC dulu.");
-  }
-
-  const fee = user.isPro ? 0 : cfg.withdrawFee; // PRO: withdraw gratis
-  const payout = await dokuPayout(amount - fee, user.bankAccount); // MOCK di MVP
-  if (!payout.success) throw new Error("Payout gagal. Coba lagi.");
-
-  return db.$transaction(async (tx) => {
-    const updated = await tx.user.update({
-      where: { id: userId },
-      data: { kreditTersedia: { decrement: amount } },
-    });
-    await tx.ledger.create({
-      data: {
-        userId,
-        type: "WITHDRAW",
-        amount: -amount,
-        balanceAfter: updated.kreditTersedia,
-        description: `Withdraw ke ${user.bankName} ••••${user.bankAccount!.slice(-4)} (biaya Rp ${fee}, diterima Rp ${amount - fee}) — ${payout.payoutId}`,
-      },
-    });
-    return { received: amount - fee, fee, payoutId: payout.payoutId, balanceAfter: updated.kreditTersedia };
-  });
-}
 
 // ------------------------------------------------------------
 // 6. Global Support — sebar Support ke banyak Creator sekaligus

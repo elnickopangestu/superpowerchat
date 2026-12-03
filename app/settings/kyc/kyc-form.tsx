@@ -118,7 +118,12 @@ export function KycForm({ verified }: { verified: boolean }) {
         </div>
         <div>
           <Label htmlFor="bankName">Nama Bank</Label>
-          <Input id="bankName" value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="BCA / BRI / Mandiri..." />
+          <Input id="bankName" list="bank-suggestions" value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="BCA / BRI / Mandiri..." autoComplete="off" />
+          <datalist id="bank-suggestions">
+            {["BCA", "BNI", "BRI", "Mandiri", "Permata", "CIMB Niaga", "Danamon", "BTN", "BSI", "Jago", "SeaBank"].map((b) => (
+              <option key={b} value={b} />
+            ))}
+          </datalist>
         </div>
         <div>
           <Label htmlFor="bankAccount">Nomor Rekening</Label>

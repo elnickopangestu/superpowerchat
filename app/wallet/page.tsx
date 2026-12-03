@@ -6,6 +6,8 @@ import { WalletCard } from "@/components/WalletCard";
 import { TopUpForm, WithdrawForm } from "./wallet-forms";
 import { formatLedgerAmount, cn, formatTanggalWaktu, ledgerText, formatRupiah } from "@/lib/utils";
 import { midtransEnabled } from "@/lib/midtrans";
+import { irisEnabled } from "@/lib/iris";
+import { syncPayout } from "@/lib/payouts";
 import { getSettings } from "@/lib/settings";
 import { syncOrder } from "@/lib/payments";
 import { CheckOrderButton } from "@/components/wallet-order-check";
@@ -19,16 +21,32 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
   // Kembali dari halaman pembayaran: cek status order itu dulu supaya saldo langsung terbarui.
   if (searchParams.order) await syncOrder(session.user.id, searchParams.order).catch(() => null);
 
-  const me = await db.user.findUnique({ where: { id: session.user.id } });
-  if (!me) redirect("/login");
+  const me0 = await db.user.findUnique({ where: { id: session.user.id } });
+  if (!me0) redirect("/login");
+  // Withdraw yang masih diproses: tanya Iris sekarang supaya status/saldo langsung terbarui.
+  if (irisEnabled()) {
+    const open = await db.payout.findMany({ where: { userId: me0.id, status: "PROCESSING", irisRef: { not: null } }, take: 3, select: { id: true } });
+    for (const p of open) await syncPayout(p.id, me0.id).catch(() => null);
+  }
+  const me = (await db.user.findUnique({ where: { id: session.user.id } }))!;
 
-  const [waitingCount, ledgers, orders] = await Promise.all([
+  const [waitingCount, ledgers, orders, payouts] = await Promise.all([
     db.support.count({ where: { senderId: me.id, status: "WAITING" } }),
     db.ledger.findMany({ where: { userId: me.id }, orderBy: { createdAt: "desc" }, take: 100 }),
     db.paymentOrder.findMany({ where: { userId: me.id }, orderBy: { createdAt: "desc" }, take: 5 }),
+    db.payout.findMany({ where: { userId: me.id }, orderBy: { createdAt: "desc" }, take: 5 }),
   ]);
   const live = midtransEnabled();
-  const minTopup = (await getSettings()).minTopup;
+  const cfg = await getSettings();
+  const minTopup = cfg.minTopup;
+  const bank = me.bankName && me.bankAccount ? { name: me.bankName, masked: `••••${me.bankAccount.slice(-4)}`, holder: me.bankHolder ?? "-" } : null;
+  const PAYOUT_LABEL: Record<string, { text: string; cls: string }> = {
+    REQUESTED: { text: "Diproses", cls: "bg-warning-soft text-warning" },
+    PROCESSING: { text: "Diproses bank", cls: "bg-warning-soft text-warning" },
+    UNKNOWN: { text: "Sedang dicek admin", cls: "bg-warning-soft text-warning" },
+    COMPLETED: { text: "Berhasil", cls: "bg-success-soft text-success" },
+    FAILED: { text: "Gagal, Kredit dikembalikan", cls: "bg-danger-soft text-danger" },
+  };
   const ORDER_LABEL: Record<string, { text: string; cls: string }> = {
     PENDING: { text: "Menunggu pembayaran", cls: "bg-warning-soft text-warning" },
     PAID: { text: "Berhasil", cls: "bg-success-soft text-success" },
@@ -42,7 +60,15 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
 
       <div className="grid gap-6 lg:grid-cols-2">
         <TopUpForm live={live} min={minTopup} />
-        <WithdrawForm tersedia={me.kreditTersedia} isVerified={me.kycStatus === "VERIFIED"} isPro={me.isPro} />
+        <WithdrawForm
+          tersedia={me.kreditTersedia}
+          isVerified={me.kycStatus === "VERIFIED"}
+          isPro={me.isPro}
+          minWithdraw={cfg.minWithdraw}
+          feeBase={cfg.withdrawFee}
+          bank={bank}
+          live={irisEnabled()}
+        />
       </div>
 
       {orders.length > 0 && (
@@ -67,6 +93,33 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
                       </a>
                     )}
                     {o.status === "PENDING" && <CheckOrderButton orderId={o.id} />}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {payouts.length > 0 && (
+        <section className="card overflow-hidden" aria-label="Withdraw terakhir">
+          <div className="border-b border-border bg-surface-sunken px-4 py-3 text-xs font-bold uppercase tracking-wide text-ink-muted md:px-6">
+            Withdraw terakhir
+          </div>
+          <ul className="divide-y divide-border">
+            {payouts.map((p) => {
+              const l = PAYOUT_LABEL[p.status] ?? PAYOUT_LABEL.PROCESSING;
+              return (
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-ink">{formatRupiah(p.net)}</div>
+                    <div className="text-xs text-ink-muted">
+                      {formatTanggalWaktu(p.createdAt)} · {p.bankName} ••••{p.bankAccount.slice(-4)}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", l.cls)}>{l.text}</span>
+                    {p.status === "PROCESSING" && <CheckOrderButton orderId={p.id} kind="payout" />}
                   </div>
                 </li>
               );

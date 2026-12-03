@@ -8,6 +8,7 @@ import { db } from "@/lib/prisma";
 import { audit, requireAdmin } from "@/lib/admin";
 import { adminAdjustBalance, adminRefundSupport } from "@/lib/ledger";
 import { createStatus } from "@/lib/social";
+import { completePayout, failPayout, syncPayout } from "@/lib/payouts";
 import { getSettings, parseSettings, saveSettings, SETTING_META, type SettingKey } from "@/lib/settings";
 
 function back(path: string, kind: "ok" | "err", msg: string): never {
@@ -185,4 +186,36 @@ export async function postOfficialAction(formData: FormData) {
   }
   revalidatePath("/admin/growth");
   back("/admin/growth", "ok", "Terposting dari @superpowerchat.");
+}
+
+// ---------- Payout ----------
+export async function syncPayoutAction(formData: FormData) {
+  await requireAdmin();
+  try {
+    await syncPayout(str(formData, "payoutId"));
+  } catch (e) {
+    back("/admin/uang", "err", e instanceof Error ? e.message : "Gagal cek status payout.");
+  }
+  revalidatePath("/admin/uang");
+  back("/admin/uang", "ok", "Status payout dicek ke Iris.");
+}
+
+/** Putuskan payout yang hasilnya tidak pasti, SETELAH memeriksa dashboard Iris (cari catatan SPC-WD-<id>). */
+export async function resolvePayoutAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const id = str(formData, "payoutId");
+  const outcome = str(formData, "outcome");
+  const reason = str(formData, "reason");
+  if (reason.length < 5) back("/admin/uang", "err", "Alasan wajib diisi (min. 5 karakter).");
+  if (outcome !== "failed" && outcome !== "completed") back("/admin/uang", "err", "Hasil tidak valid.");
+  let changed = false;
+  try {
+    changed = outcome === "failed" ? await failPayout(id, `Admin: ${reason}`) : await completePayout(id);
+  } catch (e) {
+    back("/admin/uang", "err", e instanceof Error ? e.message : "Gagal memproses payout.");
+  }
+  if (!changed) back("/admin/uang", "err", "Payout sudah final atau tidak ditemukan.");
+  await audit(admin.id, outcome === "failed" ? "PAYOUT_FAIL_REFUND" : "PAYOUT_MARK_COMPLETED", `${reason}`, id);
+  revalidatePath("/admin/uang");
+  back("/admin/uang", "ok", outcome === "failed" ? "Payout digagalkan dan Kredit dikembalikan." : "Payout ditandai selesai.");
 }

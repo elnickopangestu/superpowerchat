@@ -105,15 +105,20 @@ export function TopUpForm({ live = false, min = 50000 }: { live?: boolean; min?:
   );
 }
 
-// Form Cairkan Kredit: minimal Rp100.000, biaya Rp1.500, wajib KYC VERIFIED.
-export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number; isVerified: boolean; isPro: boolean }) {
+// Form Withdraw: potong saldo, kirim ke rekening terdaftar di KYC (minimum dan biaya dari pengaturan admin).
+export function WithdrawForm({
+  tersedia, isVerified, isPro, minWithdraw = 100000, feeBase = 1500, bank, live = false,
+}: {
+  tersedia: number; isVerified: boolean; isPro: boolean; minWithdraw?: number; feeBase?: number;
+  bank?: { name: string; masked: string; holder: string } | null; live?: boolean;
+}) {
   const router = useRouter();
-  const [amount, setAmount] = useState<number>(100000);
+  const [amount, setAmount] = useState<number>(Math.max(minWithdraw, 100000));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const fee = isPro ? 0 : 1500;
+  const fee = isPro ? 0 : feeBase;
   const received = Math.max(0, (Number.isInteger(amount) ? amount : 0) - fee);
 
   if (!isVerified) {
@@ -134,12 +139,15 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
     e.preventDefault();
     setError(null);
     setSuccess(null);
-    if (!Number.isInteger(amount) || amount < 100000) {
-      setError("Minimal Withdraw Rp100.000.");
+    if (!Number.isInteger(amount) || amount < minWithdraw) {
+      setError(`Minimal Withdraw ${formatRupiah(minWithdraw)}.`);
+      return;
+    }
+    if (amount > tersedia) {
+      setError("Kredit tersedia tidak cukup.");
       return;
     }
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1200));
     try {
       const res = await fetch("/api/wallet/withdraw", {
         method: "POST",
@@ -149,7 +157,9 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
       const data = await res.json();
       if (!res.ok) setError(data.error ?? "Gagal Withdraw.");
       else {
-        setSuccess(`Berhasil! Rp ${data.received.toLocaleString("id-ID")} dikirim ke rekening kamu. (Payout: ${data.payoutId})`);
+        if (data.status === "COMPLETED") setSuccess(`Berhasil! ${formatRupiah(data.received)} dikirim ke rekening kamu.`);
+        else if (data.status === "PROCESSING") setSuccess(`Withdraw diproses. ${formatRupiah(data.received)} akan masuk ke rekening kamu, biasanya dalam 1 hari kerja.`);
+        else setSuccess("Permintaan diterima, tetapi status pengiriman belum pasti. Saldo sudah dipotong dan admin akan memeriksanya. Jangan kirim ulang.");
         router.refresh();
       }
     } catch {
@@ -163,14 +173,20 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
     <form onSubmit={submit} id="cairkan" className="card p-5 shadow-sm">
       <h2 className="text-base font-bold md:text-lg">Withdraw</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Minimal Rp100.000 · biaya {isPro ? "gratis (PRO)" : "Rp1.500"} · masuk ke rekening terdaftar di KYC.
+        Minimal {formatRupiah(minWithdraw)} · biaya {isPro ? "gratis (PRO)" : formatRupiah(feeBase)}
+        {bank ? "" : " · masuk ke rekening terdaftar di KYC."}
       </p>
+      {bank && (
+        <p className="mt-2 rounded-md bg-surface-sunken px-3 py-2 text-sm text-ink">
+          Ke <b>{bank.name}</b> {bank.masked} a.n. {bank.holder}
+        </p>
+      )}
       <div className="mt-3 max-w-xs">
         <Label htmlFor="withdraw-amount">Nominal</Label>
         <input
           id="withdraw-amount"
           type="number"
-          min={100000}
+          min={minWithdraw}
           step={5000}
           value={amount}
           onChange={(e) => setAmount(Number(e.target.value))}
@@ -183,7 +199,7 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
       {error && <div className="mt-3 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
       {success && <div className="mt-3 rounded-md bg-success-soft p-3 text-sm font-medium text-success">{success}</div>}
       <Button type="submit" size="lg" className="mt-4 w-full sm:w-auto" disabled={loading}>
-        {loading ? "Memproses payout..." : `Withdraw ${formatRupiah(amount)}`}
+        {loading ? (live ? "Mengirim ke bank…" : "Memproses payout...") : `Withdraw ${formatRupiah(amount)}`}
       </Button>
     </form>
   );

@@ -25,4 +25,4 @@ Detail: `docs/design/mobile-first.md`.
 Tampilan **monokrom (Ink)**; oranye logo (#FD5D01) hanya untuk logo dan titik aktif (`bg-brand`). Pakai token (`bg-primary`, `text-primary-ink`); lihat `docs/design/brand-colors.md`. Teks di atas tombol utama memakai `on-primary` (kebalikan warna tombol).
 
 ## Pembayaran
-Top Up memakai Midtrans bila `MIDTRANS_SERVER_KEY` diisi (lihat `docs/payments-midtrans.md`); tanpa kunci = mode mock. Saldo hanya boleh bertambah lewat `applyGatewayStatus` (idempotent) dan selalu menulis Ledger.
+Top Up memakai Midtrans (`MIDTRANS_SERVER_KEY`) dan Withdraw memakai Iris (`IRIS_CREATOR_KEY`); tanpa kunci = mode mock. Lihat `docs/payments-midtrans.md`. Saldo hanya boleh bertambah lewat `applyGatewayStatus` dan `failPayout`/`requestWithdraw` (atomik, idempotent), selalu menulis Ledger. Jangan refund payout yang hasilnya tidak pasti (UNKNOWN) secara otomatis.

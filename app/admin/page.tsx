@@ -29,7 +29,7 @@ export default async function AdminAnalyticsPage() {
   const [
     totalUsers, newUsers7, bannedCount, verifiedCount, proCount, kycPending,
     byStatus, byCategory, recentUsers, recentSupports, recentLedger,
-    sumTopup, sumFee, sumWithdraw, float, topCreators, topSupporters,
+    sumTopup, sumFee, sumWithdraw, sumWdRefund, float, topCreators, topSupporters,
   ] = await Promise.all([
     db.user.count({ where: { role: "USER" } }),
     db.user.count({ where: { role: "USER", createdAt: { gte: since7 } } }),
@@ -48,6 +48,7 @@ export default async function AdminAnalyticsPage() {
     db.ledger.aggregate({ where: { type: "TOPUP" }, _sum: { amount: true } }),
     db.ledger.aggregate({ where: { type: "FEE" }, _sum: { amount: true } }),
     db.ledger.aggregate({ where: { type: "WITHDRAW" }, _sum: { amount: true } }),
+    db.ledger.aggregate({ where: { type: "WITHDRAW_REFUND" }, _sum: { amount: true } }),
     db.user.aggregate({ where: { role: "USER" }, _sum: { kreditTersedia: true, kreditTerkunci: true } }),
     db.user.findMany({
       where: { role: "USER" }, orderBy: { totalEarned: "desc" }, take: 5,
@@ -80,7 +81,7 @@ export default async function AdminAnalyticsPage() {
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label="Pendapatan platform" value={formatRupiah(sumFee._sum.amount ?? 0)} sub="Total fee dari Support dibalas" tone="primary" />
-        <Stat label="Total top up" value={formatRupiah(sumTopup._sum.amount ?? 0)} sub={`Dicairkan: ${formatRupiah(Math.abs(sumWithdraw._sum.amount ?? 0))}`} />
+        <Stat label="Total top up" value={formatRupiah(sumTopup._sum.amount ?? 0)} sub={`Dicairkan: ${formatRupiah(Math.max(0, Math.abs(sumWithdraw._sum.amount ?? 0) - (sumWdRefund._sum.amount ?? 0)))}`} />
         <Stat label="Pengguna" value={totalUsers.toLocaleString("id-ID")} sub={`+${newUsers7} dalam 7 hari`} />
         <Stat label="Tingkat balasan" value={`${replyRate}%`} sub={`${replied} dibalas · ${failed} refund`} tone={replyRate < 80 ? "danger" : "default"} />
         <Stat label="Kredit tersedia (user)" value={rupiahSingkat(float._sum.kreditTersedia ?? 0)} sub="Kewajiban platform ke user" />

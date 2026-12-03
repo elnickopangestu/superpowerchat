@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
 /** Cek status pembayaran ke Midtrans lalu muat ulang saldo. */
-export function CheckOrderButton({ orderId }: { orderId: string }) {
+export function CheckOrderButton({ orderId, kind = "topup" }: { orderId: string; kind?: "topup" | "payout" }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -13,10 +13,11 @@ export function CheckOrderButton({ orderId }: { orderId: string }) {
     setBusy(true);
     setMsg("");
     try {
-      const res = await fetch(`/api/wallet/topup/${orderId}`, { cache: "no-store" });
+      const res = await fetch(kind === "payout" ? `/api/wallet/withdraw/${orderId}` : `/api/wallet/topup/${orderId}`, { cache: "no-store" });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) setMsg(j.error || "Gagal cek status.");
       else if (j.status === "PENDING") setMsg("Belum dibayar.");
+      else if (j.status === "PROCESSING") setMsg("Masih diproses bank.");
       router.refresh();
     } catch {
       setMsg("Jaringan bermasalah.");

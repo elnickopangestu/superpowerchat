@@ -364,3 +364,28 @@ model PaymentOrder {
   @@index([userId, createdAt])
   @@index([status, createdAt])
 }
+
+// Pencairan (Withdraw) ke rekening bank. Saldo dipotong SEBELUM payout dikirim; dikembalikan hanya bila payout
+// pasti gagal. UNKNOWN = hasil tidak pasti (mis. timeout): tidak ada refund otomatis, admin yang memutuskan.
+model Payout {
+  id            String    @id @default(cuid())
+  userId        String
+  amount        Int // total dipotong dari Kredit
+  fee           Int
+  net           Int // nominal dikirim ke rekening
+  status        String    @default("REQUESTED") // REQUESTED, PROCESSING, UNKNOWN, COMPLETED, FAILED
+  provider      String    @default("IRIS") // IRIS | MOCK
+  irisRef       String?   @unique
+  bankName      String
+  bankCode      String?
+  bankAccount   String
+  bankHolder    String
+  gatewayStatus String?
+  failReason    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  completedAt   DateTime?
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}

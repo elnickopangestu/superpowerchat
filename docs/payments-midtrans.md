@@ -1,6 +1,6 @@
 # Top Up lewat Midtrans
 
-Status: **terpasang, menunggu kunci sandbox**. Tanpa `MIDTRANS_SERVER_KEY`, aplikasi memakai top up tiruan lama (langsung berhasil). Withdraw masih tiruan (belum ada payout Midtrans/Iris).
+Status: **Top Up dan Withdraw terpasang, menunggu kunci sandbox**. Tanpa `MIDTRANS_SERVER_KEY`, Top Up memakai mode mock (langsung berhasil). Tanpa `IRIS_CREATOR_KEY`, Withdraw memakai mode mock (langsung dianggap terkirim).
 
 ## Cara kerja
 1. Pengguna menekan Top Up → `POST /api/wallet/topup` membuat `PaymentOrder` (PENDING) dan transaksi Snap, lalu mengalihkan ke halaman bayar Midtrans (QRIS, VA, e-wallet, dll.).
@@ -30,3 +30,33 @@ Status: **terpasang, menunggu kunci sandbox**. Tanpa `MIDTRANS_SERVER_KEY`, apli
 
 ## Uji lokal tanpa kunci
 Lihat kepala `scripts/test-midtrans.mjs` (server Midtrans tiruan, 19 pemeriksaan). Skrip ini menguji logika kita, bukan Midtrans sungguhan.
+
+# Withdraw (payout) lewat Midtrans Iris
+
+## Cara kerja (`lib/payouts.ts`)
+1. Pengguna menekan Withdraw. Server memeriksa KYC, rekening, minimum, lalu (mode Iris) **memvalidasi rekening** dan mencocokkan nama pemilik dengan data KYC.
+2. Saldo dipotong **lebih dulu** dalam satu transaksi dengan syarat "saldo cukup" (klik ganda atau permintaan paralel tidak bisa menarik melebihi saldo). Dibuat baris `Payout` + Ledger `WITHDRAW`.
+3. Payout dikirim ke Iris (status awal `queued`). Dengan `IRIS_APPROVER_KEY`, persetujuan dicoba otomatis; tanpa itu, **setujui manual di dashboard Iris** (kontrol manusia atas uang keluar).
+4. Status berubah lewat notifikasi Iris (`/api/payments/iris/notify`, status selalu diambil ulang dari Iris), tombol "Cek status", dan cron harian `/api/cron/payouts`.
+
+## Aturan uang
+- **Refund hanya bila payout pasti gagal** (Iris menolak dengan 4xx, atau status `failed/rejected/error/cancelled`). Refund tepat sekali (`updateMany`) dan menulis Ledger `WITHDRAW_REFUND`.
+- **Hasil tidak pasti** (timeout, 5xx, balasan tanpa `reference_no`) = status `UNKNOWN`: saldo tetap terpotong, **tidak ada refund otomatis**. Admin memeriksa dashboard Iris (cari catatan `SPC-WD-<id>`) lalu memilih "Gagal + refund" atau "Tandai selesai" di `/admin/uang`.
+- Status Iris yang tidak dikenal, atau nominal yang tidak cocok, tidak mengubah apa pun dan hanya dicatat.
+- Status final (`COMPLETED`/`FAILED`) tidak bisa berubah lagi. Maksimal 3 Withdraw aktif per pengguna.
+
+## Setup sandbox Iris
+1. Akun Iris sandbox dari Midtrans (kunci Iris terpisah dari Server Key Snap): kunci **Creator** dan, opsional, **Approver**.
+2. Vercel env: `IRIS_CREATOR_KEY`, `IRIS_APPROVER_KEY` (opsional), `IRIS_IS_PRODUCTION=false`, `IRIS_WEBHOOK_TOKEN=<acak panjang>`.
+3. Dashboard Iris: Notification URL = `https://superpowerchat.com/api/payments/iris/notify?token=<IRIS_WEBHOOK_TOKEN>`.
+4. Isi saldo Iris (di sandbox ada simulator top up) supaya payout bisa diproses.
+5. Siapkan satu akun KYC terverifikasi dengan rekening uji, lalu Withdraw Rp100.000.
+
+## Yang BELUM terverifikasi (cek di sandbox pertama)
+- Daftar status Iris dan bentuk notifikasinya: kode mengasumsikan `queued/approved/processed/completed/failed/rejected`; status lain dianggap tidak dikenal (aman, tapi payout akan menggantung sampai dicek manual).
+- Apakah persetujuan via API butuh OTP. Bila ya, persetujuan otomatis gagal dan payout tetap `queued` sampai disetujui manual.
+- Header `X-Idempotency-Key` dikirim, tetapi dukungan Iris untuk header itu belum dikonfirmasi. Pencegahan ganda yang utama ada di sisi kita (satu Payout per permintaan, tanpa retry otomatis).
+- Biaya payout Iris ditanggung akun merchant; tidak dibebankan ke pengguna selain biaya Withdraw kita.
+
+## Uji lokal
+`scripts/test-iris.mjs` (Iris tiruan, 28 pemeriksaan: balapan saldo, refund sekali, UNKNOWN, status asing). Menguji logika kita, bukan Iris sungguhan.

@@ -1,10 +1,16 @@
 {
   "buildCommand": "cp prisma/schema.postgres.prisma prisma/schema.prisma && npm run build",
-  "regions": ["sin1"],
+  "regions": [
+    "sin1"
+  ],
   "crons": [
     {
       "path": "/api/cron/expired",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/payouts",
+      "schedule": "0 1 * * *"
     }
   ]
 }
