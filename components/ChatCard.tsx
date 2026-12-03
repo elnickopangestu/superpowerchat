@@ -31,7 +31,7 @@ export function ChatCard({
   const isGlobal = support.type === "GLOBAL_SUPPORT";
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="card p-4 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Avatar name={other.name} username={other.username} size={40} />

@@ -95,7 +95,7 @@ export function KycForm({ verified }: { verified: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <form onSubmit={submit} className="card p-5 shadow-sm">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="ktpNumber">Nomor KTP (16 digit)</Label>

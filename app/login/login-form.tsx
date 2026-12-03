@@ -34,7 +34,7 @@ export function LoginForm() {
 
   return (
     <div className="mx-auto w-full max-w-sm">
-      <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <form onSubmit={submit} className="card p-6 shadow-sm">
         <h1 className="text-2xl font-extrabold">Masuk</h1>
         <p className="mt-1 text-sm text-slate-500">Lanjutkan Support ke Creator favoritmu.</p>
 

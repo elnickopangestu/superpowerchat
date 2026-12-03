@@ -83,7 +83,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
                 <li key={u.username}>
                   <Link
                     href={`/profile/${u.username}`}
-                    className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-colors hover:bg-slate-50 sm:p-4"
+                    className="card card-hover flex items-center gap-3 p-3 sm:p-4"
                   >
                     <Avatar name={u.name} username={u.username} size={44} />
                     <div className="min-w-0 flex-1">

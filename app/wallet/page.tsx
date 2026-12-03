@@ -30,7 +30,7 @@ export default async function WalletPage() {
       </div>
 
       {/* Riwayat Ledger lengkap */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div className="overflow-hidden card">
         <div className="border-b border-slate-100 bg-slate-50 px-4 py-3 text-xs font-bold uppercase tracking-wide text-slate-500">
           Riwayat Kredit Lengkap (Ledger)
         </div>

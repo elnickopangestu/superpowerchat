@@ -41,7 +41,7 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="card p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
           <div className="text-sm text-slate-500">
             Support #{support.id.slice(-8).toUpperCase()} · {formatRupiah(support.amount)} ·{" "}

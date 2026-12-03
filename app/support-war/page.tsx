@@ -38,7 +38,7 @@ export default async function SupportWarPage() {
 
       {/* Sistem poin + hadiah */}
       <div className="mt-6 grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="card p-5">
           <div className="text-sm font-bold">Sistem Poin</div>
           <ul className="mt-2 space-y-1 text-sm text-slate-600">
             <li>• 1 Support dari 1 orang unik = <b>10 poin</b></li>
@@ -46,7 +46,7 @@ export default async function SupportWarPage() {
             <li>• Support yang tidak dibalas tetap dihitung (kembali 100% ke Supporter)</li>
           </ul>
         </div>
-        <div className="rounded-2xl border border-gold bg-amber-50 p-5">
+        <div className="rounded-3xl border border-gold bg-amber-50 p-5 shadow-sm">
           <div className="flex items-center gap-2 text-sm font-bold">
             <Gift size={16} className="text-gold" /> Hadiah Juara 1
           </div>
@@ -55,7 +55,7 @@ export default async function SupportWarPage() {
             <li>• <Crown size={13} className="inline text-gold" /> Badge Juara Support War</li>
           </ul>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="card p-5">
           <div className="text-sm font-bold">Cara Ikut</div>
           <ul className="mt-2 space-y-1 text-sm text-slate-600">
             <li>• Tidak perlu daftar — semua Creator otomatis ikut.</li>
@@ -67,7 +67,7 @@ export default async function SupportWarPage() {
       {/* Leaderboard Support War */}
       <h2 className="mt-8 text-xl font-extrabold">Peringkat Support War {monthLabel}</h2>
       <div className="mt-3">
-        <WarTable rows={standings} />
+        <WarTable rows={standings} view="list" />
       </div>
     </div>
   );

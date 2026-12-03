@@ -62,7 +62,7 @@ export default async function SupportPageView({
 
       {/* Kartu creator */}
       <div className="mt-[-2rem] px-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="card p-5 shadow-sm">
           <div className="flex flex-wrap items-center gap-3">
             <Avatar name={user.name} username={user.username} size={56} className="ring-4 ring-white" />
             <div className="min-w-0 flex-1">
@@ -111,12 +111,12 @@ export default async function SupportPageView({
         <h2 className="mb-3 text-lg font-bold">Support Terakhir yang Sudah Dibalas</h2>
         <div className="space-y-3">
           {replied.length === 0 && (
-            <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-400">
+            <p className="card p-6 text-center text-sm text-slate-400">
               Belum ada Support yang dibalas. Jadi yang pertama!
             </p>
           )}
           {replied.map((s) => (
-            <div key={s.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div key={s.id} className="card p-4 shadow-sm">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Avatar name={s.sender.name} username={s.sender.username} size={26} />

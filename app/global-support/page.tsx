@@ -34,7 +34,7 @@ export default async function GlobalSupportPage() {
 
       <h2 className="mb-3 mt-8 text-lg font-bold">Global Support Kamu</h2>
       {myGlobalSupports.length === 0 ? (
-        <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-400">
+        <p className="card p-6 text-center text-sm text-slate-400">
           Belum ada Global Support.
         </p>
       ) : (
@@ -42,7 +42,7 @@ export default async function GlobalSupportPage() {
           {myGlobalSupports.map((g) => {
             const pending = g.targetCount - g.totalReplied - g.totalExpired;
             return (
-              <div key={g.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div key={g.id} className="card p-4 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="font-bold">
                     {formatRupiah(g.totalBudget)} → {g.targetCount} Creator ({formatRupiah(g.perCreatorAmount)}/Creator)

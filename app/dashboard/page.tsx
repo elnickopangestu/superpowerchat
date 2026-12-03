@@ -115,7 +115,7 @@ export default async function DashboardPage({
       {tab === "masuk" && (
         <div className="space-y-3">
           {inbox.length === 0 ? (
-            <p className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+            <p className="card p-8 text-center text-sm text-slate-500">
               Tidak ada Support yang harus dibalas. Bagikan Support Page kamu untuk dapat Support! 🚀
             </p>
           ) : (
@@ -127,7 +127,7 @@ export default async function DashboardPage({
       {tab === "terkirim" && (
         <div className="space-y-3">
           {sent.length === 0 ? (
-            <p className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+            <p className="card p-8 text-center text-sm text-slate-500">
               Belum ada Support terkirim. Cari Creator di Leaderboard dan kirim Support pertamamu!
             </p>
           ) : (
@@ -137,7 +137,7 @@ export default async function DashboardPage({
       )}
 
       {tab === "kredit" && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="overflow-hidden card">
           <div className="border-b border-slate-100 bg-slate-50 px-4 py-3 text-xs font-bold uppercase tracking-wide text-slate-500">
             Riwayat Kredit (Ledger)
           </div>

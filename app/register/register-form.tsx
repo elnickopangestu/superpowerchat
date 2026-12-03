@@ -56,7 +56,7 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <form onSubmit={submit} className="mx-auto w-full max-w-md card p-6 shadow-sm">
       <h1 className="text-2xl font-extrabold">Daftar</h1>
       <p className="mt-1 text-sm text-slate-500">Gratis. Tidak perlu KYC dulu — langsung bisa mulai.</p>
 

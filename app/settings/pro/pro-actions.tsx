@@ -79,7 +79,7 @@ export function ProActions({
       )}
 
       {/* Kustomisasi Support Page — khusus PRO */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="card p-5 shadow-sm">
         <div className="text-base font-bold">Kustomisasi Support Page (khusus PRO)</div>
         {isPro ? (
           <div className="mt-3 grid gap-4 sm:grid-cols-2">

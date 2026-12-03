@@ -101,7 +101,7 @@ export function SupportForm({
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <form onSubmit={submit} className="card p-4 shadow-sm">
       {type === "SUPPORT_PAGE" && (
         <div className="mb-3">
           <div className="flex flex-wrap gap-2">
