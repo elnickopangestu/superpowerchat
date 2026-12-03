@@ -317,9 +317,12 @@ export function AppShell({ session, children }: { session: NavSession; children:
                 <Link
                   href={TAB_CREATE.href}
                   aria-label={t(TAB_CREATE.label)}
-                  className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary text-on-primary shadow-glow transition-transform active:scale-95"
+                  className="group mx-auto flex h-12 w-12 items-center justify-center rounded-full"
                 >
-                  <Plus size={26} strokeWidth={2.6} />
+                  {/* Area sentuh 48px; lingkaran yang terlihat lebih kecil (36px) */}
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-on-primary shadow-sm transition-transform group-active:scale-95">
+                    <Plus size={20} strokeWidth={2.8} />
+                  </span>
                 </Link>
                 {TABS_RIGHT.map((d) => (
                   <IslandTab
