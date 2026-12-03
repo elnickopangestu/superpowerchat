@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export type TabItem = { href: string; label: string; active: boolean };
+export type TabItem = { href: string; label: React.ReactNode; active: boolean; ariaLabel?: string };
 
 /** Tab navigasi kategori (server-rendered), garis bawah aktif seperti Threads. */
 export function Tabs({ items }: { items: TabItem[] }) {
@@ -12,6 +12,8 @@ export function Tabs({ items }: { items: TabItem[] }) {
           key={i.href}
           href={i.href}
           aria-current={i.active ? "page" : undefined}
+          aria-label={i.ariaLabel}
+          title={i.ariaLabel}
           className={cn(
             "flex h-12 min-w-0 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-2 text-[13px] font-bold transition-colors md:text-sm",
             i.active ? "border-ink text-ink" : "border-transparent text-ink-subtle hover:text-ink"

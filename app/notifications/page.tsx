@@ -1,3 +1,4 @@
+import { CircleDollarSign } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
@@ -43,7 +44,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       <Tabs
         items={[
           { href: "/notifications", label: t("n.all"), active: tab === "all" },
-          { href: "/notifications?tab=earn", label: `${t("n.earn")} ($)`, active: tab === "earn" },
+          { href: "/notifications?tab=earn", label: <CircleDollarSign size={20} aria-hidden />, ariaLabel: t("n.earn"), active: tab === "earn" },
           { href: "/notifications?tab=follow", label: t("n.follow"), active: tab === "follow" },
           { href: "/notifications?tab=mention", label: t("n.mention"), active: tab === "mention" },
         ]}

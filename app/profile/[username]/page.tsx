@@ -65,7 +65,7 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
   return (
     <div className="mx-auto max-w-[640px]">
       <section className="px-4 pt-5 md:px-6">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h1 className="flex items-center gap-2 text-xl md:text-2xl font-extrabold tracking-tight text-ink">
               <span className="truncate">{user.name}</span>
@@ -73,7 +73,7 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
             </h1>
             <p className="text-sm md:text-[15px] text-ink-muted">@{user.username}</p>
           </div>
-          <Avatar name={user.name} username={user.username} size={72} />
+          <Avatar name={user.name} username={user.username} size={64} className="shrink-0" />
         </div>
         <dl className="mt-4 flex rounded-lg border border-border py-3">
           <Stat value={nf(stats.views)} label={t("p.views")} />
