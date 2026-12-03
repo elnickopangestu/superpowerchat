@@ -64,23 +64,25 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
 
   return (
     <div className="mx-auto max-w-[640px]">
-      <section className="px-4 pt-5 md:px-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="flex items-center gap-2 text-xl md:text-2xl font-extrabold tracking-tight text-ink">
-              <span className="truncate">{user.name}</span>
-              {user.isVerified && <VerifiedBadge size={20} />}
-            </h1>
-            <p className="text-sm md:text-[15px] text-ink-muted">@{user.username}</p>
-          </div>
-          <Avatar name={user.name} username={user.username} src={user.avatarUrl} size={64} className="shrink-0" />
+      {/* Mobile first: header profil rata tengah (foto, nama, @username, bio, tombol, statistik) */}
+      <section className="px-4 pt-6 text-center md:px-6">
+        <div className="flex justify-center">
+          {isMe ? (
+            <Link href="/settings/profile" aria-label={t("p.edit")} className="rounded-full">
+              <Avatar name={user.name} username={user.username} src={user.avatarUrl} size={96} />
+            </Link>
+          ) : (
+            <Avatar name={user.name} username={user.username} src={user.avatarUrl} size={96} />
+          )}
         </div>
-        <dl className="mt-4 flex rounded-lg border border-border py-3">
-          <Stat value={nf(stats.views)} label={t("p.views")} />
-          <Stat value={nf(stats.followers)} label={t("p.followers")} />
-          <Stat value={rupiahSingkat(stats.earned)} label={t("p.earned")} />
-        </dl>
-        {user.bio && <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-5 md:text-[15px] md:leading-6 text-ink">{user.bio}</p>}
+        <h1 className="mt-3 flex items-center justify-center gap-1.5 text-xl font-extrabold tracking-tight text-ink md:text-2xl">
+          <span className="truncate">{user.name}</span>
+          {user.isVerified && <VerifiedBadge size={20} className="shrink-0" />}
+        </h1>
+        <p className="text-sm text-ink-muted md:text-[15px]">@{user.username}</p>
+        {user.bio && (
+          <p className="mx-auto mt-3 max-w-[36ch] whitespace-pre-wrap break-words text-sm leading-5 text-ink md:text-[15px] md:leading-6">{user.bio}</p>
+        )}
         <div className="mt-4 flex gap-2">
           {isMe ? (
             <>
@@ -95,6 +97,11 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
             </>
           )}
         </div>
+        <dl className="mt-4 flex rounded-lg border border-border py-3 text-center">
+          <Stat value={nf(stats.views)} label={t("p.views")} />
+          <Stat value={nf(stats.followers)} label={t("p.followers")} />
+          <Stat value={rupiahSingkat(stats.earned)} label={t("p.earned")} />
+        </dl>
       </section>
       <div className="mt-4" />
       <Tabs
