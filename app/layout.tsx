@@ -5,7 +5,6 @@ import { db } from "@/lib/prisma";
 import { AppShell } from "@/components/AppShell";
 import { I18nProvider } from "@/components/I18nProvider";
 import { getLang } from "@/lib/i18n/server";
-import { Footer } from "@/components/Footer";
 import "./tokens.css";
 import "./globals.css";
 
@@ -45,10 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen bg-bg text-ink antialiased">
         <I18nProvider lang={lang}>
         <AppShell session={navSession}>
-          <div className="flex min-h-[calc(100vh-4rem)] flex-col">
-            <div className="flex-1">{children}</div>
-            <Footer />
-          </div>
+          {children}
         </AppShell>
         </I18nProvider>
       </body>

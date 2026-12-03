@@ -229,6 +229,9 @@ const id = {
   "ins.statuses": "Status",
   "ins.claims": "Claim diterima",
   "a.login": "Masuk untuk melanjutkan",
+  "so.confirm": "Yakin ingin keluar dari akunmu?",
+  "so.yes": "Ya, keluar",
+  "so.cancel": "Batal",
 } as const;
 
 export type Key = keyof typeof id;
@@ -449,6 +452,9 @@ const en: Record<Key, string> = {
   "ins.statuses": "Statuses",
   "ins.claims": "Claims received",
   "a.login": "Sign in to continue",
+  "so.confirm": "Sign out of your account?",
+  "so.yes": "Yes, sign out",
+  "so.cancel": "Cancel",
 };
 
 export const DICT: Record<Lang, Record<Key, string>> = { id, en };

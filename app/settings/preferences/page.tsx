@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { PreferencesForm } from "./preferences-form";
+import { SignOut } from "./sign-out";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,7 @@ export default async function PreferencesPage() {
               </Link>
             ))}
           </div>
+          <SignOut />
         </section>
       )}
     </div>
