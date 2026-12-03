@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Wallet, Users, ScrollText, ExternalLink, Zap } from "lucide-react";
+import { BarChart3, Wallet, Users, ScrollText, ExternalLink, Zap, Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/admin", label: "Analitik", icon: BarChart3, exact: true },
   { href: "/admin/uang", label: "Pengaturan Uang", icon: Wallet },
   { href: "/admin/akun", label: "Pengaturan Akun", icon: Users },
+  { href: "/admin/growth", label: "Growth", icon: Rocket },
   { href: "/admin/audit", label: "Log Aktivitas", icon: ScrollText },
 ];
 

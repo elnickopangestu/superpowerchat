@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/prisma";
 import { audit, requireAdmin } from "@/lib/admin";
 import { adminAdjustBalance, adminRefundSupport } from "@/lib/ledger";
+import { createStatus } from "@/lib/social";
 import { getSettings, parseSettings, saveSettings, SETTING_META, type SettingKey } from "@/lib/settings";
 
 function back(path: string, kind: "ok" | "err", msg: string): never {
@@ -166,4 +167,22 @@ export async function editProfileAction(formData: FormData) {
   await audit(admin.id, "PROFILE_EDIT", `@${user.username}: nama/bio/harga`, id);
   revalidatePath(path);
   back(path, "ok", "Profil diperbarui.");
+}
+
+// ---------- Growth ----------
+/** Posting pengumuman dari akun resmi @superpowerchat (status biasa, tanpa uang, tidak masuk Global). */
+export async function postOfficialAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const body = str(formData, "body");
+  const official = await db.user.findUnique({ where: { username: "superpowerchat" }, select: { id: true, isVerified: true } });
+  if (!official) back("/admin/growth", "err", "Akun @superpowerchat belum dibuat.");
+  if (body.length < 5 || body.length > 500) back("/admin/growth", "err", "Isi posting 5–500 karakter.");
+  try {
+    const st = await createStatus(official.id, body, null);
+    await audit(admin.id, "OFFICIAL_POST", body.slice(0, 120), st.id);
+  } catch (e) {
+    back("/admin/growth", "err", e instanceof Error ? e.message : "Gagal memposting.");
+  }
+  revalidatePath("/admin/growth");
+  back("/admin/growth", "ok", "Terposting dari @superpowerchat.");
 }
