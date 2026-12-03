@@ -20,3 +20,6 @@ Detail: `docs/design/mobile-first.md`.
 - Lokal: SQLite (`prisma/schema.prisma`); produksi: Postgres (`schema.postgres.prisma`). Ubah keduanya bersamaan.
 - JANGAN `prisma db push` ke produksi; pakai migrasi tambahan (IF NOT EXISTS).
 - Logo: `components/Logo.tsx` (`lib/brand.ts`); jangan ubah bentuk petir.
+
+## Warna
+Warna merek = oranye logo (#FD5D01). Pakai token (`bg-primary`, `text-primary-ink`); lihat `docs/design/brand-colors.md`. Teks di atas tombol utama gelap (`on-primary`).

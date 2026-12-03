@@ -72,12 +72,12 @@ export async function POST(req: Request) {
           { status: 403 }
         );
       }
-      const color = (body.color || "#1E90FF").trim();
+      const color = (body.color || "#FD5D01").trim();
       const banner = (body.banner || "").trim();
       await db.user.update({
         where: { id: me.id },
         data: {
-          supportPageColor: /^#[0-9A-Fa-f]{6}$/.test(color) ? color : "#1E90FF",
+          supportPageColor: /^#[0-9A-Fa-f]{6}$/.test(color) ? color : "#FD5D01",
           supportPageBanner: banner || null,
         },
       });

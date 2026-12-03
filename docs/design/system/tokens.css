@@ -13,23 +13,23 @@
   --ink-muted: #a3a6b5; /* Secondary text: captions, timestamps, helper text, inactive nav icons. On bg, surface, surface-raised, surface-sunken. */
   --ink-subtle: #7c7f91; /* Placeholders and disabled-looking labels on surface-sunken and surface. Do not use for information the user must read. */
   --ink-inverse: #0d0e13; /* Text and icons on an ink fill: selected chip, toast. */
-  --primary: #ff5c75; /* Brand coral. The one main action per area (Kirim Super Chat, Ikuti), LIVE badge, outgoing chat bubble, active tab. Fill with on-primary text. */
-  --primary-hover: #ff7a8f; /* Hover fill of primary buttons. Text: on-primary. */
-  --primary-pressed: #e8465f; /* Pressed fill of primary buttons. Text: on-primary. */
-  --primary-soft: #3a1620; /* Quiet coral background: selected amount, active nav item, soft button. Text on it: primary-ink. */
-  --primary-ink: #ff7b90; /* Coral used as text or icon on bg, surface, surface-raised and primary-soft. */
-  --on-primary: #1a0710; /* Text and icons on primary, primary-hover and primary-pressed. Dark in the dark theme because the coral is light there. */
-  --accent: #5b8cff; /* Electric blue for links, info, selected form focus and system elements. Never for the donate action. Fill with on-accent text. */
-  --accent-hover: #7ba2ff; /* Hover fill of accent buttons. Text: on-accent. */
-  --accent-soft: #16234a; /* Quiet blue background: info badge, chart context bars. Text on it: accent-ink. */
-  --accent-ink: #7fa3ff; /* Blue as text or icon on bg, surface, surface-raised and accent-soft. */
-  --on-accent: #08112b; /* Text and icons on accent and accent-hover. */
+  --primary: #fd5d01; /* Brand orange (the logo color, #FD5D01). The one main action per area (Kirim Super Chat, Ikuti), LIVE badge, outgoing chat bubble, active tab. Fill with on-primary text. */
+  --primary-hover: #ff7426; /* Hover fill of primary buttons. Text: on-primary. */
+  --primary-pressed: #e05200; /* Pressed fill of primary buttons. Text: on-primary. */
+  --primary-soft: #3a1a08; /* Quiet orange background: selected amount, active nav item, soft button. Text on it: primary-ink. */
+  --primary-ink: #ff8a3d; /* Orange used as text or icon on bg, surface, surface-raised and primary-soft. */
+  --on-primary: #1a0a00; /* Text and icons on primary, primary-hover and primary-pressed. Dark text on the logo orange for AA contrast (white on #FD5D01 is only 3.1:1). */
+  --accent: #ff8a3d; /* Warm orange (lighter than primary) for links, info, selected form focus and system elements. Fill with on-accent text. */
+  --accent-hover: #ffa05f; /* Hover fill of accent buttons. Text: on-accent. */
+  --accent-soft: #3a1a08; /* Quiet orange background: info badge, chart context bars. Text on it: accent-ink. */
+  --accent-ink: #ff9f5a; /* Orange as text or icon on bg, surface, surface-raised and accent-soft. */
+  --on-accent: #1a0a00; /* Text and icons on accent and accent-hover. */
   --success: #3ddc97; /* Success text and icons on bg, surface and success-soft. Always paired with a check icon and a word. */
   --success-soft: #11291f; /* Background of success badges and banners. */
   --warning: #ffc24d; /* Warning text and icons on bg, surface and warning-soft. Always paired with an icon and a word. */
   --warning-soft: #2e2308; /* Background of warning badges and banners. */
-  --danger: #ff7a45; /* Errors and destructive actions, text and icons on bg, surface and danger-soft. A vermilion that stays apart from the coral primary; always paired with an icon and a word. */
-  --danger-soft: #33180e; /* Background of error badges, banners and the destructive button. */
+  --danger: #ff5a66; /* Errors and destructive actions, text and icons on bg, surface and danger-soft. A red that stays apart from the orange primary; always paired with an icon and a word. */
+  --danger-soft: #3a1218; /* Background of error badges, banners and the destructive button. */
   --tier-1: #2563eb; /* Super Chat tier 1 fill (from Rp5.000). Same in both themes. Text on it: on-tier-1. */
   --tier-2: #22b8cf; /* Super Chat tier 2 fill (from Rp20.000). Text on it: on-tier-2. */
   --tier-3: #2fbf71; /* Super Chat tier 3 fill (from Rp50.000). Text on it: on-tier-3. */
@@ -44,14 +44,14 @@
   --on-tier-5: #2a1100; /* Text and icons on tier-5. */
   --on-tier-6: #240509; /* Text and icons on tier-6. */
   --on-tier-7: #ffffff; /* Text and icons on tier-7. */
-  --splash: #0b2370; /* Cobalt field for splash, onboarding and the live stage placeholder. Text on it: on-splash. */
+  --splash: #c2410c; /* Deep orange field for splash, onboarding and the live stage placeholder. Text on it: on-splash. */
   --on-splash: #ffffff; /* Text and icons on splash. */
-  --focus-ring: #8fb0ff; /* Solid focus ring color, 3:1 or better on bg, surface and surface-raised. Used inside shadow-focus. */
+  --focus-ring: #ffb27a; /* Solid focus ring color, 3:1 or better on bg, surface and surface-raised. Used inside shadow-focus. */
   --shadow-sm: 0 1px 2px #00000080; /* Selected segment, small floating controls. */
   --shadow-md: 0 8px 24px #00000066; /* Raised cards, menus, toast. In dark it supports the border; in light it carries the elevation. */
   --shadow-lg: 0 24px 56px #000000a6; /* Modals, bottom sheets, floating tab bar. */
-  --shadow-glow: 0 0 0 4px #ff5c7540; /* Soft coral halo around the amount selected in the Super Chat sheet and a live avatar. */
-  --shadow-focus: 0 0 0 2px #0d0e13, 0 0 0 4px #8fb0ff; /* Keyboard focus ring: 2px gap in the page color, then a solid 2px blue ring. Apply on :focus-visible. */
+  --shadow-glow: 0 0 0 4px #fd5d0140; /* Soft orange halo around the amount selected in the Super Chat sheet and a live avatar. */
+  --shadow-focus: 0 0 0 2px #0d0e13, 0 0 0 4px #ffb27a; /* Keyboard focus ring: 2px gap in the page color, then a solid 2px orange ring. Apply on :focus-visible. */
 }
 [data-theme="light"] {
   --bg: #f2f2f5;
@@ -67,23 +67,23 @@
   --ink-muted: #565968;
   --ink-subtle: #666a7a;
   --ink-inverse: #ffffff;
-  --primary: #d81b3a;
-  --primary-hover: #bf1432;
-  --primary-pressed: #a30f29;
-  --primary-soft: #fde8ec;
-  --primary-ink: #c4162f;
-  --on-primary: #ffffff;
-  --accent: #1f5bff;
-  --accent-hover: #1a4ddb;
-  --accent-soft: #e4ecff;
-  --accent-ink: #1a4ddb;
+  --primary: #fd5d01;
+  --primary-hover: #ee5a00;
+  --primary-pressed: #e55400;
+  --primary-soft: #ffe8da;
+  --primary-ink: #b83f00;
+  --on-primary: #1a0a00;
+  --accent: #c74600;
+  --accent-hover: #a83b00;
+  --accent-soft: #ffe8da;
+  --accent-ink: #a83b00;
   --on-accent: #ffffff;
   --success: #0b7a45;
   --success-soft: #e3f6ec;
   --warning: #8a5800;
   --warning-soft: #fff1d6;
-  --danger: #b83a0b;
-  --danger-soft: #fdebe3;
+  --danger: #c62828;
+  --danger-soft: #fdecea;
   --tier-1: #2563eb;
   --tier-2: #22b8cf;
   --tier-3: #2fbf71;
@@ -98,14 +98,14 @@
   --on-tier-5: #2a1100;
   --on-tier-6: #240509;
   --on-tier-7: #ffffff;
-  --splash: #2563eb;
+  --splash: #c2410c;
   --on-splash: #ffffff;
-  --focus-ring: #1f5bff;
+  --focus-ring: #c74600;
   --shadow-sm: 0 1px 2px #14151c14;
   --shadow-md: 0 8px 24px #14151c1f;
   --shadow-lg: 0 24px 56px #14151c33;
-  --shadow-glow: 0 0 0 4px #d81b3a33;
-  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #1f5bff;
+  --shadow-glow: 0 0 0 4px #fd5d0133;
+  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #c74600;
 }
 :root {
   --space-1: 4px; /* Icon-to-label gaps inside a control, tab bar gaps. */

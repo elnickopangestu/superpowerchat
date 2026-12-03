@@ -20,7 +20,7 @@ export default async function ProSettingsPage() {
         <ProActions
           isPro={me.isPro}
           proUntil={me.proUntil ? me.proUntil.toISOString() : null}
-          color={me.supportPageColor || "#1E90FF"}
+          color={me.supportPageColor || "#FD5D01"}
           hasBanner={!!me.supportPageBanner}
         />
       </div>
