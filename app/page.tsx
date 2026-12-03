@@ -10,6 +10,13 @@ import {
   RefreshCcw,
 } from "lucide-react";
 import { CreatorTable, SupporterTable } from "@/components/LeaderboardTable";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { db } from "@/lib/prisma";
+import { Avatar } from "@/components/Avatar";
+import { StatusCard } from "@/components/social/StatusCard";
+import { ViewBeacon } from "@/components/social/ViewBeacon";
+import { claimedSet, followingIds, lazyExpire, statusInclude } from "@/lib/feed";
 import { getT } from "@/lib/i18n/server";
 import type { Key } from "@/lib/i18n/dict";
 import { getTopCreators, getTopSupporters } from "@/lib/leaderboard";
@@ -22,7 +29,7 @@ const FEATURES: { icon: typeof MessageSquare; title: Key; desc: Key }[] = [
   { icon: Globe2, title: "home.f3.title", desc: "home.f3.desc" },
 ];
 
-export default async function LandingPage() {
+async function Landing() {
   const t = getT();
   const [topCreators, topSupporters] = await Promise.all([
     getTopCreators({ limit: 5 }),
@@ -106,6 +113,44 @@ export default async function LandingPage() {
           </div>
         </div>
       </section>
+    </div>
+  );
+}
+
+/** Setelah masuk, halaman pertama adalah Home: status kamu + orang yang kamu follow. */
+export default async function HomePage() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) return <Landing />;
+  const t = getT();
+  const me = session.user.id;
+  await lazyExpire();
+  const ids = [me, ...(await followingIds(me))];
+  const statuses = await db.status.findMany({
+    where: { authorId: { in: ids } },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    include: statusInclude,
+  });
+  const claimed = await claimedSet(me, statuses.map((x) => x.id));
+  const name = session.user.name || session.user.username;
+  return (
+    <div className="mx-auto max-w-[640px]">
+      <Link href="/create" className="flex items-center gap-3 border-b border-border px-4 py-4 md:px-6">
+        <Avatar name={name} username={session.user.username} size={40} />
+        <span className="text-[15px] text-ink-subtle">{t("c.placeholder")}</span>
+      </Link>
+      {statuses.length === 0 ? (
+        <div className="px-6 py-16 text-center text-sm text-ink-muted">
+          <p>{t("s.empty")}</p>
+          <p className="mt-1">{t("s.emptyFollow")}</p>
+          <Link href="/global" className="mt-4 inline-block font-bold text-primary-ink">
+            {t("t.global")} →
+          </Link>
+        </div>
+      ) : (
+        statuses.map((x) => <StatusCard key={x.id} s={x} viewerId={me} claimed={claimed.has(x.id)} />)
+      )}
+      <ViewBeacon ids={statuses.map((x) => x.id)} />
     </div>
   );
 }

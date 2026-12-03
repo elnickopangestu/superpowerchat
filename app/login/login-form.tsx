@@ -28,7 +28,7 @@ export function LoginForm() {
       setError("Email atau password salah.");
       return;
     }
-    router.push("/dashboard");
+    router.push("/");
     router.refresh();
   }
 

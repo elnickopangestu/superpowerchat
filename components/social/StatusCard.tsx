@@ -1,0 +1,98 @@
+import Link from "next/link";
+import { Pin, Globe2, Eye } from "lucide-react";
+import { Avatar } from "@/components/Avatar";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { ClaimBox, SendToGlobal } from "@/components/social/StatusActions";
+import { getT } from "@/lib/i18n/server";
+import { formatRupiah } from "@/lib/utils";
+
+export type CardStatus = {
+  id: string;
+  body: string;
+  createdAt: Date;
+  viewCount: number;
+  isGlobal: boolean;
+  perClaimAmount: number;
+  targetCount: number;
+  claimedCount: number;
+  globalState: string;
+  globalExpiresAt: Date | null;
+  author: { id: string; username: string; name: string; isVerified: boolean };
+};
+
+export function timeAgo(d: Date): string {
+  const s = Math.max(1, Math.floor((Date.now() - new Date(d).getTime()) / 1000));
+  if (s < 60) return `${s}d`;
+  if (s < 3600) return `${Math.floor(s / 60)}m`;
+  if (s < 86400) return `${Math.floor(s / 3600)}j`;
+  return `${Math.floor(s / 86400)}h`;
+}
+
+/** Kartu status ala Threads: avatar di kiri, isi di kanan, garis pemisah tipis. */
+export function StatusCard({
+  s,
+  viewerId,
+  claimed,
+  pinned,
+  showClaim = true,
+}: {
+  s: CardStatus;
+  viewerId?: string | null;
+  claimed?: boolean;
+  pinned?: boolean;
+  showClaim?: boolean;
+}) {
+  const t = getT();
+  const isMine = viewerId === s.author.id;
+  const active = s.isGlobal && s.globalState === "ACTIVE" && s.globalExpiresAt && new Date(s.globalExpiresAt) > new Date();
+  const left = Math.max(0, s.targetCount - s.claimedCount);
+  return (
+    <article className="flex gap-3 border-b border-border px-4 py-4 md:px-6">
+      <Link href={`/profile/${s.author.username}`} aria-label={s.author.username}>
+        <Avatar name={s.author.name} username={s.author.username} size={40} />
+      </Link>
+      <div className="min-w-0 flex-1">
+        {pinned && (
+          <p className="mb-1 flex items-center gap-1 text-xs font-semibold text-ink-subtle">
+            <Pin size={12} /> {t("s.pinned")}
+          </p>
+        )}
+        <div className="flex items-center gap-1.5">
+          <Link href={`/profile/${s.author.username}`} className="truncate text-[15px] font-bold text-ink hover:underline">
+            {s.author.username}
+          </Link>
+          {s.author.isVerified && <VerifiedBadge size={14} />}
+          <span className="text-sm text-ink-subtle">{timeAgo(s.createdAt)}</span>
+          {s.isGlobal && (
+            <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary-ink">
+              <Globe2 size={12} /> {t("s.global")}
+            </span>
+          )}
+        </div>
+        <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-6 text-ink">{s.body}</p>
+
+        {s.isGlobal && (
+          <p className="mt-2 text-xs font-semibold text-ink-muted">
+            {active
+              ? t("s.slots", { n: left, amt: new Intl.NumberFormat("id-ID").format(s.perClaimAmount) })
+              : s.globalState === "FULL"
+              ? t("s.full")
+              : t("s.ended")}
+          </p>
+        )}
+        {showClaim && active && !isMine && !claimed && <ClaimBox statusId={s.id} loggedIn={!!viewerId} />}
+        {claimed && !isMine && (
+          <p className="mt-2 text-xs font-bold text-success">
+            {t("s.claimed")} · +{formatRupiah(s.perClaimAmount)}
+          </p>
+        )}
+        <div className="mt-3 flex items-center gap-3 text-xs text-ink-subtle">
+          <span className="inline-flex items-center gap-1">
+            <Eye size={14} /> {new Intl.NumberFormat("id-ID").format(s.viewCount)} {t("s.views")}
+          </span>
+          {isMine && !s.isGlobal && <SendToGlobal statusId={s.id} />}
+        </div>
+      </div>
+    </article>
+  );
+}
