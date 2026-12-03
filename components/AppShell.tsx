@@ -23,11 +23,11 @@ import {
 import { Avatar } from "@/components/Avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { applyTheme } from "@/lib/theme";
-import { cn } from "@/lib/utils";
+import { cn, rupiahSingkat } from "@/lib/utils";
 import { useI18n } from "@/components/I18nProvider";
 import type { Key } from "@/lib/i18n/dict";
 
-export type NavSession = { username: string; name: string; isVerified: boolean; isPro: boolean; unread?: number } | null;
+export type NavSession = { username: string; name: string; isVerified: boolean; isPro: boolean; unread?: number; balance?: number } | null;
 
 type Dest = { href: string; label: Key; icon: typeof Home; auth?: boolean; match?: (p: string) => boolean };
 
@@ -186,6 +186,16 @@ export function AppShell({ session, children }: { session: NavSession; children:
             />
           </form>
           <div className="ml-auto flex items-center gap-2">
+            {session && (
+              <Link
+                href="/wallet"
+                aria-label={t("nav.wallet")}
+                className="flex h-11 items-center gap-1.5 rounded-full border border-border-strong px-3 text-sm font-bold text-ink hover:bg-surface-sunken"
+              >
+                <Wallet size={18} />
+                <span className="font-mono text-xs">{rupiahSingkat(session.balance ?? 0)}</span>
+              </Link>
+            )}
             <Link href="/search" aria-label={t("nav.search")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden">
               <Search size={22} />
             </Link>
