@@ -7,7 +7,7 @@ import { Label, Select } from "@/components/ui/form";
 import { formatRupiah } from "@/lib/utils";
 
 // Form Beli Kredit (PRD 5.9): minimal Rp10.000, metode QRIS/VA/E-Wallet/Minimarket/Kartu (Mock).
-export function TopUpForm() {
+export function TopUpForm({ live = false }: { live?: boolean }) {
   const router = useRouter();
   const [amount, setAmount] = useState<number>(100000);
   const [method, setMethod] = useState("QRIS");
@@ -26,8 +26,8 @@ export function TopUpForm() {
       return;
     }
     setLoading(true);
-    // MVP: semua metode pakai Mock DOKU, langsung sukses.
-    await new Promise((r) => setTimeout(r, 1200));
+    // Mode mock (tanpa kunci gateway): sedikit jeda supaya terasa seperti pembayaran.
+    if (!live) await new Promise((r) => setTimeout(r, 1200));
     try {
       const res = await fetch("/api/wallet/topup", {
         method: "POST",
@@ -36,7 +36,11 @@ export function TopUpForm() {
       });
       const data = await res.json();
       if (!res.ok) setError(data.error ?? "Gagal Top Up.");
-      else {
+      else if (data.redirectUrl) {
+        setSuccess("Mengalihkan ke halaman pembayaran…");
+        window.location.assign(data.redirectUrl); // Midtrans Snap: pilih QRIS, VA, atau e-wallet di sana
+        return;
+      } else {
         setSuccess(`Pembayaran ${method} berhasil! +${formatRupiah(amount)} masuk ke Kredit kamu. (Transaksi: ${data.transactionId})`);
         router.refresh();
       }
@@ -76,21 +80,25 @@ export function TopUpForm() {
           className="h-11 w-full rounded-md border border-border-strong px-3 font-bold focus:border-accent focus:outline-none focus:shadow-focus"
         />
       </div>
-      <div className="mt-3 max-w-xs">
-        <Label htmlFor="topup-method">Metode Pembayaran</Label>
-        <Select id="topup-method" value={method} onChange={(e) => setMethod(e.target.value)}>
-          <option value="QRIS">QRIS</option>
-          <option value="Virtual Account">Virtual Account (VA)</option>
-          <option value="E-Wallet">E-Wallet</option>
-          <option value="Minimarket">Minimarket</option>
-          <option value="Kartu">Kartu Kredit/Debit</option>
-        </Select>
-        <p className="mt-1 text-xs text-ink-muted">MVP: semua metode pakai Mock DOKU, langsung sukses.</p>
-      </div>
+      {live ? (
+        <p className="mt-3 text-xs text-ink-muted">Kamu akan memilih metode (QRIS, Virtual Account, atau e-wallet) di halaman pembayaran Midtrans.</p>
+      ) : (
+        <div className="mt-3 max-w-xs">
+          <Label htmlFor="topup-method">Metode Pembayaran</Label>
+          <Select id="topup-method" value={method} onChange={(e) => setMethod(e.target.value)}>
+            <option value="QRIS">QRIS</option>
+            <option value="Virtual Account">Virtual Account (VA)</option>
+            <option value="E-Wallet">E-Wallet</option>
+            <option value="Minimarket">Minimarket</option>
+            <option value="Kartu">Kartu Kredit/Debit</option>
+          </Select>
+          <p className="mt-1 text-xs text-ink-muted">Mode uji: semua metode memakai pembayaran tiruan, langsung berhasil.</p>
+        </div>
+      )}
       {error && <div className="mt-3 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
       {success && <div className="mt-3 rounded-md bg-success-soft p-3 text-sm font-medium text-success">{success}</div>}
       <Button type="submit" size="lg" className="mt-4 w-full sm:w-auto" disabled={loading}>
-        {loading ? "Memproses pembayaran..." : `Top Up ${formatRupiah(amount)}`}
+        {loading ? (live ? "Menyiapkan pembayaran…" : "Memproses pembayaran...") : `Top Up ${formatRupiah(amount)}`}
       </Button>
     </form>
   );

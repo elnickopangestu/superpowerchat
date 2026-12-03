@@ -4,30 +4,74 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
 import { WalletCard } from "@/components/WalletCard";
 import { TopUpForm, WithdrawForm } from "./wallet-forms";
-import { formatLedgerAmount, cn, formatTanggalWaktu, ledgerText } from "@/lib/utils";
+import { formatLedgerAmount, cn, formatTanggalWaktu, ledgerText, formatRupiah } from "@/lib/utils";
+import { midtransEnabled } from "@/lib/midtrans";
+import { syncOrder } from "@/lib/payments";
+import { CheckOrderButton } from "@/components/wallet-order-check";
 
 export const dynamic = "force-dynamic";
 
-export default async function WalletPage() {
+export default async function WalletPage({ searchParams }: { searchParams: { order?: string } }) {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login");
+
+  // Kembali dari halaman pembayaran: cek status order itu dulu supaya saldo langsung terbarui.
+  if (searchParams.order) await syncOrder(session.user.id, searchParams.order).catch(() => null);
 
   const me = await db.user.findUnique({ where: { id: session.user.id } });
   if (!me) redirect("/login");
 
-  const [waitingCount, ledgers] = await Promise.all([
+  const [waitingCount, ledgers, orders] = await Promise.all([
     db.support.count({ where: { senderId: me.id, status: "WAITING" } }),
     db.ledger.findMany({ where: { userId: me.id }, orderBy: { createdAt: "desc" }, take: 100 }),
+    db.paymentOrder.findMany({ where: { userId: me.id }, orderBy: { createdAt: "desc" }, take: 5 }),
   ]);
+  const live = midtransEnabled();
+  const ORDER_LABEL: Record<string, { text: string; cls: string }> = {
+    PENDING: { text: "Menunggu pembayaran", cls: "bg-warning-soft text-warning" },
+    PAID: { text: "Berhasil", cls: "bg-success-soft text-success" },
+    FAILED: { text: "Gagal", cls: "bg-danger-soft text-danger" },
+    EXPIRED: { text: "Kedaluwarsa", cls: "bg-surface-sunken text-ink-muted" },
+  };
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 md:px-6 py-8">
       <WalletCard tersedia={me.kreditTersedia} terkunci={me.kreditTerkunci} waitingCount={waitingCount} />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <TopUpForm />
+        <TopUpForm live={live} />
         <WithdrawForm tersedia={me.kreditTersedia} isVerified={me.kycStatus === "VERIFIED"} isPro={me.isPro} />
       </div>
+
+      {orders.length > 0 && (
+        <section className="card overflow-hidden" aria-label="Pembayaran Top Up terakhir">
+          <div className="border-b border-border bg-surface-sunken px-4 py-3 text-xs font-bold uppercase tracking-wide text-ink-muted md:px-6">
+            Pembayaran Top Up terakhir
+          </div>
+          <ul className="divide-y divide-border">
+            {orders.map((o) => {
+              const l = ORDER_LABEL[o.status] ?? ORDER_LABEL.PENDING;
+              return (
+                <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-ink">{formatRupiah(o.amount)}</div>
+                    <div className="text-xs text-ink-muted">{formatTanggalWaktu(o.createdAt)}{o.method ? ` · ${o.method}` : ""}</div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", l.cls)}>{l.text}</span>
+                    {o.status === "PENDING" && o.redirectUrl && (
+                      <a href={o.redirectUrl} className="flex h-11 items-center rounded-full border border-border-strong px-4 text-sm font-bold text-ink hover:bg-surface-sunken">
+                        Lanjutkan bayar
+                      </a>
+                    )}
+                    {o.status === "PENDING" && <CheckOrderButton orderId={o.id} />}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {/* Riwayat Ledger lengkap */}
       <div className="overflow-hidden card">

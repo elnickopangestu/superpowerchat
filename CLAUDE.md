@@ -23,3 +23,6 @@ Detail: `docs/design/mobile-first.md`.
 
 ## Warna
 Tampilan **monokrom (Ink)**; oranye logo (#FD5D01) hanya untuk logo dan titik aktif (`bg-brand`). Pakai token (`bg-primary`, `text-primary-ink`); lihat `docs/design/brand-colors.md`. Teks di atas tombol utama memakai `on-primary` (kebalikan warna tombol).
+
+## Pembayaran
+Top Up memakai Midtrans bila `MIDTRANS_SERVER_KEY` diisi (lihat `docs/payments-midtrans.md`); tanpa kunci = mode mock. Saldo hanya boleh bertambah lewat `applyGatewayStatus` (idempotent) dan selalu menulis Ledger.

@@ -343,3 +343,24 @@ model UserAvatar {
   data      Bytes
   updatedAt DateTime @updatedAt
 }
+
+// Pesanan pembayaran Top Up lewat gateway (Midtrans). Saldo baru bertambah setelah status PAID
+// (diklaim sekali lewat updateMany PENDING -> PAID, jadi notifikasi ganda tidak menggandakan saldo).
+model PaymentOrder {
+  id            String    @id @default(cuid())
+  userId        String
+  amount        Int
+  status        String    @default("PENDING") // PENDING, PAID, FAILED, EXPIRED
+  provider      String    @default("MIDTRANS")
+  method        String? // payment_type dari gateway: qris, bank_transfer, gopay, ...
+  gatewayRef    String? // transaction_id gateway
+  gatewayStatus String? // transaction_status mentah terakhir
+  snapToken     String?
+  redirectUrl   String?
+  paidAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
