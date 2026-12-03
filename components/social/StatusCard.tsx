@@ -12,6 +12,7 @@ export type CardStatus = {
   createdAt: Date;
   viewCount: number;
   isGlobal: boolean;
+  targetUserId?: string | null;
   perClaimAmount: number;
   targetCount: number;
   claimedCount: number;
@@ -44,7 +45,8 @@ export function StatusCard({
 }) {
   const t = getT();
   const isMine = viewerId === s.author.id;
-  const active = s.isGlobal && s.globalState === "ACTIVE" && s.globalExpiresAt && new Date(s.globalExpiresAt) > new Date();
+  const targeted = !!s.targetUserId;
+  const active = (s.isGlobal || targeted) && s.globalState === "ACTIVE" && s.globalExpiresAt && new Date(s.globalExpiresAt) > new Date();
   const left = Math.max(0, s.targetCount - s.claimedCount);
   return (
     <article className="flex gap-3 border-b border-border px-4 py-4 md:px-6">
@@ -71,7 +73,7 @@ export function StatusCard({
         </div>
         <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-6 text-ink">{s.body}</p>
 
-        {s.isGlobal && (
+        {(s.isGlobal || targeted) && (
           <p className="mt-2 text-xs font-semibold text-ink-muted">
             {active
               ? t("s.slots", { n: left, amt: new Intl.NumberFormat("id-ID").format(s.perClaimAmount) })
@@ -80,7 +82,7 @@ export function StatusCard({
               : t("s.ended")}
           </p>
         )}
-        {showClaim && active && !isMine && !claimed && <ClaimBox statusId={s.id} loggedIn={!!viewerId} />}
+        {showClaim && active && !isMine && !claimed && (!targeted || viewerId === s.targetUserId) && <ClaimBox statusId={s.id} loggedIn={!!viewerId} />}
         {claimed && !isMine && (
           <p className="mt-2 text-xs font-bold text-success">
             {t("s.claimed")} · +{formatRupiah(s.perClaimAmount)}
