@@ -77,7 +77,7 @@ try {
   check(!!ja.header().includes("session-token"), "login akun uji A");
 
   // 1. nominal di bawah minimum
-  let r = await api(ja, "/api/wallet/topup", { method: "POST", body: JSON.stringify({ amount: 5000 }) });
+  let r = await api(ja, "/api/wallet/topup", { method: "POST", body: JSON.stringify({ amount: 40000 }) });
   check(r.status === 400, "nominal di bawah minimum ditolak", r.status);
 
   // 2. buat order
@@ -109,15 +109,15 @@ try {
   check((await bal(A)) === b0 + 50000 && (await topups(A, id1)) === 1, "notifikasi diulang 3x tidak menggandakan saldo");
 
   // 7. notifikasi paralel
-  r = await api(ja, "/api/wallet/topup", { method: "POST", body: JSON.stringify({ amount: 20000 }) });
+  r = await api(ja, "/api/wallet/topup", { method: "POST", body: JSON.stringify({ amount: 60000 }) });
   const id2 = (await r.json()).orderId; const oid2 = "SPC-" + id2;
   orders.get(oid2).state = { status: "settlement" };
   const b1 = await bal(A);
-  await Promise.all(Array.from({ length: 6 }, () => notify(oid2, "20000.00")));
-  check((await bal(A)) === b1 + 20000 && (await topups(A, id2)) === 1, "6 notifikasi bersamaan: saldo bertambah sekali");
+  await Promise.all(Array.from({ length: 6 }, () => notify(oid2, "60000.00")));
+  check((await bal(A)) === b1 + 60000 && (await topups(A, id2)) === 1, "6 notifikasi bersamaan: saldo bertambah sekali");
 
   // 8. nominal tidak cocok
-  r = await api(ja, "/api/wallet/topup", { method: "POST", body: JSON.stringify({ amount: 30000 }) });
+  r = await api(ja, "/api/wallet/topup", { method: "POST", body: JSON.stringify({ amount: 70000 }) });
   const id3 = (await r.json()).orderId; const oid3 = "SPC-" + id3;
   orders.get(oid3).state = { status: "settlement", gross: "99999.00" };
   const b2 = await bal(A);
@@ -126,14 +126,14 @@ try {
   check((await db.paymentOrder.findUnique({ where: { id: id3 } }))?.status === "PENDING", "order nominal-salah tetap PENDING");
 
   // 9. kedaluwarsa
-  r = await api(ja, "/api/wallet/topup", { method: "POST", body: JSON.stringify({ amount: 15000 }) });
+  r = await api(ja, "/api/wallet/topup", { method: "POST", body: JSON.stringify({ amount: 55000 }) });
   const id4 = (await r.json()).orderId; const oid4 = "SPC-" + id4;
   orders.get(oid4).state = { status: "expire" };
-  await notify(oid4, "15000.00", { status: "expire" });
+  await notify(oid4, "55000.00", { status: "expire" });
   check((await db.paymentOrder.findUnique({ where: { id: id4 } }))?.status === "EXPIRED" && (await bal(A)) === b2, "expire: order EXPIRED, tanpa saldo");
 
   // 10. cek status manual + kepemilikan
-  r = await api(ja, "/api/wallet/topup", { method: "POST", body: JSON.stringify({ amount: 25000 }) });
+  r = await api(ja, "/api/wallet/topup", { method: "POST", body: JSON.stringify({ amount: 80000 }) });
   const id5 = (await r.json()).orderId; const oid5 = "SPC-" + id5;
   orders.get(oid5).state = { status: "settlement" };
   const b3 = await bal(A);
@@ -141,7 +141,7 @@ try {
   check(r.status === 400 && (await bal(A)) === b3, "akun lain tidak bisa mengecek/memicu order milik orang lain", r.status);
   r = await api(ja, `/api/wallet/topup/${id5}`);
   j = await r.json();
-  check(r.ok && j.status === "PAID" && (await bal(A)) === b3 + 25000, "cek status oleh pemilik menerapkan pembayaran", JSON.stringify(j));
+  check(r.ok && j.status === "PAID" && (await bal(A)) === b3 + 80000, "cek status oleh pemilik menerapkan pembayaran", JSON.stringify(j));
   await api(ja, `/api/wallet/topup/${id5}`);
   check((await topups(A, id5)) === 1, "cek status berulang tidak menggandakan");
 

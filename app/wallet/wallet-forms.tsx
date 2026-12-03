@@ -7,7 +7,7 @@ import { Label, Select } from "@/components/ui/form";
 import { formatRupiah } from "@/lib/utils";
 
 // Form Beli Kredit (PRD 5.9): minimal Rp10.000, metode QRIS/VA/E-Wallet/Minimarket/Kartu (Mock).
-export function TopUpForm({ live = false }: { live?: boolean }) {
+export function TopUpForm({ live = false, min = 50000 }: { live?: boolean; min?: number }) {
   const router = useRouter();
   const [amount, setAmount] = useState<number>(100000);
   const [method, setMethod] = useState("QRIS");
@@ -15,14 +15,15 @@ export function TopUpForm({ live = false }: { live?: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const QUICK = [50000, 100000, 500000];
+  const rp = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
+  const QUICK = [50000, 100000, 500000].filter((v) => v >= min);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setSuccess(null);
-    if (!Number.isInteger(amount) || amount < 10000) {
-      setError("Top Up minimal Rp10.000.");
+    if (!Number.isInteger(amount) || amount < min) {
+      setError(`Top Up minimal ${rp(min)}.`);
       return;
     }
     setLoading(true);
@@ -69,11 +70,11 @@ export function TopUpForm({ live = false }: { live?: boolean }) {
         ))}
       </div>
       <div className="mt-3 max-w-xs">
-        <Label htmlFor="topup-amount">Nominal (minimal Rp10.000)</Label>
+        <Label htmlFor="topup-amount">Nominal (minimal {rp(min)})</Label>
         <input
           id="topup-amount"
           type="number"
-          min={10000}
+          min={min}
           step={5000}
           value={amount}
           onChange={(e) => setAmount(Number(e.target.value))}

@@ -6,6 +6,7 @@ import { WalletCard } from "@/components/WalletCard";
 import { TopUpForm, WithdrawForm } from "./wallet-forms";
 import { formatLedgerAmount, cn, formatTanggalWaktu, ledgerText, formatRupiah } from "@/lib/utils";
 import { midtransEnabled } from "@/lib/midtrans";
+import { getSettings } from "@/lib/settings";
 import { syncOrder } from "@/lib/payments";
 import { CheckOrderButton } from "@/components/wallet-order-check";
 
@@ -27,6 +28,7 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
     db.paymentOrder.findMany({ where: { userId: me.id }, orderBy: { createdAt: "desc" }, take: 5 }),
   ]);
   const live = midtransEnabled();
+  const minTopup = (await getSettings()).minTopup;
   const ORDER_LABEL: Record<string, { text: string; cls: string }> = {
     PENDING: { text: "Menunggu pembayaran", cls: "bg-warning-soft text-warning" },
     PAID: { text: "Berhasil", cls: "bg-success-soft text-success" },
@@ -39,7 +41,7 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
       <WalletCard tersedia={me.kreditTersedia} terkunci={me.kreditTerkunci} waitingCount={waitingCount} />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <TopUpForm live={live} />
+        <TopUpForm live={live} min={minTopup} />
         <WithdrawForm tersedia={me.kreditTersedia} isVerified={me.kycStatus === "VERIFIED"} isPro={me.isPro} />
       </div>
 

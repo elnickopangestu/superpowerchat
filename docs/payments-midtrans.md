@@ -23,7 +23,7 @@ Status: **terpasang, menunggu kunci sandbox**. Tanpa `MIDTRANS_SERVER_KEY`, apli
 ## Sebelum produksi sungguhan
 - Daftarkan akun produksi, ganti kunci ke `Mid-server-...`, `MIDTRANS_IS_PRODUCTION=true`.
 - **Matikan mode mock di produksi.** Selama kunci kosong, Top Up memberi saldo gratis dan Withdraw palsu. Jangan buka ke publik tanpa kunci.
-- Naikkan minimum top up di `/admin/uang` (disarankan Rp25.000+): VA Rp4.000 flat = 40% dari Rp10.000.
+- Minimum top up bawaan sekarang **Rp50.000** (biaya VA Rp4.000 = 8%; di Rp10.000 jadi 40%). Bisa diubah di `/admin/uang`.
 - Pastikan kategori bisnis ("pembayaran jasa balasan chat") disetujui Midtrans, dan konsultasikan status Kredit (uang di muka) ke konsultan hukum pembayaran: PBI 20/6/PBI/2018 tentang uang elektronik.
 - Refund/chargeback dari Midtrans diabaikan otomatis (status `IGNORE`); admin harus mengoreksi saldo manual lewat `/admin/uang`.
 - Withdraw nyata butuh produk Payouts (Iris) dan alur status serupa. Belum dibangun.

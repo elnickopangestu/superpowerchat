@@ -7,7 +7,7 @@ export const SETTING_DEFAULTS = {
   feePercent: 20, // fee platform (%), sisanya untuk Creator
   withdrawFee: 1500, // biaya Withdraw (non-PRO)
   minWithdraw: 100000,
-  minTopup: 10000,
+  minTopup: 50000, // sengaja besar: biaya VA Rp4.000 = 40% dari Rp10.000
   minSupport: 1000,
   highAmountThreshold: 500000, // di atas ini receiver wajib Verified
   expiryHours: 24, // batas balas sebelum refund otomatis
