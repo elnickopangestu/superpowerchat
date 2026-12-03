@@ -2,9 +2,9 @@ export const metadata = { title: "Terms — Superpowerchat" };
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-extrabold tracking-tight">Terms — Syarat & Ketentuan</h1>
-      <div className="mt-6 space-y-5 text-sm leading-relaxed text-slate-700">
+    <div className="mx-auto max-w-3xl px-4 md:px-6 py-10">
+      <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.015em]">Terms — Syarat & Ketentuan</h1>
+      <div className="mt-6 space-y-5 text-sm leading-relaxed text-ink">
         <p>
           Superpowerchat adalah platform tempat Supporter mengirim Support kepada Creator sebagai pembayaran atas
           jasa balasan chat. Setiap Support wajib dibalas oleh Creator dalam 24 jam. Jika tidak dibalas, Support
@@ -27,7 +27,7 @@ export default function TermsPage() {
         </p>
         <p>
           <b>Cairkan Kredit.</b> Creator yang sudah terverifikasi (KYC) dapat mencairkan Kredit minimal
-          Rp 100.000 dengan biaya Rp 1.500 per pencairan (gratis untuk Creator PRO). Nama pemilik rekening harus
+          Rp100.000 dengan biaya Rp1.500 per pencairan (gratis untuk Creator PRO). Nama pemilik rekening harus
           sama dengan nama pada KTP.
         </p>
         <p>
@@ -35,8 +35,8 @@ export default function TermsPage() {
           kontak di luar platform. Pesan yang melanggar otomatis ditolak oleh sistem filter.
         </p>
         <p>
-          <b>Verifikasi.</b> Support di atas Rp 500.000 hanya dapat dikirim ke Creator yang sudah terverifikasi
-          (Centang Biru). Harga chat ditentukan bebas oleh Creator, minimal Rp 1.000.
+          <b>Verifikasi.</b> Support di atas Rp500.000 hanya dapat dikirim ke Creator yang sudah terverifikasi
+          (Centang Biru). Harga chat ditentukan bebas oleh Creator, minimal Rp1.000.
         </p>
       </div>
     </div>

@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
-import { Navbar } from "@/components/Navbar";
+import { AppShell } from "@/components/AppShell";
+import { I18nProvider } from "@/components/I18nProvider";
+import { getLang } from "@/lib/i18n/server";
 import { Footer } from "@/components/Footer";
+import "./tokens.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,12 +26,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     if (u) navSession = u;
   }
 
+  const lang = getLang();
   return (
-    <html lang="id">
-      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
-        <Navbar session={navSession} />
-        <main className="flex-1">{children}</main>
-        <Footer />
+    <html lang={lang} data-theme="dark" suppressHydrationWarning>
+      <head>
+        {/* Tema: ikuti pengaturan perangkat, lalu pakai pilihan pengguna yang tersimpan */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('spc-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){}",
+          }}
+        />
+      </head>
+      <body className="min-h-screen bg-bg text-ink antialiased">
+        <I18nProvider lang={lang}>
+        <AppShell session={navSession}>
+          <div className="flex min-h-[calc(100vh-4rem)] flex-col">
+            <div className="flex-1">{children}</div>
+            <Footer />
+          </div>
+        </AppShell>
+        </I18nProvider>
       </body>
     </html>
   );

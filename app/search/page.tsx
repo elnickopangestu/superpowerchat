@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { getT } from "@/lib/i18n/server";
 import { searchUsers, SEARCH_CATEGORIES } from "@/lib/search";
 import { cn, formatRupiah, KATEGORI_LABEL } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Cari Creator · Superpowerchat" };
+export const metadata = { title: "Cari kreator · Superpowerchat" };
 
 type SP = { q?: string; category?: string };
 
 export default async function SearchPage({ searchParams }: { searchParams: SP }) {
+  const t = getT();
   const q = (searchParams.q || "").trim();
   const category = SEARCH_CATEGORIES.includes(searchParams.category || "") ? searchParams.category! : "";
   const results = await searchUsers({ q, category });
@@ -25,37 +28,37 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="text-3xl font-extrabold tracking-tight">Cari Creator</h1>
-      <p className="mt-1 text-sm text-slate-500">Cari berdasarkan nama atau @username.</p>
+    <div className="mx-auto max-w-3xl px-4 md:px-6 py-8">
+      <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.015em]">{t("search.title")}</h1>
+      <p className="mt-1 text-sm text-ink-muted">{t("search.sub")}</p>
 
       <form action="/search" method="get" className="mt-5 flex gap-2" role="search">
         {category && <input type="hidden" name="category" value={category} />}
         <div className="relative flex-1">
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
           <input
             type="search"
             name="q"
             defaultValue={q}
-            placeholder="mis. budi atau @budi"
+            placeholder={t("search.ph")}
             autoFocus
             maxLength={60}
-            aria-label="Cari creator"
-            className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+            aria-label={t("search.title")}
+            className="h-12 w-full rounded-full border border-border-strong bg-surface-sunken pl-11 pr-4 text-[15px] text-ink placeholder:text-ink-subtle hover:border-ink-muted focus:border-accent focus:outline-none focus:shadow-focus"
           />
         </div>
         <button
           type="submit"
-          className="h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark"
+          className="h-12 rounded-full bg-primary px-6 text-sm font-bold text-on-primary hover:bg-primary-hover"
         >
-          Cari
+          {t("search.go")}
         </button>
       </form>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-bold uppercase tracking-wide text-slate-400">Kategori:</span>
+        <span className="text-xs font-bold uppercase tracking-wide text-ink-muted">{t("search.category")}</span>
         <Link href={catHref("")} className={cn("tab-link", !category && "tab-link-active")}>
-          Semua
+          {t("search.all")}
         </Link>
         {SEARCH_CATEGORIES.map((c) => (
           <Link key={c} href={catHref(c)} className={cn("tab-link", category === c && "tab-link-active")}>
@@ -66,17 +69,17 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
 
       <div className="mt-6">
         {!hasQuery ? (
-          <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-            Ketik nama atau username, atau pilih kategori untuk mulai mencari.
+          <p className="rounded-lg border border-dashed border-border-strong p-8 text-center text-sm text-ink-muted">
+            {t("search.hint")}
           </p>
         ) : results.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-            Tidak ada creator yang cocok{q ? <> dengan &ldquo;{q}&rdquo;</> : null}.
+          <p className="rounded-lg border border-dashed border-border-strong p-8 text-center text-sm text-ink-muted">
+            {t("search.none")}{q ? <> dengan &ldquo;{q}&rdquo;</> : null}.
           </p>
         ) : (
           <>
-            <p className="mb-3 text-xs font-semibold text-slate-400">
-              {results.length} hasil{results.length === 30 ? " teratas" : ""}
+            <p className="mb-3 text-xs font-semibold text-ink-muted">
+              {t("search.results", { n: results.length })}{results.length === 30 ? ` · ${t("search.top")}` : ""}
             </p>
             <ul className="flex flex-col gap-2">
               {results.map((u) => (
@@ -88,22 +91,20 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
                     <Avatar name={u.name} username={u.username} size={44} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                        <span className="truncate font-bold text-slate-900">{u.name}</span>
+                        <span className="truncate font-bold text-ink">{u.name}</span>
                         {u.isVerified && (
-                          <span title="Terverifikasi" aria-label="Centang Biru" className="text-blue-500">
-                            ✓
-                          </span>
+                          <VerifiedBadge size={14} />
                         )}
-                        {u.isPro && <span className="text-xs font-bold text-gold">PRO</span>}
+                        {u.isPro && <span className="text-xs font-bold text-warning">PRO</span>}
                       </div>
-                      <div className="truncate text-xs text-slate-400">
+                      <div className="truncate text-xs text-ink-muted">
                         @{u.username} · {KATEGORI_LABEL[u.category] ?? u.category}
                       </div>
-                      {u.bio && <p className="mt-1 line-clamp-1 text-sm text-slate-600">{u.bio}</p>}
+                      {u.bio && <p className="mt-1 line-clamp-1 text-sm text-ink-muted">{u.bio}</p>}
                     </div>
                     <div className="shrink-0 text-right">
-                      <div className="text-sm font-bold text-slate-900">{formatRupiah(u.chatPrice)}</div>
-                      <div className="text-[11px] text-slate-400">per chat</div>
+                      <div className="font-mono text-sm font-semibold text-ink">{formatRupiah(u.chatPrice)}</div>
+                      <div className="text-[11px] text-ink-muted">{t("search.perChat")}</div>
                     </div>
                   </Link>
                 </li>

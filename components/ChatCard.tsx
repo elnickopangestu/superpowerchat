@@ -36,25 +36,25 @@ export function ChatCard({
         <div className="flex min-w-0 items-center gap-3">
           <Avatar name={other.name} username={other.username} size={40} />
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-slate-900">
+            <div className="text-sm font-semibold text-ink">
               {label}{" "}
-              <Link href={`/profile/${other.username}`} className="text-primary hover:underline">
+              <Link href={`/profile/${other.username}`} className="text-primary-ink hover:underline">
                 @{other.username}
               </Link>
             </div>
-            <div className="text-xs text-slate-400">{formatTanggalWaktu(support.createdAt)}</div>
+            <div className="text-xs text-ink-muted">{formatTanggalWaktu(support.createdAt)}</div>
           </div>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <span className="text-sm font-bold text-slate-900">{formatRupiah(support.amount)}</span>
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_COLOR[support.status] ?? "bg-slate-100"}`}>
+          <span className="text-sm font-bold text-ink">{formatRupiah(support.amount)}</span>
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_COLOR[support.status] ?? "bg-surface-sunken"}`}>
             {STATUS_LABEL[support.status] ?? support.status}
           </span>
         </div>
       </div>
-      <p className="mt-3 line-clamp-2 text-sm text-slate-600">{support.message}</p>
+      <p className="mt-3 line-clamp-2 text-sm text-ink-muted">{support.message}</p>
       {support.status === "REPLIED" && support.replyMessage && (
-        <p className="mt-2 line-clamp-2 rounded-xl bg-emerald-50 p-2 text-sm text-emerald-800">
+        <p className="mt-2 line-clamp-2 rounded-md bg-success-soft p-2 text-sm text-success">
           <span className="font-semibold">Balasan:</span> {support.replyMessage}
         </p>
       )}
@@ -65,7 +65,7 @@ export function ChatCard({
         </div>
         <Link
           href={`/chat/${support.id}`}
-          className="rounded-xl px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary-soft"
+          className="rounded-md px-3 py-1.5 text-sm font-semibold text-primary-ink hover:bg-primary-soft"
         >
           {support.status === "WAITING" && context === "inbox" ? "Balas" : "Lihat Chat"}
         </Link>

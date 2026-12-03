@@ -17,12 +17,12 @@ type Tx = Omit<
   "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
 >;
 
-export const MIN_SUPPORT = 1000; // Rp 1.000
-export const MIN_TOPUP = 10000; // Rp 10.000
-export const MIN_WITHDRAW = 100000; // Rp 100.000
-export const WITHDRAW_FEE = 1500; // Rp 1.500
+export const MIN_SUPPORT = 1000; // Rp1.000
+export const MIN_TOPUP = 10000; // Rp10.000
+export const MIN_WITHDRAW = 100000; // Rp100.000
+export const WITHDRAW_FEE = 1500; // Rp1.500
 export const FEE_PERCENT = 20; // fee platform 20%, creator 80%
-export const HIGH_AMOUNT_THRESHOLD = 500000; // > Rp 500.000 wajib receiver Verified
+export const HIGH_AMOUNT_THRESHOLD = 500000; // > Rp500.000 wajib receiver Verified
 export const SUPPORT_EXPIRY_HOURS = 24;
 
 const PLATFORM_EMAIL = "platform@superpowerchat.local";
@@ -46,7 +46,7 @@ export async function ensurePlatformUser(tx: Tx) {
 // ------------------------------------------------------------
 export async function topUp(userId: string, amount: number) {
   if (!Number.isInteger(amount) || amount < MIN_TOPUP) {
-    throw new Error("Beli Kredit minimal Rp 10.000.");
+    throw new Error("Beli Kredit minimal Rp10.000.");
   }
   const pay = await dokuCheckout(amount); // MOCK di MVP
   if (!pay.success) throw new Error("Pembayaran gagal. Coba lagi.");
@@ -85,7 +85,7 @@ export async function sendSupport(
   globalSupportId?: string
 ) {
   if (!Number.isInteger(amount) || amount < MIN_SUPPORT) {
-    throw new Error("Minimal Support Rp 1.000.");
+    throw new Error("Minimal Support Rp1.000.");
   }
   if (senderId === receiverId) {
     throw new Error("Tidak bisa kirim Support ke diri sendiri.");
@@ -101,7 +101,7 @@ export async function sendSupport(
       throw new Error("Kredit tidak cukup. Beli Kredit dulu.");
     }
     if (amount > HIGH_AMOUNT_THRESHOLD && !receiver.isVerified) {
-      throw new Error("Creator belum terverifikasi (KYC) untuk menerima Support di atas Rp 500.000.");
+      throw new Error("Creator belum terverifikasi (KYC) untuk menerima Support di atas Rp500.000.");
     }
 
     const fee = Math.floor((amount * FEE_PERCENT) / 100); // 20%
@@ -315,7 +315,7 @@ export async function checkExpiredSupports() {
 // ------------------------------------------------------------
 export async function withdraw(userId: string, amount: number) {
   if (!Number.isInteger(amount) || amount < MIN_WITHDRAW) {
-    throw new Error("Minimal Cairkan Kredit Rp 100.000.");
+    throw new Error("Minimal Cairkan Kredit Rp100.000.");
   }
 
   const user = await db.user.findUnique({ where: { id: userId } });
@@ -364,10 +364,10 @@ export async function createGlobalSupport(
   message: string
 ) {
   if (!Number.isInteger(perCreatorAmount) || perCreatorAmount < MIN_SUPPORT) {
-    throw new Error("Per Creator minimal Rp 1.000.");
+    throw new Error("Per Creator minimal Rp1.000.");
   }
   if (!Number.isInteger(totalBudget) || totalBudget < 10000) {
-    throw new Error("Total Budget minimal Rp 10.000.");
+    throw new Error("Total Budget minimal Rp10.000.");
   }
 
   const count = Math.floor(totalBudget / perCreatorAmount);

@@ -14,10 +14,10 @@ export default async function PriceSettingsPage() {
   if (!me) redirect("/login");
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="text-3xl font-extrabold tracking-tight">Berapa harga chat kamu?</h1>
-      <p className="mt-1 text-sm text-slate-500">
-        Harga bebas, minimal Rp 1.000. Simpan dan langsung aktif, tidak perlu approval admin.
+    <div className="mx-auto max-w-2xl px-4 md:px-6 py-8">
+      <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.015em]">Berapa harga chat kamu?</h1>
+      <p className="mt-1 text-sm text-ink-muted">
+        Harga bebas, minimal Rp1.000. Simpan dan langsung aktif, tidak perlu approval admin.
       </p>
       <div className="mt-6">
         <PriceSetter chatPrice={me.chatPrice} supportPagePrice={me.supportPagePrice} isVerified={me.isVerified} />

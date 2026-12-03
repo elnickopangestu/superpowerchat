@@ -47,7 +47,7 @@ export function SupportForm({
       return;
     }
     if (type === "SUPPORT_PAGE" && (!Number.isInteger(amount) || amount < 1000)) {
-      setError("Minimal Support Rp 1.000.");
+      setError("Minimal Support Rp1.000.");
       return;
     }
     setLoading(true);
@@ -79,9 +79,9 @@ export function SupportForm({
 
   if (isSelf) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
+      <div className="rounded-lg border border-border bg-surface-sunken p-4 text-sm text-ink-muted">
         Ini akun kamu sendiri. Atur harga chat kamu di{" "}
-        <a href="/settings/price" className="font-semibold text-primary hover:underline">
+        <a href="/settings/price" className="font-semibold text-primary-ink hover:underline">
           Settings Harga
         </a>
         .
@@ -91,8 +91,8 @@ export function SupportForm({
 
   if (!isLoggedIn) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-        <p className="text-sm text-slate-600">Masuk dulu untuk mengirim Support ke @{receiverUsername}.</p>
+      <div className="rounded-lg border border-border bg-surface-sunken p-4">
+        <p className="text-sm text-ink-muted">Masuk dulu untuk mengirim Support ke @{receiverUsername}.</p>
         <a href="/login" className={buttonClasses("default", "md") + " mt-3 w-full"}>
           Masuk untuk Kirim Support
         </a>
@@ -112,8 +112,8 @@ export function SupportForm({
                 onClick={() => setAmount(v)}
                 className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${
                   amount === v
-                    ? "border-primary bg-primary text-white"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    ? "border-primary bg-primary text-on-primary"
+                    : "border-border-strong bg-surface text-ink hover:bg-surface-sunken"
                 }`}
               >
                 Rp {v.toLocaleString("id-ID")}
@@ -121,7 +121,7 @@ export function SupportForm({
             ))}
           </div>
           <div className="mt-3">
-            <Label htmlFor={`amount-${receiverUsername}`}>Nominal bebas (minimal Rp 1.000)</Label>
+            <Label htmlFor={`amount-${receiverUsername}`}>Nominal bebas (minimal Rp1.000)</Label>
             <input
               id={`amount-${receiverUsername}`}
               type="number"
@@ -129,7 +129,7 @@ export function SupportForm({
               step={500}
               value={amount}
               onChange={(e) => setAmount(Number(e.target.value))}
-              className="h-11 w-full rounded-xl border border-slate-300 px-3 text-base font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="h-11 w-full rounded-md border border-border-strong px-3 text-base font-bold focus:border-accent focus:outline-none focus:shadow-focus"
             />
           </div>
         </div>
@@ -143,21 +143,21 @@ export function SupportForm({
           onChange={(e) => setMessage(e.target.value)}
           className="min-h-[110px]"
         />
-        <div className="mt-1 text-right text-xs text-slate-400">{sisa} karakter tersisa</div>
+        <div className="mt-1 text-right text-xs text-ink-muted">{sisa} karakter tersisa</div>
       </div>
 
-      <div className="mt-2 rounded-xl bg-primary-soft p-3 text-sm">
-        <div className="font-bold text-slate-900">Kamu akan bayar {formatRupiah(amount)}</div>
-        <div className="mt-0.5 text-xs text-slate-500">
+      <div className="mt-2 rounded-md bg-primary-soft p-3 text-sm">
+        <div className="font-bold text-ink">Kamu akan bayar {formatRupiah(amount)}</div>
+        <div className="mt-0.5 text-xs text-ink-muted">
           Dibalas dalam 24 jam atau uang kembali 100%
         </div>
       </div>
 
       {error && (
-        <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{error}</div>
+        <div className="mt-3 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>
       )}
       {success && (
-        <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700">
+        <div className="mt-3 rounded-md bg-success-soft p-3 text-sm font-medium text-success">
           Support terkirim! Menunggu balasan Creator dalam 24 jam. Cek status di{" "}
           <a href="/dashboard?tab=terkirim" className="underline">
             Support Terkirim

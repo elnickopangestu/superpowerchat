@@ -1,0 +1,21 @@
+<!-- @dsCard group="Navigasi" height=420 subtitle="Sidebar dan top bar untuk aplikasi web" -->
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><title>WebNav — preview</title></head>
+<body>
+
+<div style="display:grid;grid-template-columns:var(--sidebar-w) 1fr;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;height:340px">
+<nav class="spc-sidebar" aria-label="Utama">
+<div class="spc-logo">Superpowerchat</div>
+<a class="spc-nav" href="#" aria-current="page"><i class="spc-i" data-icon="home" data-size="20"></i> Beranda</a>
+<a class="spc-nav" href="#"><i class="spc-i" data-icon="compass" data-size="20"></i> Jelajah</a>
+<a class="spc-nav" href="#"><i class="spc-i" data-icon="chat" data-size="20"></i> Pesan <span class="spc-count">3</span></a>
+<a class="spc-nav" href="#"><i class="spc-i" data-icon="chart" data-size="20"></i> Dasbor</a>
+<a class="spc-nav" href="#"><i class="spc-i" data-icon="wallet" data-size="20"></i> Dompet</a>
+<a class="spc-nav" href="#" style="margin-top:auto"><i class="spc-i" data-icon="sliders" data-size="20"></i> Pengaturan</a>
+</nav>
+<div><div class="spc-topbar"><div class="spc-input-wrap"><i class="spc-i" data-icon="search" data-size="20"></i><input class="spc-input spc-input--search" placeholder="Cari kreator atau live"></div><button class="spc-btn spc-btn--outline spc-btn--icon" aria-label="Notifikasi"><i class="spc-i" data-icon="bell" data-size="20"></i></button><span class="spc-avatar" data-c="6">DA</span></div></div>
+</div>
+<script>SuperpowerChat.mountIcons();</script>
+</body>
+</html>

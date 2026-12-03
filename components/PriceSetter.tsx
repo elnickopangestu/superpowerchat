@@ -35,15 +35,15 @@ export function PriceSetter({
     setError(null);
     setSuccess(false);
     if (!Number.isInteger(harga) || harga < 1000) {
-      setError("Harga chat minimal Rp 1.000.");
+      setError("Harga chat minimal Rp1.000.");
       return;
     }
     if (invalid) {
-      setError("Verifikasi KTP dulu untuk set harga di atas Rp 500.000");
+      setError("Verifikasi KTP dulu untuk set harga di atas Rp500.000");
       return;
     }
     if (different && (!Number.isInteger(pagePrice) || pagePrice < 1000)) {
-      setError("Harga Support Page minimal Rp 1.000.");
+      setError("Harga Support Page minimal Rp1.000.");
       return;
     }
     setLoading(true);
@@ -75,7 +75,7 @@ export function PriceSetter({
             type="button"
             onClick={() => setPrice(v)}
             className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${
-              harga === v ? "border-primary bg-primary text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+              harga === v ? "border-primary bg-primary text-on-primary" : "border-border-strong bg-surface text-ink hover:bg-surface-sunken"
             }`}
           >
             Rp {v.toLocaleString("id-ID")}
@@ -92,16 +92,16 @@ export function PriceSetter({
           step={500}
           value={harga}
           onChange={(e) => setPrice(Number(e.target.value))}
-          className="h-12 w-full rounded-xl border border-slate-300 px-3 text-lg font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="h-12 w-full rounded-md border border-border-strong px-3 text-lg font-bold focus:border-accent focus:outline-none focus:shadow-focus"
         />
       </div>
 
-      <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+      <label className="flex items-center gap-2 text-sm font-medium text-ink">
         <input
           type="checkbox"
           checked={different}
           onChange={(e) => setDifferent(e.target.checked)}
-          className="h-4 w-4 accent-[#1E90FF]"
+          className="h-4 w-4 accent-[var(--primary)]"
         />
         Saya mau harga berbeda untuk Support Page
       </label>
@@ -116,20 +116,20 @@ export function PriceSetter({
             step={500}
             value={pagePrice}
             onChange={(e) => setPagePrice(Number(e.target.value))}
-            className="h-12 w-full rounded-xl border border-slate-300 px-3 text-lg font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="h-12 w-full rounded-md border border-border-strong px-3 text-lg font-bold focus:border-accent focus:outline-none focus:shadow-focus"
           />
         </div>
       )}
 
-      <div className="rounded-xl bg-primary-soft p-4 text-sm">
-        <div className="font-semibold text-slate-900">
+      <div className="rounded-md bg-primary-soft p-4 text-sm">
+        <div className="font-semibold text-ink">
           Kalau kamu set {formatRupiah(harga)}, kamu terima{" "}
-          <span className="text-primary-dark">{formatRupiah(terima)}</span> per balasan{" "}
-          <span className="text-slate-400">(setelah fee 20%)</span>.
+          <span className="text-primary-ink">{formatRupiah(terima)}</span> per balasan{" "}
+          <span className="text-ink-muted">(setelah fee 20%)</span>.
         </div>
         {invalid && (
-          <div className="mt-2 font-medium text-red-600">
-            Verifikasi KTP dulu untuk set harga di atas Rp 500.000 —{" "}
+          <div className="mt-2 font-medium text-danger">
+            Verifikasi KTP dulu untuk set harga di atas Rp500.000 —{" "}
             <a href="/settings/kyc" className="underline">
               Verifikasi sekarang
             </a>
@@ -137,9 +137,9 @@ export function PriceSetter({
         )}
       </div>
 
-      {error && <div className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{error}</div>}
+      {error && <div className="rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
       {success && (
-        <div className="rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700">
+        <div className="rounded-md bg-success-soft p-3 text-sm font-medium text-success">
           Harga tersimpan & langsung aktif, tanpa approval admin.
         </div>
       )}

@@ -2,28 +2,15 @@ import Link from "next/link";
 import { Trophy, Medal, LayoutGrid, List } from "lucide-react";
 import { CreatorTable, SupporterTable, type ViewMode } from "@/components/LeaderboardTable";
 import { getTopCreators, getTopSupporters, periodStart, type Period } from "@/lib/leaderboard";
+import type { Key } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
+import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
-const TABS = [
-  { key: "creator", label: "Top Creator" },
-  { key: "supporter", label: "Top Supporter" },
-];
-const PERIODS: { key: Period; label: string }[] = [
-  { key: "today", label: "Hari Ini" },
-  { key: "week", label: "Minggu Ini" },
-  { key: "month", label: "Bulan Ini" },
-  { key: "all", label: "Semua Waktu" },
-];
-const CATEGORIES = [
-  { key: "ALL", label: "Semua" },
-  { key: "GAMING", label: "Gaming" },
-  { key: "MASAK", label: "Masak" },
-  { key: "EDUKASI", label: "Edukasi" },
-  { key: "MUSIK", label: "Musik" },
-  { key: "BISNIS", label: "Bisnis" },
-];
+const TABS = [{ key: "creator" }, { key: "supporter" }];
+const PERIODS: { key: Period }[] = [{ key: "today" }, { key: "week" }, { key: "month" }, { key: "all" }];
+const CATEGORIES = [{ key: "ALL" }, { key: "GAMING" }, { key: "MASAK" }, { key: "EDUKASI" }, { key: "MUSIK" }, { key: "BISNIS" }];
 
 type SP = { tab?: string; period?: string; category?: string; pro?: string; view?: string };
 
@@ -36,7 +23,8 @@ function Pill({ href, active, children }: { href: string; active: boolean; child
 }
 
 export default async function LeaderboardPage({ searchParams }: { searchParams: SP }) {
-  const tab = TABS.some((t) => t.key === searchParams.tab) ? searchParams.tab! : "creator";
+  const t = getT();
+  const tab = TABS.some((x) => x.key === searchParams.tab) ? searchParams.tab! : "creator";
   const period: Period = PERIODS.some((p) => p.key === searchParams.period) ? (searchParams.period as Period) : "all";
   const category = CATEGORIES.some((c) => c.key === searchParams.category) ? searchParams.category! : "ALL";
   const proOnly = searchParams.pro === "1";
@@ -64,21 +52,21 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   ]);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 px-4 py-8">
+    <div className="mx-auto max-w-5xl space-y-5 px-4 md:px-6 py-8">
       <div className="flex items-center gap-2">
-        <Trophy size={24} className="text-gold" />
-        <h1 className="text-3xl font-extrabold tracking-tight">Leaderboard</h1>
+        <Trophy size={24} className="text-warning" />
+        <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.015em]">{t("lb.title")}</h1>
       </div>
 
       {/* Kartu kontrol: tab, filter, dan pilihan tampilan */}
-      <section className="card space-y-3 p-4 sm:p-5" aria-label="Filter leaderboard">
+      <section className="card space-y-3 p-4 sm:p-5" aria-label={t("lb.filter")}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
-            {TABS.map((t) => (
-              <Pill key={t.key} href={href({ tab: t.key })} active={tab === t.key}>
-                {t.key === "creator" && <Trophy size={14} className="mr-1 inline" />}
-                {t.key === "supporter" && <Medal size={14} className="mr-1 inline" />}
-                {t.label}
+            {TABS.map((tb) => (
+              <Pill key={tb.key} href={href({ tab: tb.key })} active={tab === tb.key}>
+                {tb.key === "creator" && <Trophy size={14} className="mr-1 inline" />}
+                {tb.key === "supporter" && <Medal size={14} className="mr-1 inline" />}
+                {t(`lb.tab.${tb.key}` as Key)}
               </Pill>
             ))}
           </div>
@@ -86,20 +74,20 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
           {/* Toggle tampilan Grid / List */}
           <div
             role="group"
-            aria-label="Pilih tampilan"
-            className="inline-flex rounded-xl bg-slate-100 p-1"
+            aria-label={t("lb.view")}
+            className="inline-flex rounded-md bg-surface-sunken p-1"
           >
             {([
-              { key: "grid", label: "Grid", Icon: LayoutGrid },
-              { key: "list", label: "List", Icon: List },
+              { key: "grid", label: t("lb.grid"), Icon: LayoutGrid },
+              { key: "list", label: t("lb.list"), Icon: List },
             ] as const).map(({ key, label, Icon }) => (
               <Link
                 key={key}
                 href={href({ view: key })}
                 aria-pressed={view === key}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors",
-                  view === key ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-800"
+                  "inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-sm font-semibold transition-colors",
+                  view === key ? "bg-surface text-primary-ink shadow-sm" : "text-ink-muted hover:text-ink"
                 )}
               >
                 <Icon size={15} /> {label}
@@ -109,23 +97,23 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wide text-slate-400">Periode:</span>
+          <span className="text-xs font-bold uppercase tracking-wide text-ink-muted">{t("lb.period")}</span>
           {PERIODS.map((p) => (
             <Pill key={p.key} href={href({ period: p.key })} active={period === p.key}>
-              {p.label}
+              {t(`lb.period.${p.key}` as Key)}
             </Pill>
           ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wide text-slate-400">Kategori:</span>
+          <span className="text-xs font-bold uppercase tracking-wide text-ink-muted">{t("lb.category")}</span>
           {CATEGORIES.map((c) => (
             <Pill key={c.key} href={href({ category: c.key })} active={category === c.key}>
-              {c.label}
+              {t(`lb.cat.${c.key}` as Key)}
             </Pill>
           ))}
           <Pill href={href({ pro: !proOnly })} active={proOnly}>
-            Hanya PRO
+            {t("lb.proOnly")}
           </Pill>
         </div>
       </section>

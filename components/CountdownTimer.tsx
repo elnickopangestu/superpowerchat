@@ -14,13 +14,13 @@ export function CountdownTimer({ target, className }: { target: string; classNam
   }, []);
 
   if (now === null) {
-    return <span className={cn("text-xs font-medium text-slate-400", className)}>—</span>;
+    return <span className={cn("text-xs font-medium text-ink-muted", className)}>—</span>;
   }
 
   const diff = new Date(target).getTime() - now;
   if (diff <= 0) {
     return (
-      <span className={cn("text-xs font-semibold text-slate-400", className)}>Kedaluwarsa</span>
+      <span className={cn("text-xs font-semibold text-ink-muted", className)}>Kedaluwarsa</span>
     );
   }
 
@@ -33,7 +33,7 @@ export function CountdownTimer({ target, className }: { target: string; classNam
     <span
       className={cn(
         "font-mono text-xs font-semibold",
-        urgent ? "text-red-600" : "text-slate-500",
+        urgent ? "text-danger" : "text-ink-muted",
         className
       )}
     >
