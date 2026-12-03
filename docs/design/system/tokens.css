@@ -13,17 +13,18 @@
   --ink-muted: #a3a6b5; /* Secondary text: captions, timestamps, helper text, inactive nav icons. On bg, surface, surface-raised, surface-sunken. */
   --ink-subtle: #7c7f91; /* Placeholders and disabled-looking labels on surface-sunken and surface. Do not use for information the user must read. */
   --ink-inverse: #0d0e13; /* Text and icons on an ink fill: selected chip, toast. */
-  --primary: #fd5d01; /* Brand orange (the logo color, #FD5D01). The one main action per area (Kirim Super Chat, Ikuti), LIVE badge, outgoing chat bubble, active tab. Fill with on-primary text. */
-  --primary-hover: #ff7426; /* Hover fill of primary buttons. Text: on-primary. */
-  --primary-pressed: #e05200; /* Pressed fill of primary buttons. Text: on-primary. */
-  --primary-soft: #3a1a08; /* Quiet orange background: selected amount, active nav item, soft button. Text on it: primary-ink. */
-  --primary-ink: #ff8a3d; /* Orange used as text or icon on bg, surface, surface-raised and primary-soft. */
-  --on-primary: #1a0a00; /* Text and icons on primary, primary-hover and primary-pressed. Dark text on the logo orange for AA contrast (white on #FD5D01 is only 3.1:1). */
-  --accent: #ff8a3d; /* Warm orange (lighter than primary) for links, info, selected form focus and system elements. Fill with on-accent text. */
-  --accent-hover: #ffa05f; /* Hover fill of accent buttons. Text: on-accent. */
-  --accent-soft: #3a1a08; /* Quiet orange background: info badge, chart context bars. Text on it: accent-ink. */
-  --accent-ink: #ff9f5a; /* Orange as text or icon on bg, surface, surface-raised and accent-soft. */
-  --on-accent: #1a0a00; /* Text and icons on accent and accent-hover. */
+  --primary: #f4f4f8; /* Ink: near-white (dark) / near-black (light). The one main action per area (Kirim Super Chat, Ikuti), LIVE badge, outgoing chat bubble, active tab. Fill with on-primary text. */
+  --primary-hover: #ffffff; /* Hover fill of primary buttons. Text: on-primary. */
+  --primary-pressed: #d9dae2; /* Pressed fill of primary buttons. Text: on-primary. */
+  --brand: #fd5d01; /* Logo orange. ONLY for the logo and tiny active-state dots; never for buttons or text. */
+  --primary-soft: #2a2c38; /* Quiet neutral background: selected amount, active nav item, soft button. Text on it: primary-ink. */
+  --primary-ink: #f4f4f8; /* Ink used as text or icon on bg, surface, surface-raised and primary-soft. */
+  --on-primary: #0d0e13; /* Text and icons on primary, primary-hover and primary-pressed. Opposite of primary (dark on near-white, white on near-black). 17:1 or better. */
+  --accent: #f4f4f8; /* Ink for links, info, selected form focus and system elements (monochrome palette). Fill with on-accent text. */
+  --accent-hover: #ffffff; /* Hover fill of accent buttons. Text: on-accent. */
+  --accent-soft: #2a2c38; /* Quiet neutral background: info badge, chart context bars. Text on it: accent-ink. */
+  --accent-ink: #f4f4f8; /* Ink as text or icon on bg, surface, surface-raised and accent-soft. */
+  --on-accent: #0d0e13; /* Text and icons on accent and accent-hover. */
   --success: #3ddc97; /* Success text and icons on bg, surface and success-soft. Always paired with a check icon and a word. */
   --success-soft: #11291f; /* Background of success badges and banners. */
   --warning: #ffc24d; /* Warning text and icons on bg, surface and warning-soft. Always paired with an icon and a word. */
@@ -44,14 +45,14 @@
   --on-tier-5: #2a1100; /* Text and icons on tier-5. */
   --on-tier-6: #240509; /* Text and icons on tier-6. */
   --on-tier-7: #ffffff; /* Text and icons on tier-7. */
-  --splash: #c2410c; /* Deep orange field for splash, onboarding and the live stage placeholder. Text on it: on-splash. */
+  --splash: #1b1c24; /* Ink field for splash, onboarding and the live stage placeholder. Text on it: on-splash. */
   --on-splash: #ffffff; /* Text and icons on splash. */
-  --focus-ring: #ffb27a; /* Solid focus ring color, 3:1 or better on bg, surface and surface-raised. Used inside shadow-focus. */
+  --focus-ring: #f4f4f8; /* Solid focus ring color, 3:1 or better on bg, surface and surface-raised. Used inside shadow-focus. */
   --shadow-sm: 0 1px 2px #00000080; /* Selected segment, small floating controls. */
   --shadow-md: 0 8px 24px #00000066; /* Raised cards, menus, toast. In dark it supports the border; in light it carries the elevation. */
   --shadow-lg: 0 24px 56px #000000a6; /* Modals, bottom sheets, floating tab bar. */
-  --shadow-glow: 0 0 0 4px #fd5d0140; /* Soft orange halo around the amount selected in the Super Chat sheet and a live avatar. */
-  --shadow-focus: 0 0 0 2px #0d0e13, 0 0 0 4px #ffb27a; /* Keyboard focus ring: 2px gap in the page color, then a solid 2px orange ring. Apply on :focus-visible. */
+  --shadow-glow: 0 0 0 4px #f4f4f826; /* Soft ink halo around the amount selected in the Super Chat sheet and a live avatar. */
+  --shadow-focus: 0 0 0 2px #0d0e13, 0 0 0 4px #f4f4f8; /* Keyboard focus ring: 2px gap in the page color, then a solid 2px ink ring. Apply on :focus-visible. */
 }
 [data-theme="light"] {
   --bg: #f2f2f5;
@@ -67,16 +68,17 @@
   --ink-muted: #565968;
   --ink-subtle: #666a7a;
   --ink-inverse: #ffffff;
-  --primary: #fd5d01;
-  --primary-hover: #ee5a00;
-  --primary-pressed: #e55400;
-  --primary-soft: #ffe8da;
-  --primary-ink: #b83f00;
-  --on-primary: #1a0a00;
-  --accent: #c74600;
-  --accent-hover: #a83b00;
-  --accent-soft: #ffe8da;
-  --accent-ink: #a83b00;
+  --primary: #14151c;
+  --primary-hover: #2b2d38;
+  --primary-pressed: #3d3f4d;
+  --brand: #fd5d01; /* Logo orange. ONLY for the logo and tiny active-state dots; never for buttons or text. */
+  --primary-soft: #e4e4ea;
+  --primary-ink: #14151c;
+  --on-primary: #ffffff;
+  --accent: #14151c;
+  --accent-hover: #2b2d38;
+  --accent-soft: #e4e4ea;
+  --accent-ink: #14151c;
   --on-accent: #ffffff;
   --success: #0b7a45;
   --success-soft: #e3f6ec;
@@ -98,14 +100,14 @@
   --on-tier-5: #2a1100;
   --on-tier-6: #240509;
   --on-tier-7: #ffffff;
-  --splash: #c2410c;
+  --splash: #14151c;
   --on-splash: #ffffff;
-  --focus-ring: #c74600;
+  --focus-ring: #14151c;
   --shadow-sm: 0 1px 2px #14151c14;
   --shadow-md: 0 8px 24px #14151c1f;
   --shadow-lg: 0 24px 56px #14151c33;
-  --shadow-glow: 0 0 0 4px #fd5d0133;
-  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #c74600;
+  --shadow-glow: 0 0 0 4px #14151c26;
+  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #14151c;
 }
 :root {
   --space-1: 4px; /* Icon-to-label gaps inside a control, tab bar gaps. */

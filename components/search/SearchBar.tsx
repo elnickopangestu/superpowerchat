@@ -182,7 +182,7 @@ export function SearchBar({
           className={cn("relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface-sunken", category && "text-primary-ink")}
         >
           <Menu size={24} />
-          {category && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-bg" aria-hidden />}
+          {category && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-bg" aria-hidden />}
         </button>
       </form>
       {sheetEl ? createPortal(sheetEl, document.body) : null}

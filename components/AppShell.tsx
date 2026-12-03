@@ -73,7 +73,7 @@ function IslandTab({ d, active, label, badge = 0 }: { d: Dest; active: boolean; 
       )}
     >
       <d.icon size={23} strokeWidth={active ? 2.7 : 2} />
-      {active && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-primary" aria-hidden />}
+      {active && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-brand" aria-hidden />}
       {badge > 0 && (
         <span className="absolute right-1.5 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-on-primary">
           {badge > 9 ? "9+" : badge}

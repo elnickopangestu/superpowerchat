@@ -20,6 +20,7 @@ const config: Config = {
           soft: v("primary-soft"),
           ink: v("primary-ink"),
         },
+        brand: v("brand"),
         "on-primary": v("on-primary"),
         accent: { DEFAULT: v("accent"), hover: v("accent-hover"), soft: v("accent-soft"), ink: v("accent-ink") },
         "on-accent": v("on-accent"),
