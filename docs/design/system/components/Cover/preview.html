@@ -1,0 +1,54 @@
+<!-- @dsCard height=264 -->
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Superpowerchat</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { padding:0; background:var(--bg); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; width:960px; height:264px; overflow:hidden; }
+  .band { position:absolute; left:0; top:0; display:block; width:960px; height:108px; }
+  .k1 { fill:var(--primary); }
+  .k2 { fill:var(--accent); }
+  .k3 { fill:var(--tier-4); }
+  .k4 { fill:var(--tier-2); }
+  .k5 { fill:var(--tier-3); }
+  .blk { rx:var(--radius-xl); }
+  .cut { fill:var(--bg); }
+  .words { position:absolute; left:var(--space-6); top:132px; right:var(--space-6); }
+  .name { margin:0; font-size:64px; line-height:.95; font-weight:800; letter-spacing:-.03em; color:var(--ink); }
+  .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; font-weight:500; color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<svg class="band" viewBox="0 0 960 108" aria-hidden="true">
+<!--
+  blocks      primary 296, accent 200, tier-4 140, tier-2 120, tier-3 124 wide, all bled off the top, bottoms at y=108, space-2 gutters, space-6 side margins — about 38% of the band
+  arrangement a strip of unequal bands bleeding off the top edge, the coral band widest as the identity colour
+  pattern     pills, cut out in the ground colour: chat bubbles stacked in two rows and alternating left and right, because a Super Chat is a message and the product is a conversation
+  scales      pill height space-4 (rx = half, 8px); bubble widths in space-2 multiples; block corners radius-xl
+-->
+<rect class="k1 blk" x="24" y="-40" width="296" height="148" rx="28"/>
+<rect class="k2 blk" x="328" y="-40" width="200" height="148" rx="28"/>
+<rect class="k3 blk" x="536" y="-40" width="140" height="148" rx="28"/>
+<rect class="k4 blk" x="684" y="-40" width="120" height="148" rx="28"/>
+<rect class="k5 blk" x="812" y="-40" width="124" height="148" rx="28"/>
+<rect class="cut" x="48" y="56" width="128" height="16" rx="8"/>
+<rect class="cut" x="152" y="80" width="96" height="16" rx="8"/>
+<rect class="cut" x="352" y="56" width="72" height="16" rx="8"/>
+<rect class="cut" x="408" y="80" width="88" height="16" rx="8"/>
+<rect class="cut" x="560" y="56" width="64" height="16" rx="8"/>
+<rect class="cut" x="580" y="80" width="72" height="16" rx="8"/>
+<rect class="cut" x="708" y="56" width="48" height="16" rx="8"/>
+<rect class="cut" x="728" y="80" width="56" height="16" rx="8"/>
+<rect class="cut" x="836" y="56" width="56" height="16" rx="8"/>
+</svg>
+<div class="words">
+<h1 class="name">Superpowerchat</h1>
+<p class="tag">Chat berbayar yang bikin kreator dan penontonnya makin dekat.</p>
+</div>
+</div>
+</body>
+</html>

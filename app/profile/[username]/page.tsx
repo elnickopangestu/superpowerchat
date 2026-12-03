@@ -5,6 +5,10 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
 import { Avatar } from "@/components/Avatar";
 import { Badge } from "@/components/ui/form";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { buttonClasses } from "@/components/ui/button";
+import { Clock, ShieldCheck, CalendarDays, TrendingUp, MessageSquare, LayoutGrid, Star, Zap } from "lucide-react";
+import { getT } from "@/lib/i18n/server";
 import { SupportForm } from "@/components/SupportForm";
 import {
   formatRupiah,
@@ -16,81 +20,49 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const KATEGORI_EMOJI: Record<string, string> = {
-  GAMING: "🎮",
-  MASAK: "🍳",
-  EDUKASI: "📚",
-  MUSIK: "🎵",
-  BISNIS: "💼",
-  LAINNYA: "✨",
-};
-
-// Komponen kecil ala Instagram ----------------------------------------------
-
-/** Statistik kolom di samping avatar (Post / Support / Pendapatan). */
-function Stat({
-  nilai,
-  label,
-  title,
-}: {
-  nilai: string | number;
-  label: string;
-  title?: string;
-}) {
+/** Statistik kolom di kartu profil. */
+function Stat({ nilai, label, title }: { nilai: string | number; label: string; title?: string }) {
   return (
-    <div className="text-center sm:text-left" title={title}>
-      <div className="text-lg font-extrabold leading-tight sm:text-xl">{nilai}</div>
-      <div className="text-xs text-slate-400">{label}</div>
+    <div className="text-center" title={title}>
+      <dd className="font-mono text-base font-bold leading-tight">{nilai}</dd>
+      <dt className="text-xs font-semibold text-ink-muted">{label}</dt>
     </div>
   );
 }
 
-/** Lingkaran highlight di bawah bio. */
-function Highlight({ emoji, label, gold }: { emoji: string; label: string; gold?: boolean }) {
+/** Kartu info mini (ikon + teks). */
+function InfoCard({ icon: Icon, title, text }: { icon: typeof Clock; title: string; text: string }) {
   return (
-    <div className="flex shrink-0 flex-col items-center gap-1">
-      <div
-        className={
-          "flex h-16 w-16 items-center justify-center rounded-full text-2xl " +
-          (gold ? "bg-amber-50 ring-2 ring-amber-400" : "bg-slate-100 ring-1 ring-slate-200")
-        }
-      >
-        {emoji}
+    <div className="card flex items-center gap-3 p-4">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface-sunken text-ink-muted">
+        <Icon size={20} />
+      </span>
+      <div className="min-w-0 leading-tight">
+        <div className="text-sm font-bold text-ink">{title}</div>
+        <div className="text-xs text-ink-muted">{text}</div>
       </div>
-      <span className="max-w-[76px] truncate text-[11px] font-medium text-slate-600">{label}</span>
     </div>
   );
 }
 
-/** Tab bar ala IG (POST / CHAT), server-side lewat searchParams. */
-function TabLink({
-  href,
-  active,
-  icon,
-  label,
-}: {
-  href: string;
-  active: boolean;
-  icon: string;
-  label: string;
-}) {
+/** Tab pill, server-side lewat searchParams. */
+function TabLink({ href, active, icon: Icon, label }: { href: string; active: boolean; icon: typeof Clock; label: string }) {
   return (
     <Link
       href={href}
+      aria-current={active ? "page" : undefined}
       className={
-        "flex flex-1 items-center justify-center gap-1.5 border-t-2 py-3 text-[11px] font-bold uppercase tracking-widest " +
-        (active
-          ? "-mt-px border-slate-900 text-slate-900"
-          : "border-transparent text-slate-400 hover:text-slate-600")
+        "flex h-11 flex-1 items-center justify-center gap-2 rounded-full text-sm font-bold transition-colors " +
+        (active ? "bg-primary text-on-primary" : "text-ink-muted hover:bg-surface-sunken hover:text-ink")
       }
     >
-      <span className="text-sm">{icon}</span>
+      <Icon size={16} />
       {label}
     </Link>
   );
 }
 
-// Halaman profil ala Instagram ----------------------------------------------
+// Halaman profil card-by-card ----------------------------------------------
 
 export default async function ProfilePage({
   params,
@@ -99,6 +71,7 @@ export default async function ProfilePage({
   params: { username: string };
   searchParams: { tab?: string };
 }) {
+  const t = getT();
   const user = await db.user.findUnique({ where: { username: params.username } });
   if (!user || user.role === "ADMIN") notFound();
 
@@ -121,167 +94,141 @@ export default async function ProfilePage({
 
   const tab = searchParams.tab === "chat" ? "chat" : "post";
   const base = `/profile/${user.username}`;
-  const accent = user.supportPageColor || "#1E90FF";
 
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-16 sm:px-6">
-      {/* Header profil ala Instagram */}
-      <header className="pt-6">
-        <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start sm:gap-10">
-          {/* Avatar + ring cerita ala IG */}
-          <div
-            className="shrink-0 rounded-full p-[3px]"
-            style={{ background: "linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7)" }}
-          >
-            <div className="rounded-full bg-white p-[2px]">
-              <Avatar name={user.name} username={user.username} size={84} />
+    <div className="mx-auto max-w-content px-4 py-6 md:px-6">
+      <div className="grid gap-6 lg:grid-cols-[360px_1fr] lg:items-start">
+        {/* Kartu profil (desain sistem: pita kobalt, avatar bercincin koral, tiga statistik, dua tombol) */}
+        <aside className="card overflow-hidden lg:sticky lg:top-24">
+          <div className="stage h-24" aria-hidden />
+          <div className="px-5 pb-6 text-center">
+            <div className="relative z-10 -mt-12 inline-flex rounded-full bg-surface p-1.5">
+              <Avatar name={user.name} username={user.username} size={88} live />
             </div>
-          </div>
+            <h1 className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[22px] font-bold leading-7 tracking-[-0.01em]">
+              {user.name}
+              {user.isVerified && <VerifiedBadge size={20} />}
+            </h1>
+            <p className="text-sm font-medium text-ink-muted">@{user.username}</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <Badge tone="slate">{(KATEGORI_LABEL[user.category] ?? "Lainnya")}</Badge>
+              {user.isPro && <Badge tone="gold">PRO</Badge>}
+            </div>
+            {user.bio && <p className="mt-4 text-sm leading-5 text-ink">{user.bio}</p>}
 
-          {/* Statistik */}
-          <div className="grid w-full grid-cols-3 sm:flex-1">
-            <Stat nilai={repliedCount} label="Post" title="Jumlah support yang sudah dibalas" />
-            <Stat nilai={receivedCount} label="Support" title="Total support masuk" />
-            <Stat nilai={rupiahSingkat(user.totalEarned)} label="Pendapatan" title="Total pendapatan creator" />
-          </div>
-        </div>
+            <dl className="mt-5 grid grid-cols-3 gap-2 border-t border-border pt-4">
+              <Stat nilai={repliedCount} label={t("profile.replied")} title={t("profile.replied")} />
+              <Stat nilai={receivedCount} label={t("profile.support")} title={t("profile.support")} />
+              <Stat nilai={rupiahSingkat(user.totalEarned)} label={t("profile.earned")} title={t("profile.earned")} />
+            </dl>
 
-        {/* Nama, bio, meta */}
-        <div className="mt-4 text-center sm:mt-5 sm:text-left">
-          <h1 className="flex flex-wrap items-center justify-center gap-2 text-xl font-bold sm:justify-start">
-            {user.name}
-            {user.isVerified && (
-              <span
-                className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-500 text-xs font-bold text-white"
-                title="Terverifikasi"
-              >
-                ✓
-              </span>
-            )}
-            {user.isPro && <Badge tone="gold">★ PRO</Badge>}
-            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500">
-              {KATEGORI_EMOJI[user.category] ?? "✨"} {KATEGORI_LABEL[user.category] ?? "Lainnya"}
-            </span>
-          </h1>
-          <p className="text-sm font-medium text-slate-500">@{user.username}</p>
-          {user.bio && <p className="mt-2 text-sm text-slate-700 sm:max-w-xl">{user.bio}</p>}
-          <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-slate-500 sm:justify-start">
-            <span title="Rating creator">★ {user.rating.toFixed(1)} ({user.ratingCount})</span>
-            <span title="Response Rate">RR {user.responseRate}%</span>
-            <span title="Rata-rata waktu balas">Balas ±{user.avgResponseMinutes} mnt</span>
-            <span>Gabung {formatTanggal(user.createdAt)}</span>
-          </div>
-        </div>
-
-        {/* Tombol aksi ala IG */}
-        <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
-          {isSelf ? (
-            <>
-              <Link
-                href="/settings"
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:opacity-90"
-              >
-                Edit Profil
-              </Link>
-              <Link
-                href="/settings/price"
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
-              >
-                Atur Harga
-              </Link>
-            </>
-          ) : (
-            <Link
-              href={`${base}?tab=chat`}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:opacity-90"
-            >
-              💬 Kirim Chat · {formatRupiah(user.chatPrice)}
-            </Link>
-          )}
-          <Link
-            href={`/support/${user.username}`}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
-          >
-            Support Page →
-          </Link>
-        </div>
-
-        {/* Highlight ala IG */}
-        <div className="mt-6 flex justify-center gap-5 overflow-x-auto pb-1 sm:justify-start">
-          <Highlight emoji={KATEGORI_EMOJI[user.category] ?? "✨"} label={KATEGORI_LABEL[user.category] ?? "Lainnya"} />
-          <Highlight emoji="⚡" label={`±${user.avgResponseMinutes} mnt`} />
-          <Highlight emoji="🛡" label="Refund 100%" />
-          {user.isPro && <Highlight emoji="★" label="PRO" gold />}
-        </div>
-      </header>
-
-      {/* Tab bar ala IG */}
-      <nav className="mt-6 flex border-t border-slate-200">
-        <TabLink href={base} active={tab === "post"} icon="▦" label="Post" />
-        <TabLink href={`${base}?tab=chat`} active={tab === "chat"} icon="💬" label="Chat" />
-      </nav>
-
-      {tab === "post" ? (
-        <section>
-          {replied.length === 0 ? (
-            <div className="py-16 text-center">
-              <div className="text-5xl">📷</div>
-              <p className="mt-3 text-lg font-bold">Belum ada postingan</p>
-              <p className="text-sm text-slate-400">
-                Support yang sudah dibalas akan tampil di sini sebagai feed.
+            <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              {isSelf ? (
+                <>
+                  <Link href="/settings/price" className={buttonClasses("outline", "md") + " w-full"}>
+                    {t("profile.setPrice")}
+                  </Link>
+                  <Link href={`/support/${user.username}`} className={buttonClasses("default", "md") + " w-full"}>
+                    <Zap size={16} /> {t("profile.supportPage")}
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href={`/support/${user.username}`} className={buttonClasses("outline", "md") + " w-full"}>
+                    {t("profile.supportPage")}
+                  </Link>
+                  <Link href={`${base}?tab=chat`} className={buttonClasses("default", "md") + " w-full"}>
+                    <MessageSquare size={16} /> {t("profile.sendChat")}
+                  </Link>
+                </>
+              )}
+            </div>
+            {!isSelf && (
+              <p className="mt-3 font-mono text-xs font-semibold text-ink-muted">
+                {t("profile.chatFrom")} {formatRupiah(user.chatPrice)}
               </p>
+            )}
+          </div>
+        </aside>
+
+        <div className="min-w-0 space-y-4">
+          {/* Kartu info */}
+          <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+            <InfoCard icon={Star} title={`${user.rating.toFixed(1)} (${user.ratingCount})`} text={t("profile.rating")} />
+            <InfoCard icon={TrendingUp} title={`${user.responseRate}%`} text={t("profile.rr")} />
+            <InfoCard icon={Clock} title={`±${user.avgResponseMinutes} ${t("profile.min")}`} text={t("profile.avg")} />
+            <InfoCard icon={CalendarDays} title={formatTanggal(user.createdAt)} text={t("profile.joined")} />
+          </div>
+          <div className="card flex items-center gap-3 p-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-success-soft text-success">
+              <ShieldCheck size={20} />
+            </span>
+            <div className="text-sm">
+              <div className="font-bold text-ink">{t("profile.refund")}</div>
+              <div className="text-ink-muted">{t("profile.refundDesc")}</div>
             </div>
+          </div>
+
+          {/* Tab */}
+          <nav className="card flex gap-1 p-1.5" aria-label={t("profile.view")}>
+            <TabLink href={base} active={tab === "post"} icon={LayoutGrid} label={t("profile.tabReplied")} />
+            <TabLink href={`${base}?tab=chat`} active={tab === "chat"} icon={MessageSquare} label={t("profile.tabChat")} />
+          </nav>
+
+          {tab === "post" ? (
+            <section aria-label={t("profile.repliedAria")}>
+              {replied.length === 0 ? (
+                <div className="card p-12 text-center">
+                  <p className="text-lg font-bold">{t("profile.none")}</p>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    {t("profile.noneDesc")}
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {replied.map((s) => (
+                    <article key={s.id} className="card p-4">
+                      <div className="flex items-center gap-3">
+                        <Avatar name={s.sender.name} username={s.sender.username} size={36} />
+                        <div className="min-w-0 flex-1 leading-tight">
+                          <div className="truncate text-sm font-bold">{s.sender.name}</div>
+                          <div className="text-xs text-ink-muted">{formatTanggalWaktu(s.repliedAt ?? s.createdAt)}</div>
+                        </div>
+                        <span className="font-mono text-[15px] font-semibold">{formatRupiah(s.amount)}</span>
+                      </div>
+                      <p className="mt-3 line-clamp-3 text-sm text-ink">{s.message}</p>
+                      <div className="mt-3 rounded-md bg-surface-sunken p-3">
+                        <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-success">
+                          {t("profile.replyBy")} @{user.username}
+                        </div>
+                        <p className="mt-1 line-clamp-3 text-sm text-ink">{s.replyMessage}</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+              {repliedCount > replied.length && (
+                <p className="py-4 text-center text-xs text-ink-muted">
+                  {t("profile.showing", { n: replied.length, total: repliedCount })}
+                </p>
+              )}
+            </section>
           ) : (
-            <div className="grid grid-cols-2 gap-[3px] pt-[3px] sm:grid-cols-3">
-              {replied.map((s) => (
-                <article key={s.id}>
-                  {/* "Foto" ala IG: tile gradient dengan nominal */}
-                  <div
-                    className="relative aspect-square"
-                    style={{ background: `linear-gradient(135deg, ${accent} 0%, #0b3d91 130%)` }}
-                  >
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
-                      <span className="text-2xl font-extrabold">{formatRupiah(s.amount)}</span>
-                      <span className="mt-1 text-[11px] font-semibold uppercase tracking-wider opacity-90">
-                        ✓ Sudah Dibalas
-                      </span>
-                    </div>
-                  </div>
-                  {/* Caption ala IG */}
-                  <div className="px-2.5 pb-3 pt-2">
-                    <p className="text-xs font-bold">@{s.sender.username}</p>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">{s.message}</p>
-                    <p className="mt-1 line-clamp-2 text-xs text-emerald-700">💬 {s.replyMessage}</p>
-                    <p className="mt-1 text-[10px] text-slate-400">
-                      {formatTanggalWaktu(s.repliedAt ?? s.createdAt)}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <section id="chat" className="card p-5 md:p-6">
+              <h2 className="text-lg font-bold">{t("profile.chatTitle", { u: user.username })}</h2>
+              <p className="mb-4 mt-1 text-sm text-ink-muted">{t("profile.chatDesc")}</p>
+              <SupportForm
+                receiverUsername={user.username}
+                type="PERSONAL_CHAT"
+                price={user.chatPrice}
+                myBalance={myBalance}
+                isLoggedIn={!!session}
+                isSelf={isSelf}
+              />
+            </section>
           )}
-          {repliedCount > replied.length && (
-            <p className="py-4 text-center text-xs text-slate-400">
-              Menampilkan {replied.length} dari {repliedCount} postingan.
-            </p>
-          )}
-        </section>
-      ) : (
-        <section id="chat" className="mt-6">
-          <h2 className="mb-1 text-lg font-bold">Kirim Personal Chat ke @{user.username}</h2>
-          <p className="mb-4 text-sm text-slate-500">
-            Dibalas dalam 24 jam atau uang kembali 100%.
-          </p>
-          <SupportForm
-            receiverUsername={user.username}
-            type="PERSONAL_CHAT"
-            price={user.chatPrice}
-            myBalance={myBalance}
-            isLoggedIn={!!session}
-            isSelf={isSelf}
-          />
-        </section>
-      )}
+        </div>
+      </div>
     </div>
   );
 }

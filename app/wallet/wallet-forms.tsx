@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label, Select } from "@/components/ui/form";
 import { formatRupiah } from "@/lib/utils";
 
-// Form Beli Kredit (PRD 5.9): minimal Rp 10.000, metode QRIS/VA/E-Wallet/Minimarket/Kartu (Mock).
+// Form Beli Kredit (PRD 5.9): minimal Rp10.000, metode QRIS/VA/E-Wallet/Minimarket/Kartu (Mock).
 export function TopUpForm() {
   const router = useRouter();
   const [amount, setAmount] = useState<number>(100000);
@@ -22,7 +22,7 @@ export function TopUpForm() {
     setError(null);
     setSuccess(null);
     if (!Number.isInteger(amount) || amount < 10000) {
-      setError("Beli Kredit minimal Rp 10.000.");
+      setError("Beli Kredit minimal Rp10.000.");
       return;
     }
     setLoading(true);
@@ -48,7 +48,7 @@ export function TopUpForm() {
   }
 
   return (
-    <form onSubmit={submit} id="beli" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <form onSubmit={submit} id="beli" className="card p-5 shadow-sm">
       <h2 className="text-lg font-bold">Beli Kredit</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         {QUICK.map((v) => (
@@ -57,15 +57,15 @@ export function TopUpForm() {
             type="button"
             onClick={() => setAmount(v)}
             className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${
-              amount === v ? "border-primary bg-primary text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+              amount === v ? "border-primary bg-primary text-on-primary" : "border-border-strong bg-surface text-ink hover:bg-surface-sunken"
             }`}
           >
-            Rp {v.toLocaleString("id-ID")}
+            Rp{v.toLocaleString("id-ID")}
           </button>
         ))}
       </div>
       <div className="mt-3 max-w-xs">
-        <Label htmlFor="topup-amount">Nominal (minimal Rp 10.000)</Label>
+        <Label htmlFor="topup-amount">Nominal (minimal Rp10.000)</Label>
         <input
           id="topup-amount"
           type="number"
@@ -73,7 +73,7 @@ export function TopUpForm() {
           step={5000}
           value={amount}
           onChange={(e) => setAmount(Number(e.target.value))}
-          className="h-11 w-full rounded-xl border border-slate-300 px-3 font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="h-11 w-full rounded-md border border-border-strong px-3 font-bold focus:border-accent focus:outline-none focus:shadow-focus"
         />
       </div>
       <div className="mt-3 max-w-xs">
@@ -85,10 +85,10 @@ export function TopUpForm() {
           <option value="Minimarket">Minimarket</option>
           <option value="Kartu">Kartu Kredit/Debit</option>
         </Select>
-        <p className="mt-1 text-xs text-slate-400">MVP: semua metode pakai Mock DOKU, langsung sukses.</p>
+        <p className="mt-1 text-xs text-ink-muted">MVP: semua metode pakai Mock DOKU, langsung sukses.</p>
       </div>
-      {error && <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{error}</div>}
-      {success && <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700">{success}</div>}
+      {error && <div className="mt-3 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
+      {success && <div className="mt-3 rounded-md bg-success-soft p-3 text-sm font-medium text-success">{success}</div>}
       <Button type="submit" size="lg" className="mt-4 w-full sm:w-auto" disabled={loading}>
         {loading ? "Memproses pembayaran..." : `Beli Kredit ${formatRupiah(amount)}`}
       </Button>
@@ -96,7 +96,7 @@ export function TopUpForm() {
   );
 }
 
-// Form Cairkan Kredit: minimal Rp 100.000, biaya Rp 1.500, wajib KYC VERIFIED.
+// Form Cairkan Kredit: minimal Rp100.000, biaya Rp1.500, wajib KYC VERIFIED.
 export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number; isVerified: boolean; isPro: boolean }) {
   const router = useRouter();
   const [amount, setAmount] = useState<number>(100000);
@@ -109,10 +109,10 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
 
   if (!isVerified) {
     return (
-      <div id="cairkan" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div id="cairkan" className="card p-5 shadow-sm">
         <h2 className="text-lg font-bold">Cairkan Kredit</h2>
-        <div className="mt-3 rounded-xl bg-amber-50 p-4 text-sm font-medium text-amber-800">
-          🔒 Verifikasi KTP dulu untuk Cairkan Kredit.{" "}
+        <div className="mt-3 rounded-md bg-warning-soft p-4 text-sm font-medium text-warning">
+          Verifikasi KTP dulu untuk Cairkan Kredit.{" "}
           <a href="/settings/kyc" className="underline">
             Verifikasi sekarang →
           </a>
@@ -126,7 +126,7 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
     setError(null);
     setSuccess(null);
     if (!Number.isInteger(amount) || amount < 100000) {
-      setError("Minimal Cairkan Kredit Rp 100.000.");
+      setError("Minimal Cairkan Kredit Rp100.000.");
       return;
     }
     setLoading(true);
@@ -151,10 +151,10 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
   }
 
   return (
-    <form onSubmit={submit} id="cairkan" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <form onSubmit={submit} id="cairkan" className="card p-5 shadow-sm">
       <h2 className="text-lg font-bold">Cairkan Kredit</h2>
-      <p className="mt-1 text-sm text-slate-500">
-        Minimal Rp 100.000 · biaya {isPro ? "gratis (PRO)" : "Rp 1.500"} · masuk ke rekening terdaftar di KYC.
+      <p className="mt-1 text-sm text-ink-muted">
+        Minimal Rp100.000 · biaya {isPro ? "gratis (PRO)" : "Rp1.500"} · masuk ke rekening terdaftar di KYC.
       </p>
       <div className="mt-3 max-w-xs">
         <Label htmlFor="withdraw-amount">Nominal</Label>
@@ -165,14 +165,14 @@ export function WithdrawForm({ tersedia, isVerified, isPro }: { tersedia: number
           step={5000}
           value={amount}
           onChange={(e) => setAmount(Number(e.target.value))}
-          className="h-11 w-full rounded-xl border border-slate-300 px-3 font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="h-11 w-full rounded-md border border-border-strong px-3 font-bold focus:border-accent focus:outline-none focus:shadow-focus"
         />
       </div>
-      <div className="mt-3 rounded-xl bg-primary-soft p-3 text-sm">
-        Kamu terima <b>{formatRupiah(received)}</b> {fee > 0 && <span className="text-slate-500">(biaya {formatRupiah(fee)})</span>}
+      <div className="mt-3 rounded-md bg-primary-soft p-3 text-sm">
+        Kamu terima <b>{formatRupiah(received)}</b> {fee > 0 && <span className="text-ink-muted">(biaya {formatRupiah(fee)})</span>}
       </div>
-      {error && <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{error}</div>}
-      {success && <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700">{success}</div>}
+      {error && <div className="mt-3 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
+      {success && <div className="mt-3 rounded-md bg-success-soft p-3 text-sm font-medium text-success">{success}</div>}
       <Button type="submit" size="lg" className="mt-4 w-full sm:w-auto" disabled={loading}>
         {loading ? "Memproses payout..." : `Cairkan ${formatRupiah(amount)}`}
       </Button>

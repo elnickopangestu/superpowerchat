@@ -9,31 +9,21 @@ import {
   Clock,
   RefreshCcw,
 } from "lucide-react";
-import { buttonClasses } from "@/components/ui/button";
 import { CreatorTable, SupporterTable } from "@/components/LeaderboardTable";
+import { getT } from "@/lib/i18n/server";
+import type { Key } from "@/lib/i18n/dict";
 import { getTopCreators, getTopSupporters } from "@/lib/leaderboard";
 
 export const dynamic = "force-dynamic";
 
-const FEATURES = [
-  {
-    icon: MessageSquare,
-    title: "Personal Chat",
-    desc: "Kirim Support ke Creator favoritmu, dapat balasan chat pribadi dalam 24 jam. Harga chat bebas ditentukan Creator sendiri.",
-  },
-  {
-    icon: LayoutGrid,
-    title: "Support Page",
-    desc: "Halaman Support publik untuk dipasang di bio Instagram kamu. Nominal bebas, dari Rp 1.000 sampai sepuasnya.",
-  },
-  {
-    icon: Globe2,
-    title: "Global Support",
-    desc: "Sebar Support ke banyak Creator sekaligus sekali kirim. Satu pesan, ratusan Creator, satu klik.",
-  },
+const FEATURES: { icon: typeof MessageSquare; title: Key; desc: Key }[] = [
+  { icon: MessageSquare, title: "home.f1.title", desc: "home.f1.desc" },
+  { icon: LayoutGrid, title: "home.f2.title", desc: "home.f2.desc" },
+  { icon: Globe2, title: "home.f3.title", desc: "home.f3.desc" },
 ];
 
 export default async function LandingPage() {
+  const t = getT();
   const [topCreators, topSupporters] = await Promise.all([
     getTopCreators({ limit: 5 }),
     getTopSupporters({ limit: 5 }),
@@ -41,72 +31,78 @@ export default async function LandingPage() {
 
   return (
     <div>
-      {/* Hero */}
-      <section className="bg-gradient-to-b from-primary-soft via-slate-50 to-slate-50">
-        <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:py-24">
-          <h1 className="mx-auto max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-6xl">
-            Chat Siapapun Yang Kamu Mau.
+      {/* Hero: stage kobalt (splash), solid tanpa gradien */}
+      <section className="mx-auto max-w-content px-4 pt-6 md:px-6">
+        <div className="stage rounded-lg px-6 py-14 text-center sm:py-20">
+          <h1 className="relative mx-auto max-w-3xl text-4xl font-extrabold leading-tight tracking-[-0.03em] sm:text-[56px] sm:leading-[60px]">
+            {t("home.title")}
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600 sm:text-xl">
-            Support Creator favoritmu, dibalas dalam 24 jam atau uang kembali 100%.
+          <p className="relative mx-auto mt-4 max-w-2xl text-base font-medium opacity-90 sm:text-lg">
+            {t("home.sub")}
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/register" className={buttonClasses("default", "lg")}>
-              Mulai Support
+          <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/register"
+              className="inline-flex h-[52px] items-center justify-center rounded-full bg-on-splash px-6 text-[15px] font-bold text-splash"
+            >
+              {t("home.cta1")}
             </Link>
-            <Link href="/register" className={buttonClasses("outline", "lg")}>
-              Jadi Creator
+            <Link
+              href="/register"
+              className="inline-flex h-[52px] items-center justify-center rounded-full border border-on-splash px-6 text-[15px] font-bold text-on-splash"
+            >
+              {t("home.cta2")}
             </Link>
           </div>
-          <div className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-500">
+          <div className="relative mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold">
             <span className="inline-flex items-center gap-1.5">
-              <Clock size={15} className="text-primary" /> Wajib dibalas 24 jam
+              <Clock size={15} /> {t("home.b1")}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <RefreshCcw size={15} className="text-primary" /> Tidak dibalas = refund 100%
+              <RefreshCcw size={15} /> {t("home.b2")}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck size={15} className="text-primary" /> Creator 80% · Fee platform 20%
+              <ShieldCheck size={15} /> {t("home.b3")}
             </span>
           </div>
         </div>
       </section>
 
       {/* 3 Card Fitur */}
-      <section className="mx-auto max-w-6xl px-4 py-12">
+      <section className="mx-auto max-w-content px-4 md:px-6 py-12">
         <div className="grid gap-4 md:grid-cols-3">
           {FEATURES.map((f) => (
-            <div key={f.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <div key={f.title} className="card p-6 shadow-sm">
+              <span className="flex h-11 w-11 items-center justify-center rounded-sm bg-primary-soft text-primary-ink">
                 <f.icon size={22} />
               </span>
-              <h3 className="mt-4 text-lg font-bold">{f.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{f.desc}</p>
+              <h3 className="mt-4 text-lg font-bold text-ink">{t(f.title)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">{t(f.desc)}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Leaderboard Preview: Top 5 Creator + Top 5 Supporter */}
-      <section className="mx-auto max-w-6xl px-4 pb-8">
+      <section className="mx-auto max-w-content px-4 md:px-6 pb-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-2xl font-extrabold tracking-tight">Top Leaderboard</h2>
-          <Link href="/leaderboard" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
-            <Trophy size={16} /> Lihat semua
+          <h2 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.015em]">{t("home.top")}</h2>
+          <Link href="/leaderboard" className="inline-flex items-center gap-1 text-sm font-semibold text-primary-ink hover:underline">
+            <Trophy size={16} /> {t("home.seeAll")}
           </Link>
         </div>
         <div className="grid gap-5 lg:grid-cols-2">
           <div>
-            <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-700">
-              <Trophy size={16} className="text-gold" /> Top 5 Creator
+            <div className="mb-3 flex items-center gap-2 text-sm font-bold text-ink">
+              <Trophy size={16} className="text-warning" /> {t("home.top5c")}
             </div>
-            <CreatorTable rows={topCreators} />
+            <CreatorTable rows={topCreators} view="list" />
           </div>
           <div>
-            <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-700">
-              <Medal size={16} className="text-primary" /> Top 5 Supporter
+            <div className="mb-3 flex items-center gap-2 text-sm font-bold text-ink">
+              <Medal size={16} className="text-primary-ink" /> {t("home.top5s")}
             </div>
-            <SupporterTable rows={topSupporters} />
+            <SupporterTable rows={topSupporters} view="list" />
           </div>
         </div>
       </section>

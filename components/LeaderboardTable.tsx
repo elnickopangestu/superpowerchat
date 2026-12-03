@@ -1,157 +1,225 @@
+import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Badge } from "@/components/ui/form";
-import { formatRupiah } from "@/lib/utils";
+import { cn, formatRupiah } from "@/lib/utils";
+import { getT } from "@/lib/i18n/server";
 import type { CreatorRow, SupporterRow, WarRow } from "@/lib/leaderboard";
 
-function VerifiedMark() {
+export type ViewMode = "grid" | "list";
+
+type Person = {
+  username: string;
+  name: string;
+  isVerified: boolean;
+  isPro: boolean;
+};
+
+type Stat = { label: string; value: string | number; strong?: boolean; tone?: string };
+
+
+function RankBadge({ index, large, label }: { index: number; large?: boolean; label: string }) {
   return (
-    <span title="Terverifikasi" className="text-blue-500" aria-label="Centang Biru">
-      ✓
+    <span
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-full font-mono font-bold",
+        large ? "h-10 w-10 text-base" : "h-8 w-8 text-sm",
+        index === 0 && "bg-primary text-on-primary",
+        index > 0 && index < 3 && "bg-primary-soft text-primary-ink",
+        index >= 3 && "bg-surface-sunken text-ink-muted"
+      )}
+      aria-label={`${label} ${index + 1}`}
+    >
+      {index + 1}
     </span>
   );
 }
 
-function ProBadge() {
-  return <Badge tone="gold">PRO</Badge>;
-}
-
-// Tabel Leaderboard (PRD 5.7): Rank, Avatar, Nama, statistik, Badge.
-export function CreatorTable({ rows, showEarned = true }: { rows: CreatorRow[]; showEarned?: boolean }) {
-  if (rows.length === 0) {
-    return <p className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">Belum ada data.</p>;
-  }
+function EmptyCard({ text }: { text: string }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200">
-      <table className="w-full min-w-[560px] text-left text-sm">
-        <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-          <tr>
-            <th className="px-4 py-3">Rank</th>
-            <th className="px-4 py-3">Creator</th>
-            <th className="px-4 py-3 text-right">Total Dibalas</th>
-            <th className="px-4 py-3 text-right">Response Rate</th>
-            {showEarned && <th className="px-4 py-3 text-right">Total Earned</th>}
-            <th className="px-4 py-3">Badge</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">
-          {rows.map((r, i) => (
-            <tr key={r.id} className="bg-white hover:bg-slate-50">
-              <td className="px-4 py-3 font-bold text-slate-400">#{i + 1}</td>
-              <td className="px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <Avatar name={r.name} username={r.username} size={30} />
-                  <div className="leading-tight">
-                    <div className="font-semibold text-slate-900">
-                      {r.name} {r.isVerified && <VerifiedMark />}
-                    </div>
-                    <div className="text-xs text-slate-400">@{r.username}</div>
-                  </div>
-                </div>
-              </td>
-              <td className="px-4 py-3 text-right font-medium">{r.replied}</td>
-              <td className="px-4 py-3 text-right font-medium">{r.responseRate}%</td>
-              {showEarned && <td className="px-4 py-3 text-right font-bold text-emerald-700">{formatRupiah(r.earned)}</td>}
-              <td className="px-4 py-3">{r.isPro ? <ProBadge /> : <span className="text-xs text-slate-300">—</span>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <div className="card border-dashed p-8 text-center text-sm text-ink-muted">{text}</div>
   );
 }
 
-export function SupporterTable({ rows }: { rows: SupporterRow[] }) {
-  if (rows.length === 0) {
-    return <p className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">Belum ada data.</p>;
-  }
-  return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200">
-      <table className="w-full min-w-[560px] text-left text-sm">
-        <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-          <tr>
-            <th className="px-4 py-3">Rank</th>
-            <th className="px-4 py-3">Supporter</th>
-            <th className="px-4 py-3 text-right">Total Support</th>
-            <th className="px-4 py-3 text-right">Nominal</th>
-            <th className="px-4 py-3 text-right">Jumlah Creator Dibantu</th>
-            <th className="px-4 py-3">Badge</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">
-          {rows.map((r, i) => (
-            <tr key={r.id} className="bg-white hover:bg-slate-50">
-              <td className="px-4 py-3 font-bold text-slate-400">#{i + 1}</td>
-              <td className="px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <Avatar name={r.name} username={r.username} size={30} />
-                  <div className="leading-tight">
-                    <div className="font-semibold text-slate-900">
-                      {r.name} {r.isVerified && <VerifiedMark />}
-                    </div>
-                    <div className="text-xs text-slate-400">@{r.username}</div>
-                  </div>
-                </div>
-              </td>
-              <td className="px-4 py-3 text-right font-medium">{r.totalSupport}</td>
-              <td className="px-4 py-3 text-right font-bold text-primary-dark">{formatRupiah(r.totalNominal)}</td>
-              <td className="px-4 py-3 text-right font-medium">{r.creatorsHelped}</td>
-              <td className="px-4 py-3">{r.isPro ? <ProBadge /> : <span className="text-xs text-slate-300">—</span>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+/** Satu kartu leaderboard, tampil sebagai grid (vertikal) atau list (horizontal). */
+function RankCard({
+  index,
+  person,
+  stats,
+  view,
+  rankLabel,
+}: {
+  rankLabel: string;
+  index: number;
+  person: Person;
+  stats: Stat[];
+  view: ViewMode;
+}) {
+  const nameBlock = (
+    <div className="min-w-0 leading-tight">
+      <div className="flex items-center gap-1.5">
+        <span className="truncate font-bold text-ink">{person.name}</span>
+        {person.isVerified && <VerifiedBadge size={16} />}
+        {person.isPro && <Badge tone="gold">PRO</Badge>}
+      </div>
+      <div className="truncate text-xs text-ink-muted">@{person.username}</div>
     </div>
   );
-}
 
-export function WarTable({ rows }: { rows: WarRow[] }) {
-  if (rows.length === 0) {
+  if (view === "grid") {
     return (
-      <p className="rounded-xl bg-white/90 p-6 text-center text-sm text-slate-500">
-        Belum ada poin bulan ini. Jadilah yang pertama!
-      </p>
+      <Link
+        href={`/profile/${person.username}`}
+        className={cn(
+          "card card-hover relative flex flex-col items-center p-5 text-center",
+          index === 0 && "border-primary"
+        )}
+      >
+        <div className="absolute left-3 top-3">
+          <RankBadge index={index} label={rankLabel} />
+        </div>
+        <Avatar name={person.name} username={person.username} size={64} />
+        <div className="mt-3 w-full">
+          <div className="flex items-center justify-center gap-1.5">
+            <span className="truncate font-bold text-ink">{person.name}</span>
+            {person.isVerified && <VerifiedBadge size={16} />}
+          </div>
+          <div className="truncate text-xs text-ink-muted">@{person.username}</div>
+          {person.isPro && (
+            <div className="mt-1.5">
+              <Badge tone="gold">PRO</Badge>
+            </div>
+          )}
+        </div>
+        <dl className="mt-4 grid w-full grid-cols-2 gap-2">
+          {stats.map((s) => (
+            <div
+              key={s.label}
+              className={cn("rounded-lg bg-surface-sunken px-2 py-2", s.strong && "col-span-2 bg-primary-soft")}
+            >
+              <dd className={cn("font-mono text-sm font-bold", s.tone ?? "text-ink", s.strong && "text-base")}>
+                {s.value}
+              </dd>
+              <dt className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">{s.label}</dt>
+            </div>
+          ))}
+        </dl>
+      </Link>
     );
   }
+
   return (
-    <div className="overflow-x-auto rounded-2xl border border-white/30 bg-white shadow-md">
-      <table className="w-full min-w-[520px] text-left text-sm">
-        <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-          <tr>
-            <th className="px-4 py-3">Rank</th>
-            <th className="px-4 py-3">Creator</th>
-            <th className="px-4 py-3 text-right">Supporter Unik</th>
-            <th className="px-4 py-3 text-right">Total Support</th>
-            <th className="px-4 py-3 text-right">Poin</th>
-            <th className="px-4 py-3">Badge</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">
-          {rows.map((r, i) => (
-            <tr key={r.id} className="hover:bg-slate-50">
-              <td className="px-4 py-3">
-                <span className={i === 0 ? "text-lg font-extrabold text-gold" : "font-bold text-slate-400"}>
-                  {i === 0 ? "🏆" : ""} #{i + 1}
-                </span>
-              </td>
-              <td className="px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <Avatar name={r.name} username={r.username} size={30} />
-                  <div className="leading-tight">
-                    <div className="font-semibold text-slate-900">
-                      {r.name} {r.isVerified && <VerifiedMark />}
-                    </div>
-                    <div className="text-xs text-slate-400">@{r.username}</div>
-                  </div>
-                </div>
-              </td>
-              <td className="px-4 py-3 text-right font-medium">{r.uniqueSupporters}</td>
-              <td className="px-4 py-3 text-right font-medium">{formatRupiah(r.totalNominal)}</td>
-              <td className="px-4 py-3 text-right text-base font-extrabold text-primary-dark">{r.points}</td>
-              <td className="px-4 py-3">{r.isPro ? <ProBadge /> : <span className="text-xs text-slate-300">—</span>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <Link
+      href={`/profile/${person.username}`}
+      className={cn("card card-hover flex items-center gap-3 p-3 sm:gap-4 sm:p-4", index === 0 && "border-primary")}
+    >
+      <RankBadge index={index} large label={rankLabel} />
+      <Avatar name={person.name} username={person.username} size={44} />
+      <div className="min-w-0 flex-1">{nameBlock}</div>
+      <dl className="hidden shrink-0 items-center gap-2 sm:flex">
+        {stats.map((s) => (
+          <div
+            key={s.label}
+            className={cn("min-w-[84px] rounded-md bg-surface-sunken px-3 py-1.5 text-right", s.strong && "bg-primary-soft")}
+          >
+            <dd className={cn("font-mono text-sm font-bold", s.tone ?? "text-ink")}>{s.value}</dd>
+            <dt className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">{s.label}</dt>
+          </div>
+        ))}
+      </dl>
+      {/* Ringkasan di layar kecil */}
+      <div className="shrink-0 text-right sm:hidden">
+        <div className={cn("font-mono text-sm font-bold", stats.find((s) => s.strong)?.tone ?? "text-ink")}>
+          {(stats.find((s) => s.strong) ?? stats[0]).value}
+        </div>
+        <div className="text-[10px] uppercase text-ink-muted">{(stats.find((s) => s.strong) ?? stats[0]).label}</div>
+      </div>
+    </Link>
+  );
+}
+
+function CardList({ view, children }: { view: ViewMode; children: React.ReactNode }) {
+  return (
+    <div
+      className={cn(
+        view === "grid" ? "grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-3"
+      )}
+    >
+      {children}
     </div>
+  );
+}
+
+// Leaderboard (PRD 5.7): Rank, Avatar, Nama, statistik, Badge — kini card by card.
+export async function CreatorTable({
+  rows,
+  showEarned = true,
+  view = "list",
+}: {
+  rows: CreatorRow[];
+  showEarned?: boolean;
+  view?: ViewMode;
+}) {
+  const t = getT();
+  if (rows.length === 0) return <EmptyCard text={t("lb.empty")} />;
+  return (
+    <CardList view={view}>
+      {rows.map((r, i) => {
+        const stats: Stat[] = [
+          { label: t("lb.replied"), value: r.replied },
+          { label: t("lb.rate"), value: `${r.responseRate}%` },
+        ];
+        if (showEarned) stats.push({ label: t("lb.earned"), value: formatRupiah(r.earned), strong: true, tone: "text-success" });
+        return <RankCard key={r.id} index={i} person={r} stats={stats} view={view} rankLabel={t("lb.rank")} />;
+      })}
+    </CardList>
+  );
+}
+
+export async function SupporterTable({ rows, view = "list" }: { rows: SupporterRow[]; view?: ViewMode }) {
+  const t = getT();
+  if (rows.length === 0) return <EmptyCard text={t("lb.empty")} />;
+  return (
+    <CardList view={view}>
+      {rows.map((r, i) => (
+        <RankCard
+          key={r.id}
+          index={i}
+          person={r}
+          view={view}
+          rankLabel={t("lb.rank")}
+          stats={[
+            { label: t("lb.support"), value: r.totalSupport },
+            { label: t("lb.creator"), value: r.creatorsHelped },
+            { label: t("lb.nominal"), value: formatRupiah(r.totalNominal), strong: true, tone: "text-primary-ink" },
+          ]}
+        />
+      ))}
+    </CardList>
+  );
+}
+
+export async function WarTable({ rows, view = "list" }: { rows: WarRow[]; view?: ViewMode }) {
+  const t = getT();
+  if (rows.length === 0) {
+    return <EmptyCard text={t("lb.warEmpty")} />;
+  }
+  return (
+    <CardList view={view}>
+      {rows.map((r, i) => (
+        <RankCard
+          key={r.id}
+          index={i}
+          person={r}
+          view={view}
+          rankLabel={t("lb.rank")}
+          stats={[
+            { label: t("lb.unique"), value: r.uniqueSupporters },
+            { label: t("lb.totalSupport"), value: formatRupiah(r.totalNominal) },
+            { label: t("lb.points"), value: r.points, strong: true, tone: "text-primary-ink" },
+          ]}
+        />
+      ))}
+    </CardList>
   );
 }

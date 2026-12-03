@@ -5,24 +5,24 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** Format angka jadi "Rp 40.000" (tanpa desimal). */
+/** Format angka jadi "Rp40.000" (titik ribuan, tanpa spasi, tanpa desimal). */
 export function formatRupiah(n: number): string {
-  return "Rp " + new Intl.NumberFormat("id-ID").format(n);
+  return "Rp" + new Intl.NumberFormat("id-ID").format(n);
 }
 
-/** "+ Rp 40.000" / "- Rp 50.000" untuk daftar Ledger. */
+/** "+ Rp40.000" / "- Rp50.000" untuk daftar Ledger. */
 export function formatLedgerAmount(n: number): string {
   return (n >= 0 ? "+ " : "- ") + formatRupiah(Math.abs(n));
 }
 
-/** Ringkas utk statistik profil: 480000 → "Rp 480rb", 1250000 → "Rp 1,2jt". */
+/** Ringkas utk statistik profil: 480000 → "Rp480rb", 1250000 → "Rp1,2jt". */
 export function rupiahSingkat(n: number): string {
   if (n >= 1_000_000) {
     const juta = (Math.floor(n / 100_000) / 10).toString().replace(".", ",");
-    return `Rp ${juta}jt`;
+    return `Rp${juta}jt`;
   }
-  if (n >= 1_000) return `Rp ${Math.floor(n / 1_000)}rb`;
-  return `Rp ${n}`;
+  if (n >= 1_000) return `Rp${Math.floor(n / 1_000)}rb`;
+  return `Rp${n}`;
 }
 
 export function initials(name: string): string {
@@ -30,12 +30,11 @@ export function initials(name: string): string {
   return parts.map((p) => p.charAt(0).toUpperCase()).join("") || "?";
 }
 
-const AVATAR_COLORS = ["#1E90FF", "#F97316", "#10B981", "#8B5CF6", "#EC4899", "#14B8A6", "#F59E0B", "#6366F1"];
-
-export function avatarColor(username: string): string {
+/** Indeks warna avatar 1..7 (token tier-N) dari username; pengganti foto sementara. */
+export function avatarTier(username: string): number {
   let hash = 0;
   for (const c of username) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
-  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+  return (hash % 7) + 1;
 }
 
 const BULAN = [

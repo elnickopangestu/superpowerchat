@@ -187,7 +187,7 @@ export type WarRow = {
   points: number;
 };
 
-// Poin Support War: 1 Support dari 1 orang unik = 10 poin, 1 poin per Rp 10.000
+// Poin Support War: 1 Support dari 1 orang unik = 10 poin, 1 poin per Rp10.000
 export async function getSupportWarStandings(limit = 10): Promise<WarRow[]> {
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);

@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
 import { dokuRecurring } from "@/lib/doku-mock";
 
-// PRO Rp 50.000 / bulan via Mock DOKU Recurring.
+// PRO Rp50.000 / bulan via Mock DOKU Recurring.
 // Body: { action: "subscribe" | "cancel" | "customize", color?, banner? }
 export async function POST(req: Request) {
   try {
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
           type: "PRO_PAYMENT",
           amount: -50000,
           balanceAfter: tersedia,
-          description: `Langganan PRO Rp 50.000/bulan via DOKU (${rec.recurringId})`,
+          description: `Langganan PRO Rp50.000/bulan via DOKU (${rec.recurringId})`,
         },
       });
       await db.user.update({

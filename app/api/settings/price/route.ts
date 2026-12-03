@@ -20,26 +20,26 @@ export async function POST(req: Request) {
 
     if (!Number.isInteger(chatPrice) || chatPrice < MIN_SUPPORT) {
       return NextResponse.json(
-        { error: "Harga chat minimal Rp 1.000." },
+        { error: "Harga chat minimal Rp1.000." },
         { status: 400 }
       );
     }
     if (chatPrice > HIGH_AMOUNT_THRESHOLD && !me.isVerified) {
       return NextResponse.json(
-        { error: "Verifikasi KTP dulu untuk set harga di atas Rp 500.000" },
+        { error: "Verifikasi KTP dulu untuk set harga di atas Rp500.000" },
         { status: 400 }
       );
     }
     if (supportPagePrice !== null) {
       if (!Number.isInteger(supportPagePrice) || supportPagePrice < MIN_SUPPORT) {
         return NextResponse.json(
-          { error: "Harga Support Page minimal Rp 1.000." },
+          { error: "Harga Support Page minimal Rp1.000." },
           { status: 400 }
         );
       }
       if (supportPagePrice > HIGH_AMOUNT_THRESHOLD && !me.isVerified) {
         return NextResponse.json(
-          { error: "Verifikasi KTP dulu untuk set harga di atas Rp 500.000" },
+          { error: "Verifikasi KTP dulu untuk set harga di atas Rp500.000" },
           { status: 400 }
         );
       }

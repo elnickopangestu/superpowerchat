@@ -50,10 +50,10 @@ export function ReplyForm({ supportId }: { supportId: string }) {
         onChange={(e) => setMessage(e.target.value)}
       />
       <div className="mt-1 flex items-center justify-between">
-        <span className="text-xs text-slate-400">{sisa} karakter tersisa</span>
-        <span className="text-xs text-slate-400">Kamu terima 80% dari Support (fee platform 20%)</span>
+        <span className="text-xs text-ink-muted">{sisa} karakter tersisa</span>
+        <span className="text-xs text-ink-muted">Kamu terima 80% dari Support (fee platform 20%)</span>
       </div>
-      {error && <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{error}</div>}
+      {error && <div className="mt-3 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
       <Button type="submit" size="lg" className="mt-3 w-full" disabled={loading}>
         {loading ? "Mengirim balasan..." : "Kirim Balasan"}
       </Button>

@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
 import { Avatar } from "@/components/Avatar";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Badge } from "@/components/ui/form";
 import { SupportForm } from "@/components/SupportForm";
 import { formatRupiah, formatTanggalWaktu } from "@/lib/utils";
@@ -32,26 +33,20 @@ export default async function SupportPageView({
     include: { sender: { select: { username: true, name: true } } },
   });
 
-  const color = user.supportPageColor || "#1E90FF";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
+    <div className="mx-auto max-w-3xl px-4 md:px-6 py-8">
       {/* Banner */}
-      <div className="overflow-hidden rounded-2xl shadow-md">
+      <div className="overflow-hidden rounded-lg">
         {user.isPro && user.supportPageBanner ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={user.supportPageBanner} alt="Banner Support Page" className="h-44 w-full object-cover sm:h-56" />
         ) : (
           <div
-            className="flex h-44 items-end p-6 sm:h-56"
-            style={{
-              background: user.isPro
-                ? `linear-gradient(135deg, ${color} 0%, #1E90FFcc 60%, #0b3d91 100%)`
-                : "linear-gradient(135deg, #1E90FF 0%, #0b3d91 100%)",
-            }}
+            className="stage flex h-44 items-end p-6 sm:h-56"
           >
-            <div className="text-white">
-              <div className="text-xs font-bold uppercase tracking-widest opacity-80">
+            <div className="relative">
+              <div className="text-[11px] font-bold uppercase tracking-[0.08em] opacity-90">
                 Support Page{user.isPro ? " · PRO" : ""}
               </div>
               <div className="text-2xl font-extrabold sm:text-3xl">Support @{user.username}</div>
@@ -62,40 +57,40 @@ export default async function SupportPageView({
 
       {/* Kartu creator */}
       <div className="mt-[-2rem] px-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="card p-5">
           <div className="flex flex-wrap items-center gap-3">
-            <Avatar name={user.name} username={user.username} size={56} className="ring-4 ring-white" />
+            <Avatar name={user.name} username={user.username} size={56} className="ring-4 ring-[var(--surface)]" />
             <div className="min-w-0 flex-1">
               <h1 className="flex flex-wrap items-center gap-2 text-xl font-extrabold">
                 {user.name}
                 {user.isVerified && (
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-500 text-xs font-bold text-white" title="Terverifikasi">✓</span>
+                  <VerifiedBadge size={20} />
                 )}
-                {user.isPro && <Badge tone="gold">★ PRO</Badge>}
+                {user.isPro && <Badge tone="gold">PRO</Badge>}
               </h1>
-              <p className="text-sm text-slate-500">@{user.username}</p>
+              <p className="text-sm text-ink-muted">@{user.username}</p>
             </div>
             <div className="text-right">
-              <div className="text-xs text-slate-400">Mulai dari</div>
-              <div className="text-xl font-extrabold text-primary-dark">{formatRupiah(user.supportPagePrice)}</div>
+              <div className="text-xs text-ink-muted">Mulai dari</div>
+              <div className="text-xl font-extrabold text-primary-ink">{formatRupiah(user.supportPagePrice)}</div>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
-            <span>★ {user.rating.toFixed(1)} ({user.ratingCount})</span>
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-muted">
+            <span>Rating {user.rating.toFixed(1)} ({user.ratingCount})</span>
             <span>Response Rate {user.responseRate}%</span>
             <span>Rata-rata balas {user.avgResponseMinutes} menit</span>
           </div>
-          {user.bio && <p className="mt-3 text-sm text-slate-600">{user.bio}</p>}
-          <p className="mt-3 text-xs text-slate-400">
+          {user.bio && <p className="mt-3 text-sm text-ink-muted">{user.bio}</p>}
+          <p className="mt-3 text-xs text-ink-muted">
             Pasang link ini di bio Instagram kamu:{" "}
-            <span className="font-mono text-slate-500">/support/{user.username}</span>
+            <span className="font-mono text-ink-muted">/support/{user.username}</span>
           </p>
         </div>
       </div>
 
       {/* Form Support Page */}
       <div className="mt-6">
-        <h2 className="mb-3 text-lg font-bold">Kirim Support (nominal bebas, minimal Rp 1.000)</h2>
+        <h2 className="mb-3 text-lg font-bold">Kirim Support (nominal bebas, minimal Rp1.000)</h2>
         <SupportForm
           receiverUsername={user.username}
           type="SUPPORT_PAGE"
@@ -111,24 +106,24 @@ export default async function SupportPageView({
         <h2 className="mb-3 text-lg font-bold">Support Terakhir yang Sudah Dibalas</h2>
         <div className="space-y-3">
           {replied.length === 0 && (
-            <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-400">
+            <p className="card p-6 text-center text-sm text-ink-muted">
               Belum ada Support yang dibalas. Jadi yang pertama!
             </p>
           )}
           {replied.map((s) => (
-            <div key={s.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div key={s.id} className="card p-4 shadow-sm">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Avatar name={s.sender.name} username={s.sender.username} size={26} />
-                  <span className="text-xs font-semibold text-slate-600">@{s.sender.username}</span>
+                  <span className="text-xs font-semibold text-ink-muted">@{s.sender.username}</span>
                 </div>
-                <span className="text-sm font-bold text-primary-dark">{formatRupiah(s.amount)}</span>
+                <span className="text-sm font-bold text-primary-ink">{formatRupiah(s.amount)}</span>
               </div>
-              <p className="mt-2 text-sm text-slate-700">{s.message}</p>
-              <p className="mt-2 rounded-xl bg-emerald-50 p-2 text-sm text-emerald-800">
+              <p className="mt-2 text-sm text-ink">{s.message}</p>
+              <p className="mt-2 rounded-md bg-success-soft p-2 text-sm text-success">
                 <span className="font-semibold">Balasan:</span> {s.replyMessage}
               </p>
-              <div className="mt-2 text-xs text-slate-400">{formatTanggalWaktu(s.createdAt)}</div>
+              <div className="mt-2 text-xs text-ink-muted">{formatTanggalWaktu(s.createdAt)}</div>
             </div>
           ))}
         </div>
