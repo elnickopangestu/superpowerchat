@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { ChromeGate } from "@/components/ChromeGate";
+import { AppShell } from "@/components/AppShell";
+import { I18nProvider } from "@/components/I18nProvider";
+import { getLang } from "@/lib/i18n/server";
+import "./tokens.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,21 +20,33 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   if (session?.user?.id) {
     const u = await db.user.findUnique({
       where: { id: session.user.id },
-      select: { username: true, name: true, isVerified: true, isPro: true, role: true },
+      select: { username: true, name: true, isVerified: true, isPro: true, kreditTersedia: true, role: true },
     });
-    if (u) navSession = u;
+    if (u) {
+      const unread = await db.notification.count({ where: { userId: session.user.id, readAt: null } }).catch(() => 0);
+      const { kreditTersedia, ...rest } = u;
+      navSession = { ...rest, unread, balance: kreditTersedia };
+    }
   }
 
+  const lang = getLang();
   return (
-    <html lang="id">
-      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
-        <ChromeGate>
-          <Navbar session={navSession} />
-        </ChromeGate>
-        <main className="flex-1">{children}</main>
-        <ChromeGate>
-          <Footer />
-        </ChromeGate>
+    <html lang={lang} data-theme="dark" suppressHydrationWarning>
+      <head>
+        {/* Tema: ikuti pengaturan perangkat, lalu pakai pilihan pengguna yang tersimpan */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('spc-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){}",
+          }}
+        />
+      </head>
+      <body className="min-h-screen bg-bg text-ink antialiased">
+        <I18nProvider lang={lang}>
+        <AppShell session={navSession}>
+          {children}
+        </AppShell>
+        </I18nProvider>
       </body>
     </html>
   );

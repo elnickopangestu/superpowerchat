@@ -47,7 +47,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: {
           <Link
             key={k}
             href={`/admin/akun?${new URLSearchParams({ ...(q ? { q } : {}), f: k }).toString()}`}
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${f === k ? "bg-primary text-white" : "bg-slate-100 text-slate-600"}`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${f === k ? "bg-primary text-on-primary" : "bg-surface-sunken text-ink-muted"}`}
           >
             {v.label}
           </Link>
@@ -56,13 +56,13 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: {
 
       <Table head={["Akun", "Kategori", "Status", "Saldo", "Terdaftar", ""]}>
         {users.slice(0, PAGE_SIZE).length === 0 && (
-          <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-500">Tidak ada akun yang cocok.</td></tr>
+          <tr><td colSpan={6} className="px-4 py-8 text-center text-ink-muted">Tidak ada akun yang cocok.</td></tr>
         )}
         {users.slice(0, PAGE_SIZE).map((u) => (
-          <tr key={u.id} className={u.isBanned ? "bg-red-50/50" : ""}>
+          <tr key={u.id} className={u.isBanned ? "bg-danger-soft/40" : ""}>
             <td className="px-4 py-2.5">
               <p className="font-semibold">@{u.username}</p>
-              <p className="text-xs text-slate-500">{u.name} · {u.email}</p>
+              <p className="text-xs text-ink-muted">{u.name} · {u.email}</p>
             </td>
             <td className="px-4 py-2.5">{KATEGORI_LABEL[u.category] ?? u.category}</td>
             <td className="px-4 py-2.5">
@@ -76,10 +76,10 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: {
             </td>
             <td className="px-4 py-2.5 tabular-nums">
               {formatRupiah(u.kreditTersedia)}
-              {u.kreditTerkunci > 0 && <span className="block text-xs text-slate-500">terkunci {formatRupiah(u.kreditTerkunci)}</span>}
+              {u.kreditTerkunci > 0 && <span className="block text-xs text-ink-muted">terkunci {formatRupiah(u.kreditTerkunci)}</span>}
             </td>
-            <td className="whitespace-nowrap px-4 py-2.5 text-slate-500">{formatTanggal(u.createdAt)}</td>
-            <td className="px-4 py-2.5"><Link href={`/admin/akun/${u.id}`} className="font-semibold text-primary hover:underline">Kelola →</Link></td>
+            <td className="whitespace-nowrap px-4 py-2.5 text-ink-muted">{formatTanggal(u.createdAt)}</td>
+            <td className="px-4 py-2.5"><Link href={`/admin/akun/${u.id}`} className="font-semibold text-primary-ink hover:underline">Kelola →</Link></td>
           </tr>
         ))}
       </Table>

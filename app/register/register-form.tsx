@@ -47,7 +47,7 @@ export function RegisterForm() {
         router.push("/login");
         return;
       }
-      router.push("/dashboard");
+      router.push("/");
       router.refresh();
     } catch {
       setError("Terjadi kesalahan jaringan.");
@@ -56,9 +56,9 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <form onSubmit={submit} className="mx-auto w-full max-w-md card p-6 shadow-sm">
       <h1 className="text-2xl font-extrabold">Daftar</h1>
-      <p className="mt-1 text-sm text-slate-500">Gratis. Tidak perlu KYC dulu — langsung bisa mulai.</p>
+      <p className="mt-1 text-sm text-ink-muted">Gratis. Tidak perlu KYC dulu — langsung bisa mulai.</p>
 
       <div className="mt-5 space-y-4">
         <div>
@@ -68,7 +68,7 @@ export function RegisterForm() {
         <div>
           <Label htmlFor="username">Username (tanpa spasi)</Label>
           <div className="relative">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-400">@</span>
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-bold text-ink-muted">@</span>
             <Input
               id="username"
               value={username}
@@ -78,7 +78,7 @@ export function RegisterForm() {
               placeholder="username_kamu"
             />
           </div>
-          <p className="mt-1 text-xs text-slate-400">Hanya huruf, angka, dan underscore (3-20 karakter).</p>
+          <p className="mt-1 text-xs text-ink-muted">Hanya huruf, angka, dan underscore (3-20 karakter).</p>
         </div>
         <div>
           <Label htmlFor="email">Email</Label>
@@ -100,15 +100,15 @@ export function RegisterForm() {
         </div>
       </div>
 
-      {error && <div className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{error}</div>}
+      {error && <div className="mt-4 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
 
       <Button type="submit" size="lg" className="mt-5 w-full" disabled={loading}>
         {loading ? "Mendaftarkan..." : "Daftar Sekarang"}
       </Button>
 
-      <p className="mt-4 text-center text-sm text-slate-500">
+      <p className="mt-4 text-center text-sm text-ink-muted">
         Sudah punya akun?{" "}
-        <a href="/login" className="font-semibold text-primary hover:underline">
+        <a href="/login" className="font-semibold text-primary-ink hover:underline">
           Masuk
         </a>
       </p>

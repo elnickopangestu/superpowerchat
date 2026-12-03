@@ -62,6 +62,13 @@ model User {
   supportsReceived Support[]       @relation("Receiver")
   ledgers          Ledger[]
   globalSupports   GlobalSupport[]
+  statuses         Status[]       @relation("StatusAuthor")
+  claims           Claim[]        @relation("ClaimUser")
+  followers        Follow[]       @relation("Following")
+  following        Follow[]       @relation("Follower")
+  convsStarted     Conversation[] @relation("ConvInitiator")
+  convsReceived    Conversation[] @relation("ConvRecipient")
+  notifications    Notification[] @relation("NotifOwner")
 
   @@index([category])
   @@index([isPro])
@@ -132,6 +139,121 @@ model ProSubscription {
   endAt           DateTime
   dokuRecurringId String?
   createdAt       DateTime @default(now())
+}
+
+// ============================================================
+// UX ala Threads: Status, Follow, Claim, Percakapan, Notifikasi
+// ============================================================
+
+model Status {
+  id              String    @id @default(cuid())
+  authorId        String
+  author          User      @relation("StatusAuthor", fields: [authorId], references: [id])
+  body            String // maks 500 karakter
+  viewCount       Int       @default(0)
+  // Send to Global (donasi promosi). isGlobal=false -> hanya tampil di profil + follower.
+  isGlobal        Boolean   @default(false)
+  perClaimAmount  Int       @default(0) // min Rp100
+  targetCount     Int       @default(0) // jumlah orang (mis. 100)
+  claimedCount    Int       @default(0)
+  budget          Int       @default(0) // perClaimAmount * targetCount, sudah dipotong dari donatur
+  refundedAmount  Int       @default(0)
+  globalState     String    @default("NONE") // NONE, ACTIVE, FULL, EXPIRED
+  globalExpiresAt DateTime?
+  // Support langsung dari profil: hanya targetUserId yang boleh claim (isGlobal tetap false).
+  targetUserId    String?
+  createdAt       DateTime  @default(now())
+
+  claims Claim[]
+  views  StatusView[]
+
+  @@index([authorId, createdAt])
+  @@index([isGlobal, globalState, createdAt])
+  @@index([globalExpiresAt, globalState])
+  @@index([targetUserId, globalState])
+}
+
+// Satu orang hanya bisa claim satu kali per status (unique -> anti dobel claim).
+model Claim {
+  id         String   @id @default(cuid())
+  statusId   String
+  status     Status   @relation(fields: [statusId], references: [id])
+  claimerId  String
+  claimer    User     @relation("ClaimUser", fields: [claimerId], references: [id])
+  replyBody  String // minimal 2 kata
+  amount     Int
+  createdAt  DateTime @default(now())
+
+  @@unique([statusId, claimerId])
+  @@index([claimerId, createdAt])
+}
+
+model StatusView {
+  id        String   @id @default(cuid())
+  statusId  String
+  status    Status   @relation(fields: [statusId], references: [id])
+  viewerKey String // userId, atau "anon:<cookie>"
+  createdAt DateTime @default(now())
+
+  @@unique([statusId, viewerKey])
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  follower    User     @relation("Follower", fields: [followerId], references: [id])
+  followingId String
+  following   User     @relation("Following", fields: [followingId], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
+}
+
+// Percakapan teks. initiator membayar rate card penerima untuk setiap pesannya.
+// REQUEST: belum dibalas >= 2 kata (maks 24 jam). VIP: sudah dibalas. EXPIRED: lewat 24 jam.
+model Conversation {
+  id          String    @id @default(cuid())
+  initiatorId String
+  initiator   User      @relation("ConvInitiator", fields: [initiatorId], references: [id])
+  recipientId String
+  recipient   User      @relation("ConvRecipient", fields: [recipientId], references: [id])
+  state       String    @default("REQUEST") // REQUEST, VIP, EXPIRED
+  expiresAt   DateTime
+  lastMessageAt DateTime @default(now())
+  createdAt   DateTime  @default(now())
+  messages    DirectMessage[]
+
+  @@unique([initiatorId, recipientId])
+  @@index([recipientId, state])
+  @@index([initiatorId, state])
+}
+
+model DirectMessage {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  authorId       String
+  body           String
+  amount         Int          @default(0) // bayar (total) untuk pesan ini
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation("NotifOwner", fields: [userId], references: [id])
+  actorId   String?
+  type      String // FOLLOW, CLAIM, EARN, MENTION, DONATION, MESSAGE
+  statusId  String?
+  amount    Int       @default(0) // > 0 berarti ada uangnya (tab Earn)
+  text      String    @default("")
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
 }
 
 // Pengaturan platform yang bisa diubah admin (key/value, nilai angka sebagai string)

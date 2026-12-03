@@ -6,7 +6,7 @@ export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTML
     <input
       ref={ref}
       className={cn(
-        "h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:bg-slate-100 disabled:text-slate-400",
+        "h-12 w-full rounded-sm border border-border-strong bg-surface-sunken px-4 text-[15px] text-ink placeholder:text-ink-subtle hover:border-ink-muted focus:border-accent focus:outline-none focus:shadow-focus disabled:opacity-40",
         className
       )}
       {...props}
@@ -20,7 +20,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttrib
     <textarea
       ref={ref}
       className={cn(
-        "min-h-[100px] w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30",
+        "min-h-[96px] w-full rounded-sm border border-border-strong bg-surface-sunken px-4 py-3 text-[15px] text-ink placeholder:text-ink-subtle hover:border-ink-muted focus:border-accent focus:outline-none focus:shadow-focus",
         className
       )}
       {...props}
@@ -34,7 +34,7 @@ export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<H
     <select
       ref={ref}
       className={cn(
-        "h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30",
+        "h-12 w-full rounded-sm border border-border-strong bg-surface-sunken px-4 text-[15px] text-ink focus:border-accent focus:outline-none focus:shadow-focus",
         className
       )}
       {...props}
@@ -44,7 +44,7 @@ export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<H
 Select.displayName = "Select";
 
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("mb-1.5 block text-sm font-semibold text-slate-700", className)} {...props} />;
+  return <label className={cn("mb-2 block text-[13px] font-semibold text-ink", className)} {...props} />;
 }
 
 export function Badge({
@@ -53,18 +53,18 @@ export function Badge({
   ...props
 }: React.HTMLAttributes<HTMLSpanElement> & { tone?: "default" | "blue" | "gold" | "green" | "red" | "amber" | "slate" }) {
   const tones: Record<string, string> = {
-    default: "bg-primary-soft text-primary-dark",
-    blue: "bg-blue-100 text-blue-700",
-    gold: "bg-amber-100 text-amber-800",
-    green: "bg-emerald-100 text-emerald-800",
-    red: "bg-red-100 text-red-700",
-    amber: "bg-amber-100 text-amber-800",
-    slate: "bg-slate-100 text-slate-600",
+    default: "bg-primary-soft text-primary-ink",
+    blue: "bg-accent-soft text-accent-ink",
+    gold: "bg-warning-soft text-warning",
+    green: "bg-success-soft text-success",
+    red: "bg-danger-soft text-danger",
+    amber: "bg-warning-soft text-warning",
+    slate: "bg-surface-sunken text-ink",
   };
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        "inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-[11px] font-bold uppercase tracking-[0.04em]",
         tones[tone],
         className
       )}

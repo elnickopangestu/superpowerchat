@@ -91,22 +91,22 @@ export default async function AdminAnalyticsPage() {
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card><CardHeader><CardTitle>Pendapatan platform per hari</CardTitle></CardHeader>
-          <CardContent><BarChart data={revenue} format={formatRupiah} color="#F5A623" /></CardContent></Card>
+          <CardContent><BarChart data={revenue} format={formatRupiah} color="var(--warning)" /></CardContent></Card>
         <Card><CardHeader><CardTitle>Top up per hari</CardTitle></CardHeader>
           <CardContent><BarChart data={topups} format={formatRupiah} /></CardContent></Card>
         <Card><CardHeader><CardTitle>Volume Support (nilai) per hari</CardTitle></CardHeader>
-          <CardContent><BarChart data={gmv} format={formatRupiah} color="#10B981" /></CardContent></Card>
+          <CardContent><BarChart data={gmv} format={formatRupiah} color="var(--success)" /></CardContent></Card>
         <Card><CardHeader><CardTitle>Support terkirim per hari</CardTitle></CardHeader>
-          <CardContent><BarChart data={supportsCount} color="#8B5CF6" /></CardContent></Card>
+          <CardContent><BarChart data={supportsCount} color="var(--tier-7)" /></CardContent></Card>
         <Card><CardHeader><CardTitle>Pendaftar baru per hari</CardTitle></CardHeader>
-          <CardContent><BarChart data={signups} color="#EC4899" /></CardContent></Card>
+          <CardContent><BarChart data={signups} color="var(--primary)" /></CardContent></Card>
 
         <Card>
           <CardHeader><CardTitle>Status Support (semua waktu: {totalSupports})</CardTitle></CardHeader>
           <CardContent className="space-y-2">
             {["WAITING", "REPLIED", "EXPIRED", "REFUNDED"].map((s) => (
               <div key={s} className="flex items-center justify-between text-sm">
-                <span className="text-slate-600">{STATUS_LABEL[s]}</span>
+                <span className="text-ink-muted">{STATUS_LABEL[s]}</span>
                 <span className="font-semibold tabular-nums">{count(s)} · {rupiahSingkat(st(s)?._sum.amount ?? 0)}</span>
               </div>
             ))}
@@ -121,10 +121,10 @@ export default async function AdminAnalyticsPage() {
             {byCategory.sort((a, b) => b._count._all - a._count._all).map((c) => (
               <div key={c.category} className="text-sm">
                 <div className="mb-1 flex justify-between">
-                  <span className="text-slate-600">{KATEGORI_LABEL[c.category] ?? c.category}</span>
+                  <span className="text-ink-muted">{KATEGORI_LABEL[c.category] ?? c.category}</span>
                   <span className="font-semibold tabular-nums">{c._count._all}</span>
                 </div>
-                <div className="h-2 rounded-full bg-slate-100">
+                <div className="h-2 rounded-full bg-surface-sunken">
                   <div className="h-2 rounded-full bg-primary" style={{ width: `${(c._count._all / catMax) * 100}%` }} />
                 </div>
               </div>
@@ -134,11 +134,11 @@ export default async function AdminAnalyticsPage() {
 
         <div className="space-y-4">
           <div>
-            <h2 className="mb-2 text-sm font-bold text-slate-700">Top Creator (pendapatan)</h2>
+            <h2 className="mb-2 text-sm font-bold text-ink">Top Creator (pendapatan)</h2>
             <Table head={["Creator", "Pendapatan", "Balas"]}>
               {topCreators.map((u) => (
                 <tr key={u.id}>
-                  <td className="px-4 py-2.5"><Link href={`/admin/akun/${u.id}`} className="font-semibold text-primary hover:underline">@{u.username}</Link>{u.isVerified && <span className="ml-1"><Badge tone="blue">✓</Badge></span>}</td>
+                  <td className="px-4 py-2.5"><Link href={`/admin/akun/${u.id}`} className="font-semibold text-primary-ink hover:underline">@{u.username}</Link>{u.isVerified && <span className="ml-1"><Badge tone="blue">✓</Badge></span>}</td>
                   <td className="px-4 py-2.5 tabular-nums">{formatRupiah(u.totalEarned)}</td>
                   <td className="px-4 py-2.5 tabular-nums">{u.responseRate}%</td>
                 </tr>
@@ -146,11 +146,11 @@ export default async function AdminAnalyticsPage() {
             </Table>
           </div>
           <div>
-            <h2 className="mb-2 text-sm font-bold text-slate-700">Top Supporter (total kirim)</h2>
+            <h2 className="mb-2 text-sm font-bold text-ink">Top Supporter (total kirim)</h2>
             <Table head={["Supporter", "Total Support"]}>
               {topSupporters.map((u) => (
                 <tr key={u.id}>
-                  <td className="px-4 py-2.5"><Link href={`/admin/akun/${u.id}`} className="font-semibold text-primary hover:underline">@{u.username}</Link></td>
+                  <td className="px-4 py-2.5"><Link href={`/admin/akun/${u.id}`} className="font-semibold text-primary-ink hover:underline">@{u.username}</Link></td>
                   <td className="px-4 py-2.5 tabular-nums">{formatRupiah(u.totalSupported)}</td>
                 </tr>
               ))}

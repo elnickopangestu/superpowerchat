@@ -17,13 +17,13 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: {
     <>
       <PageHeader title="Log Aktivitas" desc="Jejak semua tindakan admin pada uang, akun, dan pengaturan. Tidak bisa diubah dari panel." />
       <Table head={["Waktu", "Admin", "Aksi", "Detail"]}>
-        {logs.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-slate-500">Belum ada aktivitas.</td></tr>}
+        {logs.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-ink-muted">Belum ada aktivitas.</td></tr>}
         {logs.slice(0, PAGE_SIZE).map((l) => (
           <tr key={l.id}>
-            <td className="whitespace-nowrap px-4 py-2.5 text-slate-500">{formatTanggalWaktu(l.createdAt)}</td>
+            <td className="whitespace-nowrap px-4 py-2.5 text-ink-muted">{formatTanggalWaktu(l.createdAt)}</td>
             <td className="px-4 py-2.5">@{name.get(l.adminId) ?? "?"}</td>
             <td className="px-4 py-2.5"><Badge tone={l.action.includes("BAN") || l.action.includes("REFUND") || l.action.includes("ADJUST") ? "red" : "blue"}>{l.action}</Badge></td>
-            <td className="px-4 py-2.5 text-slate-600">{l.detail.replace(/Password sementara.*/i, "")}</td>
+            <td className="px-4 py-2.5 text-ink-muted">{l.detail.replace(/Password sementara.*/i, "")}</td>
           </tr>
         ))}
       </Table>

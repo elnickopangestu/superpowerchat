@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/form";
 import { formatTanggal } from "@/lib/utils";
 
-// Settings PRO (PRD 5.12): langganan Rp 50.000/bulan via Mock DOKU Recurring.
+// Settings PRO (PRD 5.12): langganan Rp50.000/bulan via Mock DOKU Recurring.
 export function ProActions({
   isPro,
   proUntil,
@@ -38,7 +38,7 @@ export function ProActions({
       const data = await res.json();
       if (!res.ok) setError(data.error ?? "Gagal memproses.");
       else {
-        if (action === "subscribe") setSuccess(`PRO aktif sampai ${formatTanggal(data.proUntil)} 🎉`);
+        if (action === "subscribe") setSuccess(`PRO aktif sampai ${formatTanggal(data.proUntil)}`);
         if (action === "cancel") setSuccess("PRO dihentikan.");
         if (action === "customize") setSuccess("Kustomisasi Support Page tersimpan.");
         router.refresh();
@@ -53,33 +53,33 @@ export function ProActions({
   return (
     <div className="space-y-5">
       {isPro ? (
-        <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-5">
-          <div className="text-lg font-extrabold text-amber-800">★ PRO aktif sampai {proUntil ? formatTanggal(proUntil) : "-"}</div>
-          <p className="mt-1 text-sm text-slate-600">Nikmati semua fitur PRO: prioritas pencarian, analytics, auto-reply, withdraw gratis, custom Support Page, dan stiker PRO.</p>
+        <div className="rounded-lg border-2 border-warning bg-warning-soft p-5">
+          <div className="text-lg font-extrabold text-warning">PRO aktif sampai {proUntil ? formatTanggal(proUntil) : "-"}</div>
+          <p className="mt-1 text-sm text-ink-muted">Nikmati semua fitur PRO: prioritas pencarian, analytics, auto-reply, withdraw gratis, custom Support Page, dan stiker PRO.</p>
           <Button variant="outline" className="mt-3" onClick={() => call("cancel")} disabled={loading !== null}>
             {loading === "cancel" ? "Memproses..." : "Berhenti PRO"}
           </Button>
         </div>
       ) : (
-        <div className="rounded-2xl bg-gradient-to-br from-slate-900 to-primary-dark p-6 text-white shadow-md">
-          <div className="text-xl font-extrabold">Jadi Creator PRO</div>
-          <p className="mt-1 text-sm text-white/80">Tampil paling atas, withdraw gratis. Cuma Rp 50.000 / bulan.</p>
+        <div className="card bg-surface-raised p-6">
+          <div className="text-xl font-extrabold">Jadi kreator PRO</div>
+          <p className="mt-1 text-sm text-ink-muted">Tampil paling atas, withdraw gratis. Cuma Rp50.000 / bulan.</p>
           <ul className="mt-4 grid gap-1.5 text-sm sm:grid-cols-2">
-            <li>✨ Prioritas Pencarian</li>
-            <li>📊 Analytics</li>
-            <li>🤖 Auto-Reply</li>
-            <li>💸 Withdraw Gratis</li>
-            <li>🎨 Custom Support Page</li>
-            <li>⭐ Stiker PRO</li>
+            <li>Prioritas pencarian</li>
+            <li>Analytics</li>
+            <li>Auto-reply</li>
+            <li>Withdraw gratis</li>
+            <li>Custom Support Page</li>
+            <li>Stiker PRO</li>
           </ul>
           <Button variant="gold" size="lg" className="mt-5 w-full sm:w-auto" onClick={() => call("subscribe")} disabled={loading !== null}>
-            {loading === "subscribe" ? "Memproses..." : "Langganan PRO Rp 50.000 / Bulan"}
+            {loading === "subscribe" ? "Memproses..." : "Langganan PRO Rp50.000 / Bulan"}
           </Button>
         </div>
       )}
 
       {/* Kustomisasi Support Page — khusus PRO */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="card p-5 shadow-sm">
         <div className="text-base font-bold">Kustomisasi Support Page (khusus PRO)</div>
         {isPro ? (
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
@@ -90,7 +90,7 @@ export function ProActions({
                 type="color"
                 value={newColor}
                 onChange={(e) => setNewColor(e.target.value)}
-                className="h-11 w-full cursor-pointer rounded-xl border border-slate-300 p-1"
+                className="h-11 w-full cursor-pointer rounded-md border border-border-strong p-1"
               />
             </div>
             <div>
@@ -110,9 +110,9 @@ export function ProActions({
                   reader.onload = () => setBanner(reader.result as string);
                   reader.readAsDataURL(f);
                 }}
-                className="h-11 w-full rounded-xl border border-slate-300 p-2 text-sm"
+                className="h-11 w-full rounded-md border border-border-strong p-2 text-sm"
               />
-              <p className="mt-1 text-xs text-slate-400">{hasBanner || banner ? "Banner baru akan menggantikan yang lama." : "Opsional — tanpa banner pakai template warna."}</p>
+              <p className="mt-1 text-xs text-ink-muted">{hasBanner || banner ? "Banner baru akan menggantikan yang lama." : "Opsional — tanpa banner pakai template warna."}</p>
             </div>
             <div className="sm:col-span-2">
               <Button onClick={() => call("customize", { color: newColor, banner })} disabled={loading !== null}>
@@ -121,12 +121,12 @@ export function ProActions({
             </div>
           </div>
         ) : (
-          <p className="mt-2 text-sm text-slate-500">Langganan PRO untuk membuka kustomisasi warna & banner Support Page.</p>
+          <p className="mt-2 text-sm text-ink-muted">Langganan PRO untuk membuka kustomisasi warna & banner Support Page.</p>
         )}
       </div>
 
-      {error && <div className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{error}</div>}
-      {success && <div className="rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700">{success}</div>}
+      {error && <div className="rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
+      {success && <div className="rounded-md bg-success-soft p-3 text-sm font-medium text-success">{success}</div>}
     </div>
   );
 }

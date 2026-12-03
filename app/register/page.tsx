@@ -9,7 +9,7 @@ export default async function RegisterPage() {
   const session = await getServerSession(authOptions);
   if (session) redirect("/dashboard");
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
+    <div className="mx-auto max-w-content px-4 md:px-6 py-12">
       <RegisterForm />
     </div>
   );

@@ -1,0 +1,111 @@
+{
+  "manifestVersion": 3,
+  "name": "Superpowerchat",
+  "namespace": "SuperpowerChat",
+  "files": [
+    "components/AmountPicker/README.md",
+    "components/Avatar/README.md",
+    "components/Button/README.md",
+    "components/Card/README.md",
+    "components/ChatBubble/README.md",
+    "components/Chip/README.md",
+    "components/Controls/README.md",
+    "components/Input/README.md",
+    "components/ListRow/README.md",
+    "components/Overlay/README.md",
+    "components/StatCard/README.md",
+    "components/SuperChat/README.md",
+    "components/TabBar/README.md",
+    "components/WebNav/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "components/index.d.ts",
+    "mobile-app.md",
+    "tokens.css",
+    "web-app.md"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Button",
+      "group": "Aksi",
+      "summary": "Tombol berbentuk pil dengan tinggi 44px (touch-target), label kata kerja dalam sentence case: \"Kirim Super Chat\", \"Tarik saldo\"."
+    },
+    {
+      "name": "Input",
+      "group": "Formulir",
+      "summary": "Kolom isian dengan latar surface-sunken dan garis border-strong (kontras 3:1)."
+    },
+    {
+      "name": "Controls",
+      "group": "Formulir",
+      "summary": "Switch, checkbox, radio, segmented control, dan tabs."
+    },
+    {
+      "name": "Chip",
+      "group": "Tampilan",
+      "summary": "Chip (spc-chip) adalah filter yang bisa ditekan; terpilih = isi ink dengan teks ink-inverse."
+    },
+    {
+      "name": "Avatar",
+      "group": "Tampilan",
+      "summary": "Lingkaran 24, 32, 40 (default), 56, atau 96px."
+    },
+    {
+      "name": "Card",
+      "group": "Tampilan",
+      "summary": "Wadah dasar: latar surface, garis border, radius-lg, padding space-5 di web dan space-4 di mobile."
+    },
+    {
+      "name": "StatCard",
+      "group": "Tampilan",
+      "summary": "Kartu angka untuk dasbor kreator: label caption, nilai amount-lg atau 28px mono, lalu perubahan."
+    },
+    {
+      "name": "SuperChat",
+      "group": "Chat",
+      "summary": "Pesan berbayar yang tampil menyala di live chat."
+    },
+    {
+      "name": "ChatBubble",
+      "group": "Chat",
+      "summary": "Dua pola chat."
+    },
+    {
+      "name": "AmountPicker",
+      "group": "Formulir",
+      "summary": "Kisi 3 kolom nominal siap pakai plus kolom nominal bebas."
+    },
+    {
+      "name": "ListRow",
+      "group": "Tampilan",
+      "summary": "Baris dalam spc-list (satu kartu, pemisah border)."
+    },
+    {
+      "name": "WebNav",
+      "group": "Navigasi",
+      "summary": "Navigasi aplikasi web: sidebar spc-sidebar (lebar sidebar-w) dan top bar spc-topbar (tinggi topbar-h)."
+    },
+    {
+      "name": "TabBar",
+      "group": "Navigasi",
+      "summary": "Tab bar mengambang di mobile: pil surface-raised dengan shadow-lg, tinggi tabbar-h, empat tujuan (Beranda, Jelajah, Dompet, Profil), jarak 14px dari tepi bawah…"
+    },
+    {
+      "name": "Overlay",
+      "group": "Overlay",
+      "summary": "Modal (spc-modal, tengah, radius-xl), bottom sheet (spc-sheet, mobile, sudut atas radius-xl, pegangan 40x4), toast, dan banner."
+    },
+    {
+      "name": "MobileScreens",
+      "group": "Layar",
+      "page": true
+    },
+    {
+      "name": "WebShell",
+      "group": "Layar",
+      "page": true
+    }
+  ],
+  "assetGroups": []
+}

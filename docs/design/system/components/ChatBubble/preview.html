@@ -1,0 +1,24 @@
+<!-- @dsCard group="Chat" height=520 subtitle="Pesan pribadi, baris live chat, composer" -->
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><title>ChatBubble — preview</title></head>
+<body>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6);align-items:start">
+<div class="spc-chat">
+<div class="spc-msg-row"><span class="spc-avatar spc-avatar--sm" data-c="3">BS</span><div class="spc-msg-wrap"><div class="spc-msg">Kak, besok live jam berapa?</div><span class="spc-time">21.32</span></div></div>
+<div class="spc-msg-row spc-msg-row--out"><div class="spc-msg-wrap"><div class="spc-msg spc-msg--out">Jam 8 malam ya, jangan lupa mampir.</div><span class="spc-time">21.33</span></div></div>
+<div class="spc-msg-row"><span class="spc-avatar spc-avatar--sm" data-c="3">BS</span><div class="spc-msg-wrap"><div class="spc-msg">Siap! Aku kirim Super Chat nanti.</div><div class="spc-row-flex" style="gap:4px"><span class="spc-react"><i class="spc-i" data-icon="heart" data-size="12"></i> 2</span><span class="spc-time">21.34</span></div></div></div>
+<div class="spc-composer"><input placeholder="Tulis pesan"><button class="spc-btn spc-btn--primary spc-btn--icon spc-btn--sm" aria-label="Kirim"><i class="spc-i" data-icon="send" data-size="16"></i></button></div>
+</div>
+<div class="spc-chat" style="gap:var(--space-2)">
+<div class="spc-line"><b data-host>Dinda</b><span>Halo semuanya, selamat datang!</span></div>
+<div class="spc-line"><b>Rizky</b><span>Suaranya jelas banget malam ini</span></div>
+<div class="spc-line"><b>Putri</b><span>Gas lanjut ronde dua</span></div>
+<div class="spc-line"><b>Joko</b><span>Halo dari Surabaya</span></div>
+<div class="spc-composer" style="margin-top:var(--space-3)"><input placeholder="Ikut ngobrol"><button class="spc-btn spc-btn--primary spc-btn--sm"><i class="spc-i" data-icon="bolt" data-size="16"></i> Super Chat</button></div>
+</div>
+</div>
+<script>SuperpowerChat.mountIcons();</script>
+</body>
+</html>

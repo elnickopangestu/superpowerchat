@@ -1,0 +1,25 @@
+<!-- @dsCard group="Formulir" height=300 subtitle="Switch, checkbox, radio, segmented, tabs" -->
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Controls — preview</title></head>
+<body>
+
+<div class="spc-stack" style="max-width:420px">
+<div class="spc-row-flex" style="gap:var(--space-6)">
+<label class="spc-label-row"><span class="spc-switch"><input type="checkbox" checked></span> Notifikasi live</label>
+<label class="spc-label-row"><span class="spc-switch"><input type="checkbox"></span> Mode senyap</label>
+</div>
+<div class="spc-row-flex" style="gap:var(--space-6)">
+<label class="spc-label-row"><input class="spc-check" type="checkbox" checked> Tampilkan nama</label>
+<label class="spc-label-row"><input class="spc-check" type="checkbox"> Anonim</label>
+</div>
+<div class="spc-row-flex" style="gap:var(--space-6)">
+<label class="spc-label-row"><input class="spc-radio" type="radio" name="w" checked> GoPay</label>
+<label class="spc-label-row"><input class="spc-radio" type="radio" name="w"> QRIS</label>
+</div>
+<div class="spc-seg" role="tablist"><button aria-selected="true">Semua</button><button>Super Chat</button><button>Kreator</button></div>
+<div class="spc-tabs" role="tablist"><button class="spc-tab" aria-selected="true">Terbaru</button><button class="spc-tab">Populer</button><button class="spc-tab">Diikuti</button></div>
+</div>
+<script>SuperpowerChat.mountIcons();</script>
+</body>
+</html>

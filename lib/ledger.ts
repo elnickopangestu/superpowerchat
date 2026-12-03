@@ -375,7 +375,7 @@ export async function createGlobalSupport(
     throw new Error(`Per Creator minimal Rp ${cfg.minSupport.toLocaleString("id-ID")}.`);
   }
   if (!Number.isInteger(totalBudget) || totalBudget < 10000) {
-    throw new Error("Total Budget minimal Rp 10.000.");
+    throw new Error("Total Budget minimal Rp10.000.");
   }
 
   const count = Math.floor(totalBudget / perCreatorAmount);

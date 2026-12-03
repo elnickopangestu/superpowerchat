@@ -1,0 +1,20 @@
+<!-- @dsCard group="Overlay" height=520 subtitle="Modal, bottom sheet, toast, banner" -->
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Overlay — preview</title></head>
+<body>
+
+<div class="spc-stack">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6);align-items:start">
+<div class="spc-modal"><h3>Keluar dari akun?</h3><p>Kamu perlu masuk lagi untuk mengirim Super Chat.</p><div class="spc-modal__actions"><button class="spc-btn spc-btn--ghost">Batal</button><button class="spc-btn spc-btn--primary">Keluar</button></div></div>
+<div class="spc-sheet"><div class="spc-sheet__handle"></div><h3>Pembayaran berhasil</h3><p>Super Chat Rp50.000 sudah tampil di live chat.</p><button class="spc-btn spc-btn--outline spc-btn--block">Selesai</button></div>
+</div>
+<div class="spc-row-flex"><span class="spc-toast"><i class="spc-i" data-icon="check" data-size="20"></i> Super Chat terkirim</span></div>
+<div class="spc-banner spc-banner--info"><i class="spc-i" data-icon="info" data-size="18"></i><span>Saldo masuk dalam 1 hari kerja setelah penarikan.</span></div>
+<div class="spc-banner spc-banner--success"><i class="spc-i" data-icon="check" data-size="18"></i><span>Rekening berhasil diverifikasi.</span></div>
+<div class="spc-banner spc-banner--warning"><i class="spc-i" data-icon="alert" data-size="18"></i><span>Penarikan di atas Rp5.000.000 butuh verifikasi tambahan.</span></div>
+<div class="spc-banner spc-banner--danger"><i class="spc-i" data-icon="x" data-size="18"></i><span>Pembayaran gagal. Cek saldo e-wallet, lalu coba lagi.</span></div>
+</div>
+<script>SuperpowerChat.mountIcons();</script>
+</body>
+</html>

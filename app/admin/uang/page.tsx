@@ -60,14 +60,14 @@ export default async function AdminMoneyPage({
             <form action={updateSettingsAction} className="grid gap-3 sm:grid-cols-2">
               {(Object.keys(SETTING_META) as SettingKey[]).map((k) => (
                 <label key={k} className="text-sm">
-                  <span className="mb-1 block font-semibold text-slate-700">{SETTING_META[k].label} ({SETTING_META[k].unit})</span>
+                  <span className="mb-1 block font-semibold text-ink">{SETTING_META[k].label} ({SETTING_META[k].unit})</span>
                   <input name={k} type="number" required min={SETTING_META[k].min} max={SETTING_META[k].max} defaultValue={cfg[k]} className={inputCls} />
-                  <span className="mt-0.5 block text-xs text-slate-500">{SETTING_META[k].hint}</span>
+                  <span className="mt-0.5 block text-xs text-ink-muted">{SETTING_META[k].hint}</span>
                 </label>
               ))}
               <div className="sm:col-span-2">
                 <Button type="submit">Simpan pengaturan</Button>
-                <span className="ml-3 text-xs text-slate-500">Saat ini: Creator {100 - cfg.feePercent}% · Platform {cfg.feePercent}%</span>
+                <span className="ml-3 text-xs text-ink-muted">Saat ini: Creator {100 - cfg.feePercent}% · Platform {cfg.feePercent}%</span>
               </div>
             </form>
           </CardContent>
@@ -82,22 +82,22 @@ export default async function AdminMoneyPage({
             <form action={adjustBalanceAction} className="grid gap-3 sm:grid-cols-2">
               <input type="hidden" name="returnTo" value="/admin/uang" />
               <label className="text-sm sm:col-span-2">
-                <span className="mb-1 block font-semibold text-slate-700">User (username, email, atau ID)</span>
+                <span className="mb-1 block font-semibold text-ink">User (username, email, atau ID)</span>
                 <input name="userId" required className={inputCls} placeholder="@budi" />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-semibold text-slate-700">Arah</span>
+                <span className="mb-1 block font-semibold text-ink">Arah</span>
                 <select name="direction" className={inputCls}>
                   <option value="credit">Tambah saldo</option>
                   <option value="debit">Kurangi saldo</option>
                 </select>
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-semibold text-slate-700">Nominal (Rp)</span>
+                <span className="mb-1 block font-semibold text-ink">Nominal (Rp)</span>
                 <input name="amount" type="number" min={1} max={100000000} required className={inputCls} />
               </label>
               <label className="text-sm sm:col-span-2">
-                <span className="mb-1 block font-semibold text-slate-700">Alasan (wajib)</span>
+                <span className="mb-1 block font-semibold text-ink">Alasan (wajib)</span>
                 <input name="reason" required minLength={5} className={inputCls} placeholder="Mis. kompensasi gagal top up" />
               </label>
               <div className="sm:col-span-2"><Button type="submit" variant="secondary">Terapkan koreksi</Button></div>
@@ -108,7 +108,7 @@ export default async function AdminMoneyPage({
 
       <h2 className="mb-2 mt-8 text-lg font-bold">Support menunggu balasan (paling cepat kedaluwarsa)</h2>
       <Table head={["Dari → Ke", "Nominal", "Kedaluwarsa", "Refund paksa"]}>
-        {waiting.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-500">Tidak ada Support yang menunggu.</td></tr>}
+        {waiting.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-ink-muted">Tidak ada Support yang menunggu.</td></tr>}
         {waiting.map((s) => (
           <tr key={s.id}>
             <td className="px-4 py-2.5">@{s.sender.username} → @{s.receiver.username}</td>
@@ -128,21 +128,21 @@ export default async function AdminMoneyPage({
       <div className="mb-2 mt-8 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">Buku besar (Ledger)</h2>
         <div className="flex flex-wrap gap-1.5">
-          <Link href="/admin/uang" className={`rounded-full px-3 py-1 text-xs font-semibold ${!type ? "bg-primary text-white" : "bg-slate-100 text-slate-600"}`}>Semua</Link>
+          <Link href="/admin/uang" className={`rounded-full px-3 py-1 text-xs font-semibold ${!type ? "bg-primary text-on-primary" : "bg-surface-sunken text-ink-muted"}`}>Semua</Link>
           {TYPES.map((t) => (
-            <Link key={t} href={`/admin/uang?type=${t}`} className={`rounded-full px-3 py-1 text-xs font-semibold ${type === t ? "bg-primary text-white" : "bg-slate-100 text-slate-600"}`}>{t}</Link>
+            <Link key={t} href={`/admin/uang?type=${t}`} className={`rounded-full px-3 py-1 text-xs font-semibold ${type === t ? "bg-primary text-on-primary" : "bg-surface-sunken text-ink-muted"}`}>{t}</Link>
           ))}
         </div>
       </div>
       <Table head={["Waktu", "User", "Tipe", "Nominal", "Saldo setelah", "Keterangan"]}>
         {rows.map((l) => (
           <tr key={l.id}>
-            <td className="whitespace-nowrap px-4 py-2.5 text-slate-500">{formatTanggalWaktu(l.createdAt)}</td>
-            <td className="px-4 py-2.5"><Link href={`/admin/akun/${l.user.id}`} className="font-semibold text-primary hover:underline">@{l.user.username}</Link></td>
+            <td className="whitespace-nowrap px-4 py-2.5 text-ink-muted">{formatTanggalWaktu(l.createdAt)}</td>
+            <td className="px-4 py-2.5"><Link href={`/admin/akun/${l.user.id}`} className="font-semibold text-primary-ink hover:underline">@{l.user.username}</Link></td>
             <td className="px-4 py-2.5"><Badge tone={l.type === "FEE" ? "gold" : l.type === "ADJUSTMENT" ? "red" : "slate"}>{l.type}</Badge></td>
-            <td className={`whitespace-nowrap px-4 py-2.5 font-semibold tabular-nums ${l.amount < 0 ? "text-red-600" : "text-emerald-700"}`}>{formatLedgerAmount(l.amount)}</td>
+            <td className={`whitespace-nowrap px-4 py-2.5 font-semibold tabular-nums ${l.amount < 0 ? "text-danger" : "text-success"}`}>{formatLedgerAmount(l.amount)}</td>
             <td className="whitespace-nowrap px-4 py-2.5 tabular-nums">{formatRupiah(l.balanceAfter)}</td>
-            <td className="max-w-xs truncate px-4 py-2.5 text-slate-600" title={l.description}>{l.description}</td>
+            <td className="max-w-xs truncate px-4 py-2.5 text-ink-muted" title={l.description}>{l.description}</td>
           </tr>
         ))}
       </Table>

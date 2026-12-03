@@ -29,15 +29,15 @@ export function GlobalSupportForm({ myBalance }: { myBalance: number }) {
     setError(null);
     setReport(null);
     if (!Number.isInteger(totalBudget) || totalBudget < 10000) {
-      setError("Total Budget minimal Rp 10.000.");
+      setError("Total Budget minimal Rp10.000.");
       return;
     }
     if (!Number.isInteger(perCreator) || perCreator < 1000) {
-      setError("Per Creator minimal Rp 1.000.");
+      setError("Per Creator minimal Rp1.000.");
       return;
     }
     if (charge < 10000) {
-      setError("Total Budget minimal Rp 10.000 setelah dibagi per creator.");
+      setError("Total Budget minimal Rp10.000 setelah dibagi per creator.");
       return;
     }
     if (message.trim().length === 0) {
@@ -65,7 +65,7 @@ export function GlobalSupportForm({ myBalance }: { myBalance: number }) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <form onSubmit={submit} className="card p-5 shadow-sm">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="gs-total">Total Budget</Label>
@@ -76,7 +76,7 @@ export function GlobalSupportForm({ myBalance }: { myBalance: number }) {
             step={1000}
             value={totalBudget}
             onChange={(e) => setTotalBudget(Number(e.target.value))}
-            className="h-11 w-full rounded-xl border border-slate-300 px-3 font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="h-11 w-full rounded-md border border-border-strong px-3 font-bold focus:border-accent focus:outline-none focus:shadow-focus"
           />
         </div>
         <div>
@@ -88,12 +88,12 @@ export function GlobalSupportForm({ myBalance }: { myBalance: number }) {
             step={500}
             value={perCreator}
             onChange={(e) => setPerCreator(Number(e.target.value))}
-            className="h-11 w-full rounded-xl border border-slate-300 px-3 font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="h-11 w-full rounded-md border border-border-strong px-3 font-bold focus:border-accent focus:outline-none focus:shadow-focus"
           />
         </div>
         <div>
           <Label htmlFor="gs-count">Jumlah Creator (auto hitung = Total ÷ Per Creator)</Label>
-          <div className="flex h-11 items-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 text-lg font-extrabold text-primary-dark">
+          <div className="flex h-11 items-center rounded-md border border-dashed border-border-strong bg-surface-sunken px-3 text-lg font-extrabold text-primary-ink">
             {count.toLocaleString("id-ID")} Creator
           </div>
         </div>
@@ -118,28 +118,28 @@ export function GlobalSupportForm({ myBalance }: { myBalance: number }) {
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Contoh: Halo creator! Teruskan kontennya, ini Support kecil dari aku..."
         />
-        <div className="mt-1 text-right text-xs text-slate-400">{sisa} karakter tersisa</div>
+        <div className="mt-1 text-right text-xs text-ink-muted">{sisa} karakter tersisa</div>
       </div>
 
-      <div className="mt-3 rounded-xl bg-primary-soft p-4 text-sm">
-        <div className="font-bold text-slate-900">
+      <div className="mt-3 rounded-md bg-primary-soft p-4 text-sm">
+        <div className="font-bold text-ink">
           Preview: Kamu akan kirim ke {count.toLocaleString("id-ID")} Creator, {formatRupiah(perCreator)} / Creator
         </div>
-        <div className="mt-1 text-slate-600">
+        <div className="mt-1 text-ink-muted">
           Total terkunci {formatRupiah(charge)} · dibalas dalam 24 jam, kalau tidak dibalas otomatis kembali ke Kredit kamu.
         </div>
       </div>
 
-      {error && <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{error}</div>}
+      {error && <div className="mt-3 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
       {report && (
-        <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700">
+        <div className="mt-3 rounded-md bg-success-soft p-3 text-sm font-medium text-success">
           Terkirim ke {report.sent} Creator ({formatRupiah(report.charge)} terkunci). Laporan lengkap ada di daftar
           Global Support kamu di bawah — Creator yang tidak dibalas dalam 24 jam otomatis refund ke Kredit kamu.
         </div>
       )}
 
       {insufficient ? (
-        <a href="/wallet#beli" className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-gold font-semibold text-white hover:bg-amber-600">
+        <a href="/wallet#beli" className="mt-4 flex h-12 w-full items-center justify-center rounded-full bg-accent font-bold text-on-accent hover:bg-accent-hover">
           Beli Kredit Dulu
         </a>
       ) : (

@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -80,13 +81,13 @@ export function KycForm({ verified }: { verified: boolean }) {
 
   if (verified) {
     return (
-      <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6">
+      <div className="rounded-lg border border-success bg-success-soft p-6">
         <div className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500 text-lg font-bold text-white">✓</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-success text-bg"><Check size={18} strokeWidth={3} /></span>
           <div>
-            <div className="text-lg font-extrabold text-emerald-800">Terverifikasi (VERIFIED)</div>
-            <div className="text-sm text-slate-600">
-              Centang Biru aktif. Kamu bisa menerima Support di atas Rp 500.000 dan Cairkan Kredit.
+            <div className="text-lg font-extrabold text-success">Terverifikasi (VERIFIED)</div>
+            <div className="text-sm text-ink-muted">
+              Centang Biru aktif. Kamu bisa menerima Support di atas Rp500.000 dan Cairkan Kredit.
             </div>
           </div>
         </div>
@@ -95,7 +96,7 @@ export function KycForm({ verified }: { verified: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <form onSubmit={submit} className="card p-5 shadow-sm">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="ktpNumber">Nomor KTP (16 digit)</Label>
@@ -108,12 +109,12 @@ export function KycForm({ verified }: { verified: boolean }) {
         <div>
           <Label htmlFor="ktpPhoto">Upload Foto KTP</Label>
           <Input id="ktpPhoto" type="file" accept="image/*" onChange={(e) => pickFile(e.target.files?.[0], setKtpPhoto)} />
-          {ktpPhoto && <p className="mt-1 text-xs text-emerald-600">Foto KTP siap ✓</p>}
+          {ktpPhoto && <p className="mt-1 text-xs text-success">Foto KTP siap</p>}
         </div>
         <div>
           <Label htmlFor="selfie">Upload Selfie dengan KTP</Label>
           <Input id="selfie" type="file" accept="image/*" onChange={(e) => pickFile(e.target.files?.[0], setSelfie)} />
-          {selfie && <p className="mt-1 text-xs text-emerald-600">Selfie siap ✓</p>}
+          {selfie && <p className="mt-1 text-xs text-success">Selfie siap</p>}
         </div>
         <div>
           <Label htmlFor="bankName">Nama Bank</Label>
@@ -129,12 +130,12 @@ export function KycForm({ verified }: { verified: boolean }) {
         </div>
       </div>
 
-      {error && <div className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{error}</div>}
+      {error && <div className="mt-4 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
 
       <Button type="submit" size="lg" className="mt-4 w-full sm:w-auto" disabled={loading}>
         {loading ? "Memproses..." : "Submit KYC"}
       </Button>
-      <p className="mt-3 text-xs text-slate-400">
+      <p className="mt-3 text-xs text-ink-muted">
         MVP: KYC auto-approved setelah submit — status langsung VERIFIED dan Centang Biru aktif. Di produksi, data
         ini masuk antrian review manual.
       </p>
@@ -145,7 +146,7 @@ export function KycForm({ verified }: { verified: boolean }) {
 export function KycStatusCard({ status, verifiedAt }: { status: string; verifiedAt?: string }) {
   if (status === "VERIFIED") return null;
   return (
-    <div className="rounded-2xl bg-slate-100 p-4 text-sm text-slate-600">
+    <div className="rounded-lg bg-surface-sunken p-4 text-sm text-ink-muted">
       Status KYC saat ini: <b>{status}</b>
       {verifiedAt && <> · diverifikasi {formatTanggal(verifiedAt)}</>}
     </div>

@@ -37,7 +37,7 @@ export default async function AdminUserDetail({ params, searchParams }: { params
 
   return (
     <>
-      <Link href="/admin/akun" className="mb-3 inline-block text-sm font-semibold text-primary">← Semua akun</Link>
+      <Link href="/admin/akun" className="mb-3 inline-block text-sm font-semibold text-primary-ink">← Semua akun</Link>
       <PageHeader title={`@${u.username}`} desc={`${u.name} · ${u.email} · terdaftar ${formatTanggal(u.createdAt)}`}>
         <div className="flex flex-wrap gap-1.5">
           {u.role === "ADMIN" && <Badge tone="gold">ADMIN</Badge>}
@@ -70,19 +70,19 @@ export default async function AdminUserDetail({ params, searchParams }: { params
               {!self && <Act action={setRoleAction} userId={u.id} name="role" value={u.role === "ADMIN" ? "USER" : "ADMIN"} variant="secondary">{u.role === "ADMIN" ? "Turunkan ke User" : "Jadikan Admin"}</Act>}
             </div>
             <div>
-              <p className="mb-2 text-sm font-semibold text-slate-700">Status KYC</p>
+              <p className="mb-2 text-sm font-semibold text-ink">Status KYC</p>
               <div className="flex flex-wrap gap-2">
                 <Act action={setKycAction} userId={u.id} name="status" value="VERIFIED">Setujui KYC</Act>
                 <Act action={setKycAction} userId={u.id} name="status" value="REJECTED">Tolak</Act>
                 <Act action={setKycAction} userId={u.id} name="status" value="NONE">Reset</Act>
               </div>
               {(u.ktpPhotoUrl || u.selfieUrl) && (
-                <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-slate-500">
+                <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-ink-muted">
                   {u.ktpPhotoUrl && <div><p className="mb-1">Foto KTP · {u.ktpNumber}</p>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={u.ktpPhotoUrl} alt="KTP" className="max-h-44 rounded-lg border" /></div>}
                   {u.selfieUrl && <div><p className="mb-1">Selfie</p>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={u.selfieUrl} alt="Selfie" className="max-h-44 rounded-lg border" /></div>}
                 </div>
               )}
-              {u.bankName && <p className="mt-2 text-xs text-slate-500">Rekening: {u.bankName} ••••{(u.bankAccount ?? "").slice(-4)} a.n. {u.bankHolder}</p>}
+              {u.bankName && <p className="mt-2 text-xs text-ink-muted">Rekening: {u.bankName} ••••{(u.bankAccount ?? "").slice(-4)} a.n. {u.bankHolder}</p>}
             </div>
           </CardContent>
         </Card>
@@ -117,31 +117,31 @@ export default async function AdminUserDetail({ params, searchParams }: { params
 
       <h2 className="mb-2 mt-8 text-lg font-bold">Ledger terbaru</h2>
       <Table head={["Waktu", "Tipe", "Nominal", "Saldo setelah", "Keterangan"]}>
-        {ledger.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-500">Belum ada transaksi.</td></tr>}
+        {ledger.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-center text-ink-muted">Belum ada transaksi.</td></tr>}
         {ledger.map((l) => (
           <tr key={l.id}>
-            <td className="whitespace-nowrap px-4 py-2.5 text-slate-500">{formatTanggalWaktu(l.createdAt)}</td>
+            <td className="whitespace-nowrap px-4 py-2.5 text-ink-muted">{formatTanggalWaktu(l.createdAt)}</td>
             <td className="px-4 py-2.5"><Badge>{l.type}</Badge></td>
-            <td className={`whitespace-nowrap px-4 py-2.5 font-semibold tabular-nums ${l.amount < 0 ? "text-red-600" : "text-emerald-700"}`}>{formatLedgerAmount(l.amount)}</td>
+            <td className={`whitespace-nowrap px-4 py-2.5 font-semibold tabular-nums ${l.amount < 0 ? "text-danger" : "text-success"}`}>{formatLedgerAmount(l.amount)}</td>
             <td className="whitespace-nowrap px-4 py-2.5 tabular-nums">{formatRupiah(l.balanceAfter)}</td>
-            <td className="max-w-sm truncate px-4 py-2.5 text-slate-600" title={l.description}>{l.description}</td>
+            <td className="max-w-sm truncate px-4 py-2.5 text-ink-muted" title={l.description}>{l.description}</td>
           </tr>
         ))}
       </Table>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <div>
-          <h2 className="mb-2 text-sm font-bold text-slate-700">Support dikirim</h2>
+          <h2 className="mb-2 text-sm font-bold text-ink">Support dikirim</h2>
           <Table head={["Ke", "Nominal", "Status"]}>
             {sent.map((s) => (<tr key={s.id}><td className="px-4 py-2.5">@{s.receiver.username}</td><td className="px-4 py-2.5 tabular-nums">{formatRupiah(s.amount)}</td><td className="px-4 py-2.5">{STATUS_LABEL[s.status]?.split(" · ")[0] ?? s.status}</td></tr>))}
-            {sent.length === 0 && <tr><td colSpan={3} className="px-4 py-4 text-center text-slate-500">Belum ada.</td></tr>}
+            {sent.length === 0 && <tr><td colSpan={3} className="px-4 py-4 text-center text-ink-muted">Belum ada.</td></tr>}
           </Table>
         </div>
         <div>
-          <h2 className="mb-2 text-sm font-bold text-slate-700">Support diterima</h2>
+          <h2 className="mb-2 text-sm font-bold text-ink">Support diterima</h2>
           <Table head={["Dari", "Nominal", "Status"]}>
             {received.map((s) => (<tr key={s.id}><td className="px-4 py-2.5">@{s.sender.username}</td><td className="px-4 py-2.5 tabular-nums">{formatRupiah(s.amount)}</td><td className="px-4 py-2.5">{STATUS_LABEL[s.status]?.split(" · ")[0] ?? s.status}</td></tr>))}
-            {received.length === 0 && <tr><td colSpan={3} className="px-4 py-4 text-center text-slate-500">Belum ada.</td></tr>}
+            {received.length === 0 && <tr><td colSpan={3} className="px-4 py-4 text-center text-ink-muted">Belum ada.</td></tr>}
           </Table>
         </div>
       </div>

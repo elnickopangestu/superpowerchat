@@ -1,0 +1,22 @@
+<!-- @dsCard group="Formulir" height=380 subtitle="Teks, pencarian, nominal, error, textarea" -->
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Input — preview</title></head>
+<body>
+
+<div class="spc-stack" style="max-width:420px">
+<label class="spc-field">Nama tampilan
+<input class="spc-input" placeholder="Contoh: Dinda Aurel" value="Dinda Aurel">
+<span class="spc-field__hint">Tampil di live chat dan di Super Chat kamu.</span></label>
+<label class="spc-field">Email
+<input class="spc-input" aria-invalid="true" value="dinda@contoh">
+<span class="spc-field__error"><i class="spc-i" data-icon="alert" data-size="16"></i> Format email belum benar. Contoh: nama@email.com</span></label>
+<div class="spc-input-wrap"><i class="spc-i" data-icon="search" data-size="20"></i><input class="spc-input spc-input--search" placeholder="Cari kreator atau live"></div>
+<label class="spc-field">Nominal
+<span class="spc-amount-input"><span>Rp</span><input inputmode="numeric" value="50.000"></span></label>
+<label class="spc-field">Pesan
+<textarea class="spc-input" placeholder="Tulis pesan untuk kreator"></textarea></label>
+</div>
+<script>SuperpowerChat.mountIcons();</script>
+</body>
+</html>

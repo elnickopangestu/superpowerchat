@@ -17,15 +17,15 @@ export function AdminNav({ adminName }: { adminName: string }) {
   const active = (i: (typeof ITEMS)[number]) => (i.exact ? pathname === i.href : pathname.startsWith(i.href));
 
   return (
-    <aside className="border-b border-slate-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
+    <aside className="border-b border-border bg-surface lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
       <div className="flex items-center justify-between gap-3 px-4 py-3 lg:flex-col lg:items-stretch lg:gap-6 lg:py-5">
-        <Link href="/admin" className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-white">
+        <Link href="/admin" className="flex items-center gap-2 text-lg font-extrabold text-ink">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-on-primary">
             <Zap size={18} />
           </span>
           <span className="leading-tight">
             Superpowerchat
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-primary">Panel Admin</span>
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-primary-ink">Panel Admin</span>
           </span>
         </Link>
 
@@ -35,8 +35,8 @@ export function AdminNav({ adminName }: { adminName: string }) {
               key={i.href}
               href={i.href}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
-                active(i) ? "bg-primary text-white" : "text-slate-600 hover:bg-slate-100"
+                "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold transition-colors",
+                active(i) ? "bg-primary text-on-primary" : "text-ink-muted hover:bg-surface-sunken"
               )}
             >
               <i.icon size={18} />
@@ -45,9 +45,9 @@ export function AdminNav({ adminName }: { adminName: string }) {
           ))}
         </nav>
 
-        <div className="hidden border-t border-slate-200 pt-4 text-xs text-slate-500 lg:block">
-          <p className="mb-2 truncate">Masuk sebagai <b className="text-slate-700">{adminName}</b></p>
-          <Link href="/" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+        <div className="hidden border-t border-border pt-4 text-xs text-ink-muted lg:block">
+          <p className="mb-2 truncate">Masuk sebagai <b className="text-ink">{adminName}</b></p>
+          <Link href="/" className="inline-flex items-center gap-1 font-semibold text-primary-ink hover:underline">
             <ExternalLink size={13} /> Lihat situs
           </Link>
         </div>
@@ -59,8 +59,8 @@ export function AdminNav({ adminName }: { adminName: string }) {
             key={i.href}
             href={i.href}
             className={cn(
-              "flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold",
-              active(i) ? "bg-primary text-white" : "bg-slate-100 text-slate-600"
+              "flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold",
+              active(i) ? "bg-primary text-on-primary" : "bg-surface-sunken text-ink-muted"
             )}
           >
             <i.icon size={16} />
