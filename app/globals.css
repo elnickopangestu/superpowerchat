@@ -4,6 +4,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Mobile first: tak boleh ada scroll horizontal. Kalau ada elemen meluber, browser HP akan memperkecil seluruh halaman. */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   color-scheme: dark;

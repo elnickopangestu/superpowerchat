@@ -44,7 +44,7 @@ export function Stat({
   return (
     <div className="rounded-lg border border-border bg-surface p-4 shadow-sm">
       <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{label}</p>
-      <p className={cn("mt-1 text-2xl font-extrabold tabular-nums", color)}>{value}</p>
+      <p className={cn("mt-1 whitespace-nowrap text-[clamp(0.95rem,4.4vw,1.5rem)] font-extrabold tabular-nums", color)}>{value}</p>
       {sub && <p className="mt-0.5 text-xs text-ink-muted">{sub}</p>}
     </div>
   );

@@ -69,12 +69,12 @@ export function StatusBar({
     setBusy(false);
   }
 
-  const btn = "inline-flex h-9 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold transition-colors hover:bg-surface-sunken";
+  const btn = "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold transition-colors hover:bg-surface-sunken";
   const total = per * count;
 
   return (
     <div>
-      <div className="-ml-2 mt-2 flex flex-wrap items-center gap-1 text-ink-muted">
+      <div className="-ml-2.5 mt-1 flex flex-wrap items-center text-ink-muted">
         <button type="button" onClick={() => react("like")} aria-pressed={st.liked} aria-label="Suka" className={cn(btn, st.liked && "text-danger")}>
           <Heart size={19} fill={st.liked ? "currentColor" : "none"} />
           {st.likes > 0 && <span className="tabular-nums">{nf(st.likes)}</span>}

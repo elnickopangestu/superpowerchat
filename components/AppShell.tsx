@@ -47,14 +47,41 @@ const SIDEBAR: Dest[] = [
   { href: "/wallet", label: "nav.wallet", icon: Wallet, auth: true },
 ];
 
-// Bottom nav mobile: Global, Messages, (+), Notif, Profil.
-const TABS: Dest[] = [
+// Bottom nav mobile (island kaca): 3 kiri, (+) di tengah, 3 kanan = 7 tujuan.
+const TABS_LEFT: Dest[] = [
   { href: "/global", label: "t.global", icon: Globe2 },
+  { href: "/leaderboard", label: "t.leaderboard", icon: Trophy },
   { href: "/messages", label: "t.messages", icon: MessageCircle, auth: true },
-  { href: "/create", label: "t.create", icon: Plus, auth: true },
+];
+const TAB_CREATE: Dest = { href: "/create", label: "t.create", icon: Plus, auth: true };
+const TABS_RIGHT: Dest[] = [
   { href: "/notifications", label: "t.notif", icon: Heart, auth: true },
+  { href: "/wallet", label: "nav.wallet", icon: Wallet, auth: true },
   { href: "/me", label: "t.profile", icon: User, auth: true, match: (p) => p === "/me" || p.startsWith("/profile/") },
 ];
+
+/** Satu tujuan di island: ikon saja (>= 44px), titik kecil menandai halaman aktif. */
+function IslandTab({ d, active, label, badge = 0 }: { d: Dest; active: boolean; label: string; badge?: number }) {
+  return (
+    <Link
+      href={d.href}
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "relative mx-auto flex h-12 w-full min-w-11 max-w-14 items-center justify-center rounded-full transition-colors",
+        active ? "text-ink" : "text-ink-muted"
+      )}
+    >
+      <d.icon size={23} strokeWidth={active ? 2.7 : 2} />
+      {active && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-primary" aria-hidden />}
+      {badge > 0 && (
+        <span className="absolute right-1.5 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-on-primary">
+          {badge > 9 ? "9+" : badge}
+        </span>
+      )}
+    </Link>
+  );
+}
 
 function isActive(d: Dest, path: string) {
   if (d.match) return d.match(path);
@@ -107,7 +134,6 @@ export function AppShell({ session, children }: { session: NavSession; children:
   const path = usePathname() || "/";
   const router = useRouter();
   const items = SIDEBAR.filter((d) => !d.auth || session);
-  const tabs = TABS.filter((d) => !d.auth || session);
   // Tab bar disembunyikan di alur pembayaran / form panjang.
   const hideTabs = path.startsWith("/chat/") || path.startsWith("/login") || path.startsWith("/register");
 
@@ -205,8 +231,8 @@ export function AppShell({ session, children }: { session: NavSession; children:
         {/* Top bar */}
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-bg px-4 md:px-6">
           <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink md:hidden" aria-label="Superpowerchat">
-            <Logo size={30} />
-            Superpowerchat
+            <Logo size={32} />
+            <span className="hidden min-[390px]:inline">Superpowerchat</span>
           </Link>
           <form action="/search" method="get" role="search" className="relative ml-auto hidden max-w-[480px] flex-1 md:ml-0 md:block">
             <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
@@ -224,7 +250,7 @@ export function AppShell({ session, children }: { session: NavSession; children:
               <Link
                 href="/wallet"
                 aria-label={t("nav.wallet")}
-                className="flex h-11 items-center gap-1.5 rounded-full border border-border-strong px-3 text-sm font-bold text-ink hover:bg-surface-sunken"
+                className="hidden h-11 items-center gap-1.5 rounded-full border border-border-strong px-3 text-sm font-bold text-ink hover:bg-surface-sunken md:flex"
               >
                 <Wallet size={18} />
                 <span className="font-mono text-xs">{rupiahSingkat(session.balance ?? 0)}</span>
@@ -264,46 +290,55 @@ export function AppShell({ session, children }: { session: NavSession; children:
           </div>
         </header>
 
-        <main className={cn("flex-1", !hideTabs && "pb-[calc(64px+16px+env(safe-area-inset-bottom))] md:pb-0")}>
+        <main className={cn("flex-1", !hideTabs && "pb-[calc(92px+env(safe-area-inset-bottom))] md:pb-0")}>
           {children}
         </main>
       </div>
 
-      {/* Bottom nav (mobile) ala Threads: Global, Messages, (+), Notif, Profil */}
+      {/* Bottom nav (mobile first): island kaca melayang, 7 tujuan, (+) di tengah. Disembunyikan di md ke atas (sidebar). */}
       {!hideTabs && (
         <nav
           aria-label={t("nav.bottom")}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg pb-[env(safe-area-inset-bottom)] md:hidden"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:hidden"
         >
-          <div className="mx-auto flex h-16 max-w-md items-center justify-around px-2">
-            {tabs.map((d) => {
-              const active = isActive(d, path);
-              const plus = d.href === "/create";
-              return (
+          <div
+            className={cn(
+              "pointer-events-auto mx-auto h-16 w-full max-w-[420px] rounded-full border border-[var(--glass-border)] px-1.5 shadow-lg",
+              "bg-[var(--glass)] backdrop-blur-xl backdrop-saturate-150",
+              "supports-[not(backdrop-filter:blur(1px))]:bg-surface",
+              session ? "grid grid-cols-7 items-center" : "flex items-center justify-around"
+            )}
+          >
+            {session ? (
+              <>
+                {TABS_LEFT.map((d) => (
+                  <IslandTab key={d.href} d={d} active={isActive(d, path)} label={t(d.label)} />
+                ))}
                 <Link
-                  key={d.href}
-                  href={d.href}
-                  aria-label={t(d.label)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "relative flex h-12 items-center justify-center rounded-lg",
-                    plus ? "w-16 bg-surface-raised text-ink" : "w-14",
-                    !plus && (active ? "text-ink" : "text-ink-subtle")
-                  )}
+                  href={TAB_CREATE.href}
+                  aria-label={t(TAB_CREATE.label)}
+                  className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary text-on-primary shadow-glow transition-transform active:scale-95"
                 >
-                  <d.icon size={plus ? 26 : 25} strokeWidth={active && !plus ? 2.8 : 2} />
-                  {d.href === "/notifications" && !!session?.unread && (
-                    <span className="absolute right-2 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-on-primary">
-                      {session.unread > 9 ? "9+" : session.unread}
-                    </span>
-                  )}
+                  <Plus size={26} strokeWidth={2.6} />
                 </Link>
-              );
-            })}
-            {!session && (
-              <Link href="/login" className="flex h-12 items-center rounded-full px-4 text-sm font-bold text-ink">
-                {t("nav.login")}
-              </Link>
+                {TABS_RIGHT.map((d) => (
+                  <IslandTab
+                    key={d.href}
+                    d={d}
+                    active={isActive(d, path)}
+                    label={t(d.label)}
+                    badge={d.href === "/notifications" ? session.unread : 0}
+                  />
+                ))}
+              </>
+            ) : (
+              <>
+                <IslandTab d={TABS_LEFT[0]} active={isActive(TABS_LEFT[0], path)} label={t(TABS_LEFT[0].label)} />
+                <IslandTab d={TABS_LEFT[1]} active={isActive(TABS_LEFT[1], path)} label={t(TABS_LEFT[1].label)} />
+                <Link href="/login" className={cn(buttonClasses("default", "sm"), "h-11 px-5")}>
+                  {t("nav.login")}
+                </Link>
+              </>
             )}
           </div>
         </nav>

@@ -13,7 +13,7 @@ export function Tabs({ items }: { items: TabItem[] }) {
           href={i.href}
           aria-current={i.active ? "page" : undefined}
           className={cn(
-            "flex h-12 flex-1 items-center justify-center border-b-2 text-sm font-bold transition-colors",
+            "flex h-12 min-w-0 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-2 text-[13px] font-bold transition-colors md:text-sm",
             i.active ? "border-ink text-ink" : "border-transparent text-ink-subtle hover:text-ink"
           )}
         >
