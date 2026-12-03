@@ -1,3 +1,4 @@
+import { otherAccountsUnread } from "@/lib/accounts";
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -26,7 +27,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     if (u) {
       const unread = await db.notification.count({ where: { userId: session.user.id, readAt: null } }).catch(() => 0);
       const { kreditTersedia, ...rest } = u;
-      navSession = { ...rest, unread, balance: kreditTersedia };
+      const otherUnread = await otherAccountsUnread(session.user.id).catch(() => 0);
+      navSession = { ...rest, unread, balance: kreditTersedia, otherUnread };
     }
   }
 

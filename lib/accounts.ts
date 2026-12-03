@@ -10,7 +10,23 @@ export async function listLinked(userId: string) {
     select: { id: true, username: true, name: true, isVerified: true },
   });
   const um = new Map(users.map((u) => [u.id, u]));
-  return links.map((l) => um.get(l.linkedUserId)).filter(Boolean) as { id: string; username: string; name: string; isVerified: boolean }[];
+  const unread = await db.notification.groupBy({
+    by: ["userId"],
+    where: { userId: { in: [...um.keys()] }, readAt: null },
+    _count: { _all: true },
+  });
+  const um2 = new Map(unread.map((g) => [g.userId, g._count._all]));
+  return links
+    .map((l) => um.get(l.linkedUserId))
+    .filter(Boolean)
+    .map((u) => ({ ...u!, unread: um2.get(u!.id) ?? 0 })) as { id: string; username: string; name: string; isVerified: boolean; unread: number }[];
+}
+
+/** Total notifikasi belum dibaca di akun-akun lain (untuk titik merah di pemicu ganti akun). */
+export async function otherAccountsUnread(userId: string): Promise<number> {
+  const links = await db.linkedAccount.findMany({ where: { userId }, select: { linkedUserId: true } });
+  if (!links.length) return 0;
+  return db.notification.count({ where: { userId: { in: links.map((l) => l.linkedUserId) }, readAt: null } });
 }
 
 export async function linkPair(a: string, b: string) {

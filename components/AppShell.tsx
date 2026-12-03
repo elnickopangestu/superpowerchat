@@ -31,7 +31,7 @@ import { cn, rupiahSingkat } from "@/lib/utils";
 import { useI18n } from "@/components/I18nProvider";
 import type { Key } from "@/lib/i18n/dict";
 
-export type NavSession = { username: string; name: string; isVerified: boolean; isPro: boolean; unread?: number; balance?: number; role?: string } | null;
+export type NavSession = { username: string; name: string; isVerified: boolean; isPro: boolean; unread?: number; balance?: number; role?: string; otherUnread?: number } | null;
 
 type Dest = { href: string; label: Key; icon: typeof Home; auth?: boolean; match?: (p: string) => boolean };
 
@@ -189,7 +189,7 @@ export function AppShell({ session, children }: { session: NavSession; children:
               <span className="hidden lg:inline">Tersimpan</span>
             </Link>
           )}
-          {session && <AccountSwitcher me={session} />}
+          {session && <AccountSwitcher me={session} variant="row" />}
           {session?.role === "ADMIN" && (
             <Link
               href="/admin"
@@ -230,10 +230,16 @@ export function AppShell({ session, children }: { session: NavSession; children:
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-bg px-4 md:px-6">
-          <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink md:hidden" aria-label="Superpowerchat">
+          <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-extrabold tracking-tight text-ink md:hidden" aria-label="Superpowerchat">
             <Logo size={32} />
-            <span className="hidden min-[390px]:inline">Superpowerchat</span>
+            {!session && <span className="hidden min-[390px]:inline">Superpowerchat</span>}
           </Link>
+          {/* Mobile: nama pengguna + panah (gaya Instagram) membuka lembar ganti akun */}
+          {session && (
+            <span className="min-w-0 md:hidden">
+              <AccountSwitcher me={session} variant="chip" />
+            </span>
+          )}
           <form action="/search" method="get" role="search" className="relative ml-auto hidden max-w-[480px] flex-1 md:ml-0 md:block">
             <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
@@ -259,11 +265,6 @@ export function AppShell({ session, children }: { session: NavSession; children:
             <Link href="/search" aria-label={t("nav.search")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden">
               <Search size={22} />
             </Link>
-            {session && (
-              <span className="md:hidden">
-                <AccountSwitcher me={session} label={false} className="w-11 justify-center rounded-full px-0 text-ink" />
-              </span>
-            )}
             <Link href="/settings/preferences" aria-label={t("nav.settings")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden">
               <Settings size={22} />
             </Link>
