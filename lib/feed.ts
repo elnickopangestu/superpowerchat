@@ -18,6 +18,11 @@ export async function followingIds(userId: string): Promise<string[]> {
 }
 
 /** Pengecekan kedaluwarsa saat dibaca (cron Vercel Hobby hanya sekali sehari). */
+let lastExpiry = 0;
 export async function lazyExpire() {
+  // Cukup sekali per ~30 dtk per instance: tanpa ini setiap buka halaman = 2 query tambahan.
+  const now = Date.now();
+  if (now - lastExpiry < 30_000) return;
+  lastExpiry = now;
   await runExpiry().catch(() => {});
 }

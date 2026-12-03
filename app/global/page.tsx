@@ -17,11 +17,10 @@ export default async function GlobalPage({ searchParams }: { searchParams: { tab
   const me = session?.user?.id ?? null;
   const tab = ["earn", "friends"].includes(searchParams.tab ?? "") ? (searchParams.tab as string) : "all";
   const q = (searchParams.q ?? "").trim().slice(0, 60);
-  await lazyExpire();
 
   const now = new Date();
   const activeGlobal = { isGlobal: true, globalState: "ACTIVE", globalExpiresAt: { gt: now } };
-  const friends = me ? await followingIds(me) : [];
+  const [, friends] = await Promise.all([lazyExpire(), me ? followingIds(me) : Promise.resolve([] as string[])]);
   const search = q ? { OR: [{ body: { contains: q } }, { author: { username: { contains: q } } }, { author: { name: { contains: q } } }] } : {};
 
   let where: any;

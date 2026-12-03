@@ -456,8 +456,7 @@ export async function expireConversations(limit = 50) {
 
 /** Dipanggil saat halaman dibuka + cron harian. */
 export async function runExpiry() {
-  await expireGlobals();
-  await expireConversations();
+  await Promise.all([expireGlobals(), expireConversations()]);
 }
 
 // ------------------------------------------------------------

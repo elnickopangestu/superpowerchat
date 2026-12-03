@@ -37,26 +37,30 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
     select: { id: true, username: true, name: true, bio: true, isVerified: true, role: true },
   });
   if (!user || user.username === "platform") notFound();
-  await lazyExpire();
   const isMe = me === user.id;
   const tab = searchParams.tab === "lb" ? "lb" : "feeds";
-  const stats = await profileStats(user.id);
-  const isFollowing = me && !isMe ? !!(await db.follow.findUnique({ where: { followerId_followingId: { followerId: me, followingId: user.id } } })) : false;
 
-  // Feeds: status sendiri + status Global yang di-claim (menempel selamanya), diurutkan waktu.
-  const [own, claims] =
+  // Semua query di bawah saling independen: satu gelombang paralel, bukan berantai.
+  const [, stats, followRow, own, claims, supporters] = await Promise.all([
+    lazyExpire(),
+    profileStats(user.id),
+    me && !isMe
+      ? db.follow.findUnique({ where: { followerId_followingId: { followerId: me, followingId: user.id } } })
+      : Promise.resolve(null),
     tab === "feeds"
-      ? await Promise.all([
-          db.status.findMany({ where: { authorId: user.id }, orderBy: { createdAt: "desc" }, take: 50, include: statusInclude }),
-          db.claim.findMany({ where: { claimerId: user.id }, orderBy: { createdAt: "desc" }, take: 50, include: { status: { include: statusInclude } } }),
-        ])
-      : [[], []];
+      ? db.status.findMany({ where: { authorId: user.id }, orderBy: { createdAt: "desc" }, take: 50, include: statusInclude })
+      : Promise.resolve([] as any[]),
+    tab === "feeds"
+      ? db.claim.findMany({ where: { claimerId: user.id }, orderBy: { createdAt: "desc" }, take: 50, include: { status: { include: statusInclude } } })
+      : Promise.resolve([] as any[]),
+    tab === "lb" ? myTopSupporters(user.id) : Promise.resolve([] as Awaited<ReturnType<typeof myTopSupporters>>),
+  ]);
+  const isFollowing = !!followRow;
   const feed = [
     ...own.map((s) => ({ s, at: s.createdAt, pinned: false })),
     ...claims.map((c) => ({ s: c.status, at: c.createdAt, pinned: true })),
   ].sort((a, b) => +b.at - +a.at);
   const claimed = await claimedSet(me, feed.map((f) => f.s.id));
-  const supporters = tab === "lb" ? await myTopSupporters(user.id) : [];
   const base = `/profile/${user.username}`;
 
   return (

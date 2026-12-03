@@ -19,7 +19,12 @@ import { ViewBeacon } from "@/components/social/ViewBeacon";
 import { claimedSet, followingIds, lazyExpire, statusInclude } from "@/lib/feed";
 import { getT } from "@/lib/i18n/server";
 import type { Key } from "@/lib/i18n/dict";
+import { unstable_cache } from "next/cache";
 import { getTopCreators, getTopSupporters } from "@/lib/leaderboard";
+
+// Data landing sama untuk semua pengunjung: simpan 60 dtk supaya tidak query ulang tiap kunjungan.
+const cachedTopCreators = unstable_cache(() => getTopCreators({ limit: 5 }), ["landing-top-creators"], { revalidate: 60 });
+const cachedTopSupporters = unstable_cache(() => getTopSupporters({ limit: 5 }), ["landing-top-supporters"], { revalidate: 60 });
 
 export const dynamic = "force-dynamic";
 
@@ -32,8 +37,8 @@ const FEATURES: { icon: typeof MessageSquare; title: Key; desc: Key }[] = [
 async function Landing() {
   const t = getT();
   const [topCreators, topSupporters] = await Promise.all([
-    getTopCreators({ limit: 5 }),
-    getTopSupporters({ limit: 5 }),
+    cachedTopCreators(),
+    cachedTopSupporters(),
   ]);
 
   return (
@@ -123,8 +128,8 @@ export default async function HomePage() {
   if (!session?.user?.id) return <Landing />;
   const t = getT();
   const me = session.user.id;
-  await lazyExpire();
-  const ids = [me, ...(await followingIds(me))];
+  const [, following] = await Promise.all([lazyExpire(), followingIds(me)]);
+  const ids = [me, ...following];
   const statuses = await db.status.findMany({
     where: { authorId: { in: ids } },
     orderBy: { createdAt: "desc" },
