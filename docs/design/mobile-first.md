@@ -18,3 +18,19 @@ Status: wajib. Dicatat atas permintaan pemilik produk setelah tampilan mobile se
 - [ ] Konten tidak tertutup island (padding bawah >= tinggi island + safe-area)
 - [ ] Tema gelap dan terang
 - [ ] Desktop tidak rusak
+
+## Skala teks mobile (ala Threads: kecil dan padat)
+Mobile dulu, ukuran lama kembali di `md:` ke atas.
+
+| Elemen | Mobile | `md:` ke atas |
+|---|---|---|
+| Isi status / komentar / bio | 14px / 20px | 15px / 24px |
+| Nama pengguna di kartu | 14px bold | 15px |
+| Waktu, meta | 13px / 12px | 14px |
+| Judul halaman (PageTitle) | 18px | 20px |
+| Judul besar (h1 halaman) | 22px | 28px |
+| Nama profil, judul form | 20px | 24px |
+| Judul seksi (h2) | 16px | 18px |
+
+Input: 14-15px di Android. Khusus iOS dipaksa 16px lewat `@supports (-webkit-touch-callout: none)` di `globals.css` supaya Safari tidak memperbesar halaman.
+Kolom cari memakai `autocomplete="off"`, `autocapitalize="none"`, `autocorrect="off"`, `spellcheck=false`, `enterkeyhint="search"`. Strip saran clipboard di atas keyboard adalah fitur keyboard HP dan tidak bisa dimatikan dari web.
