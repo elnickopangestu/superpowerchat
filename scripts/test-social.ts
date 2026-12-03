@@ -69,7 +69,6 @@ async function mk(u: string, credit = 0) {
   ok((await S.profileStats(donor.id)).followers === 1, "follower bertambah");
   await S.recordViews([st.id, st.id], "v1"); await S.recordViews([st.id], "v1"); await S.recordViews([st.id], "v2");
   ok((await db.status.findUnique({ where: { id: st.id } }))!.viewCount === 2, "view unik per penonton");
-  console.log(fail ? `\n${fail} GAGAL` : "\nSemua lulus");
     console.log("Support dari profil");
   {
     const sup = await mk("sup" + run, 5000), cr = await mk("cr" + run), other = await mk("ot" + run);
@@ -92,5 +91,6 @@ async function mk(u: string, credit = 0) {
     ok((await db.user.findUnique({ where: { id: sup.id } }))!.kreditTersedia === 4500, "sisa dikembalikan setelah 24 jam");
   }
 
+  console.log(fail ? `\n${fail} GAGAL` : "\nSemua lulus");
 process.exit(fail ? 1 : 0);
 })();
