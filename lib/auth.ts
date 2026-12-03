@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/prisma";
+import { DEMO_EMAILS, demoEnabled } from "@/lib/demo";
 
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
@@ -56,6 +57,23 @@ export const authOptions: NextAuthOptions = {
         };
       },
     }),
+    // Login demo sekali klik: hanya bila DEMO_MODE=1 dan hanya 6 email demo yang terdaftar.
+    ...(demoEnabled()
+      ? [
+          CredentialsProvider({
+            id: "demo",
+            name: "Demo",
+            credentials: { email: { label: "Email", type: "text" } },
+            async authorize(credentials) {
+              const email = (credentials?.email || "").toLowerCase().trim();
+              if (!DEMO_EMAILS.includes(email)) return null;
+              const user = await db.user.findUnique({ where: { email } });
+              if (!user) return null;
+              return { id: user.id, email: user.email, name: user.name, username: user.username, role: user.role, isPro: user.isPro };
+            },
+          }),
+        ]
+      : []),
     // Login Google aktif otomatis kalau env diisi di produksi.
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ? [
