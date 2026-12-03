@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { ChevronRight } from "lucide-react";
@@ -17,8 +18,9 @@ export default async function PreferencesPage() {
     { href: "/settings/pro", label: t("pref.pro") },
   ];
   return (
-    <div className="mx-auto max-w-[640px] px-4 py-8 md:px-6">
-      <h1 className="text-[22px] md:text-[28px] font-extrabold leading-7 md:leading-[34px] tracking-[-0.015em]">{t("pref.title")}</h1>
+    <>
+      <PageHeader title={t("pref.title")} fallback="/" />
+      <div className="mx-auto max-w-[640px] px-4 py-8 md:px-6">
       <p className="mb-6 mt-1 text-sm text-ink-muted">{t("pref.sub")}</p>
       <PreferencesForm />
       <section className="mt-8">
@@ -53,6 +55,7 @@ export default async function PreferencesPage() {
           <SignOut />
         </section>
       )}
-    </div>
+      </div>
+    </>
   );
 }

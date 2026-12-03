@@ -1,9 +1,11 @@
+import { PageHeader } from "@/components/PageHeader";
 export const metadata = { title: "Terms — Superpowerchat" };
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 md:px-6 py-10">
-      <h1 className="text-[22px] md:text-[28px] font-extrabold leading-7 md:leading-[34px] tracking-[-0.015em]">Terms — Syarat & Ketentuan</h1>
+    <>
+      <PageHeader title="Terms" fallback="/settings/preferences" />
+      <div className="mx-auto max-w-3xl px-4 md:px-6 py-10">
       <div className="mt-6 space-y-5 text-sm leading-relaxed text-ink">
         <p>
           Superpowerchat adalah platform tempat Supporter mengirim Support kepada Creator sebagai pembayaran atas
@@ -39,6 +41,7 @@ export default function TermsPage() {
           (Centang Biru). Harga chat ditentukan bebas oleh Creator, minimal Rp1.000.
         </p>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

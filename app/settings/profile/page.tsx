@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
 import { ProfileForm } from "./profile-form";
-import { PageTitle } from "@/components/social/Tabs";
+import { PageHeader } from "@/components/PageHeader";
 import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export default async function EditProfilePage() {
   if (!u) redirect("/login");
   return (
     <div className="mx-auto max-w-[640px]">
-      <PageTitle>{t("p.edit")}</PageTitle>
+      <PageHeader title={t("p.edit")} fallback={`/profile/${u.username}`} />
       <ProfileForm name={u.name} bio={u.bio ?? ""} username={u.username} avatarUrl={u.avatarUrl} />
     </div>
   );

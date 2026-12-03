@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Home,
   Globe2,
@@ -137,6 +137,21 @@ export function AppShell({ session, children }: { session: NavSession; children:
   // Tab bar disembunyikan di alur pembayaran / form panjang.
   const hideTabs = path.startsWith("/chat/") || path.startsWith("/login") || path.startsWith("/register");
 
+  const firstPath = useRef<string | null>(null);
+  useEffect(() => {
+    // Tombol X di PageHeader memakai "kembali" hanya bila sudah ada perpindahan halaman di dalam aplikasi.
+    if (firstPath.current === null) {
+      firstPath.current = path;
+      return;
+    }
+    if (path !== firstPath.current) {
+      try {
+        sessionStorage.setItem("spc-inapp", "1");
+      } catch {
+        /* abaikan */
+      }
+    }
+  }, [path]);
   const isAdminArea = path.startsWith("/admin"); // panel admin punya layout sendiri
 
   async function handleLogout() {
