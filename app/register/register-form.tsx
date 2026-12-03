@@ -47,7 +47,7 @@ export function RegisterForm() {
         router.push("/login");
         return;
       }
-      router.push("/dashboard");
+      router.push("/");
       router.refresh();
     } catch {
       setError("Terjadi kesalahan jaringan.");

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkExpiredSupports } from "@/lib/ledger";
+import { runExpiry } from "@/lib/social";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ async function run(req: Request) {
     }
   }
   const result = await checkExpiredSupports();
+  await runExpiry();
   return NextResponse.json({ ok: true, ...result, checkedAt: new Date().toISOString() });
 }
 

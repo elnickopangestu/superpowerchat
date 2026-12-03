@@ -23,7 +23,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       where: { id: session.user.id },
       select: { username: true, name: true, isVerified: true, isPro: true },
     });
-    if (u) navSession = u;
+    if (u) {
+      const unread = await db.notification.count({ where: { userId: session.user.id, readAt: null } }).catch(() => 0);
+      navSession = { ...u, unread };
+    }
   }
 
   const lang = getLang();

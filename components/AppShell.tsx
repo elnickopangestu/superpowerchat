@@ -6,10 +6,12 @@ import { signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
 import {
   Home,
-  Compass,
+  Globe2,
+  MessageCircle,
+  Plus,
+  Heart,
+  User,
   Trophy,
-  Flame,
-  BarChart3,
   Wallet,
   Settings,
   Search,
@@ -25,26 +27,29 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/I18nProvider";
 import type { Key } from "@/lib/i18n/dict";
 
-export type NavSession = { username: string; name: string; isVerified: boolean; isPro: boolean } | null;
+export type NavSession = { username: string; name: string; isVerified: boolean; isPro: boolean; unread?: number } | null;
 
 type Dest = { href: string; label: Key; icon: typeof Home; auth?: boolean; match?: (p: string) => boolean };
 
-// Sidebar web: maksimal 6 tujuan utama, Pengaturan di dasar (desain sistem WebNav).
+// Sidebar web: tujuan yang sama dengan bottom nav + Beranda, Leaderboard, Dompet.
 const SIDEBAR: Dest[] = [
-  { href: "/", label: "nav.home", icon: Home, match: (p) => p === "/" },
-  { href: "/search", label: "nav.explore", icon: Compass },
-  { href: "/leaderboard", label: "nav.ranking", icon: Trophy },
-  { href: "/support-war", label: "nav.war", icon: Flame },
-  { href: "/dashboard", label: "nav.dashboard", icon: BarChart3, auth: true },
+  { href: "/", label: "t.home", icon: Home, match: (p) => p === "/" },
+  { href: "/global", label: "t.global", icon: Globe2 },
+  { href: "/messages", label: "t.messages", icon: MessageCircle, auth: true },
+  { href: "/create", label: "t.create", icon: Plus, auth: true },
+  { href: "/notifications", label: "t.notif", icon: Heart, auth: true },
+  { href: "/me", label: "t.profile", icon: User, auth: true, match: (p) => p === "/me" || p.startsWith("/profile/") },
+  { href: "/leaderboard", label: "t.leaderboard", icon: Trophy },
   { href: "/wallet", label: "nav.wallet", icon: Wallet, auth: true },
 ];
 
-// Tab bar mobile: maksimal 4 tab.
+// Bottom nav mobile: Global, Messages, (+), Notif, Profil.
 const TABS: Dest[] = [
-  { href: "/", label: "nav.home", icon: Home, match: (p) => p === "/" },
-  { href: "/search", label: "nav.explore", icon: Compass },
-  { href: "/leaderboard", label: "nav.ranking", icon: Trophy },
-  { href: "/wallet", label: "nav.wallet", icon: Wallet, auth: true },
+  { href: "/global", label: "t.global", icon: Globe2 },
+  { href: "/messages", label: "t.messages", icon: MessageCircle, auth: true },
+  { href: "/create", label: "t.create", icon: Plus, auth: true },
+  { href: "/notifications", label: "t.notif", icon: Heart, auth: true },
+  { href: "/me", label: "t.profile", icon: User, auth: true, match: (p) => p === "/me" || p.startsWith("/profile/") },
 ];
 
 function isActive(d: Dest, path: string) {
@@ -181,13 +186,19 @@ export function AppShell({ session, children }: { session: NavSession; children:
             />
           </form>
           <div className="ml-auto flex items-center gap-2">
-            <LanguageToggle />
-            <ThemeToggle />
+            <Link href="/search" aria-label={t("nav.search")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden">
+              <Search size={22} />
+            </Link>
+            <Link href="/settings/preferences" aria-label={t("nav.settings")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden">
+              <Settings size={22} />
+            </Link>
+            <span className="hidden md:contents"><LanguageToggle /></span>
+            <span className="hidden md:contents"><ThemeToggle /></span>
             {session ? (
               <Link
                 href={`/profile/${session.username}`}
                 aria-label={`${t("nav.profile")} @${session.username}`}
-                className="flex h-11 items-center rounded-full"
+                className="hidden h-11 items-center rounded-full md:flex"
               >
                 <Avatar name={session.name} username={session.username} size={40} />
               </Link>
@@ -204,20 +215,21 @@ export function AppShell({ session, children }: { session: NavSession; children:
           </div>
         </header>
 
-        <main className={cn("flex-1", !hideTabs && "pb-[calc(64px+14px+16px+env(safe-area-inset-bottom))] md:pb-0")}>
+        <main className={cn("flex-1", !hideTabs && "pb-[calc(64px+16px+env(safe-area-inset-bottom))] md:pb-0")}>
           {children}
         </main>
       </div>
 
-      {/* Tab bar mengambang (mobile) */}
+      {/* Bottom nav (mobile) ala Threads: Global, Messages, (+), Notif, Profil */}
       {!hideTabs && (
         <nav
           aria-label={t("nav.bottom")}
-          className="fixed inset-x-0 bottom-0 z-30 flex justify-center pb-[calc(14px+env(safe-area-inset-bottom))] md:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg pb-[env(safe-area-inset-bottom)] md:hidden"
         >
-          <div className="flex gap-1 rounded-full border border-border bg-surface-raised p-2 shadow-lg">
+          <div className="mx-auto flex h-16 max-w-md items-center justify-around px-2">
             {tabs.map((d) => {
               const active = isActive(d, path);
+              const plus = d.href === "/create";
               return (
                 <Link
                   key={d.href}
@@ -225,20 +237,22 @@ export function AppShell({ session, children }: { session: NavSession; children:
                   aria-label={t(d.label)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex h-12 w-12 items-center justify-center rounded-full",
-                    active ? "bg-primary text-on-primary" : "text-ink-muted"
+                    "relative flex h-12 items-center justify-center rounded-lg",
+                    plus ? "w-16 bg-surface-raised text-ink" : "w-14",
+                    !plus && (active ? "text-ink" : "text-ink-subtle")
                   )}
                 >
-                  <d.icon size={22} />
+                  <d.icon size={plus ? 26 : 25} strokeWidth={active && !plus ? 2.8 : 2} />
+                  {d.href === "/notifications" && !!session?.unread && (
+                    <span className="absolute right-2 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-on-primary">
+                      {session.unread > 9 ? "9+" : session.unread}
+                    </span>
+                  )}
                 </Link>
               );
             })}
             {!session && (
-              <Link
-                href="/login"
-                aria-label={t("nav.login")}
-                className="flex h-12 items-center rounded-full px-4 text-sm font-bold text-ink-muted"
-              >
+              <Link href="/login" className="flex h-12 items-center rounded-full px-4 text-sm font-bold text-ink">
                 {t("nav.login")}
               </Link>
             )}
