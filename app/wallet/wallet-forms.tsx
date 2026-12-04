@@ -6,10 +6,22 @@ import { Button } from "@/components/ui/button";
 import { Label, Select } from "@/components/ui/form";
 import { formatRupiah } from "@/lib/utils";
 
+// Nominal sebagai teks supaya kolom bisa dikosongkan (Number("") = 0 membuat "0" tidak bisa dihapus).
+function useAmount(initial: number) {
+  const [text, setText] = useState(String(initial));
+  const amount = text === "" ? 0 : Number(text);
+  return {
+    amount,
+    text,
+    setAmount: (n: number) => setText(String(n)),
+    onText: (v: string) => setText(v.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 12)),
+  };
+}
+
 // Form Beli Kredit (PRD 5.9): minimal Rp10.000, metode QRIS/VA/E-Wallet/Minimarket/Kartu (Mock).
 export function TopUpForm({ live = false, min = 50000 }: { live?: boolean; min?: number }) {
   const router = useRouter();
-  const [amount, setAmount] = useState<number>(100000);
+  const { amount, text, setAmount, onText } = useAmount(100000);
   const [method, setMethod] = useState("QRIS");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,11 +85,11 @@ export function TopUpForm({ live = false, min = 50000 }: { live?: boolean; min?:
         <Label htmlFor="topup-amount">Nominal (minimal {rp(min)})</Label>
         <input
           id="topup-amount"
-          type="number"
-          min={min}
-          step={5000}
-          value={amount}
-          onChange={(e) => setAmount(Number(e.target.value))}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          value={text}
+          onChange={(e) => onText(e.target.value)}
           className="h-11 w-full rounded-md border border-border-strong px-3 font-bold focus:border-accent focus:outline-none focus:shadow-focus"
         />
       </div>
@@ -113,7 +125,7 @@ export function WithdrawForm({
   bank?: { name: string; masked: string; holder: string } | null; live?: boolean;
 }) {
   const router = useRouter();
-  const [amount, setAmount] = useState<number>(Math.max(minWithdraw, 100000));
+  const { amount, text, setAmount, onText } = useAmount(Math.max(minWithdraw, 100000));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -185,11 +197,11 @@ export function WithdrawForm({
         <Label htmlFor="withdraw-amount">Nominal</Label>
         <input
           id="withdraw-amount"
-          type="number"
-          min={minWithdraw}
-          step={5000}
-          value={amount}
-          onChange={(e) => setAmount(Number(e.target.value))}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          value={text}
+          onChange={(e) => onText(e.target.value)}
           className="h-11 w-full rounded-md border border-border-strong px-3 font-bold focus:border-accent focus:outline-none focus:shadow-focus"
         />
       </div>
