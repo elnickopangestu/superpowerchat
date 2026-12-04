@@ -374,7 +374,7 @@ model Payout {
   fee           Int
   net           Int // nominal dikirim ke rekening
   status        String    @default("REQUESTED") // REQUESTED, PROCESSING, UNKNOWN, COMPLETED, FAILED
-  provider      String    @default("IRIS") // IRIS | MOCK
+  provider      String    @default("IRIS") // XENDIT | IRIS | MOCK (irisRef = id payout di gateway mana pun)
   irisRef       String?   @unique
   bankName      String
   bankCode      String?

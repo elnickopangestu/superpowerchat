@@ -100,3 +100,12 @@ Kunci Xendit, Midtrans, dan Iris bisa diisi di **Panel Admin -> Pengaturan API**
 - **Tes koneksi:** tombol per penyedia memanggil endpoint baca-saja (Xendit `/balance`, Midtrans status order fiktif, Iris daftar bank). Hanya memastikan kunci diterima.
 - Opsi yang tetap dari env saja (untuk uji lokal): `MIDTRANS_SNAP_URL`, `MIDTRANS_API_URL`, `IRIS_API_URL`, `XENDIT_API_URL`.
 - Tes: `npx --yes tsx scripts/test-credentials.ts` (21 pemeriksaan: enkripsi, GCM, prioritas panel/env, tidak bocor, validasi).
+
+## Withdraw lewat Xendit (belum diverifikasi di sandbox)
+
+- Aktifkan di **Admin → Pengaturan API → Xendit → "Withdraw lewat Xendit" = true** (default mati). Dengan itu Withdraw memakai Xendit; bila mati, Iris (jika ada kuncinya), selain itu mock.
+- Format: `POST /v2/payouts` `{reference_id: "SPC-WD-<id>", channel_code: "ID_BCA", channel_properties: {account_holder_name, account_number}, amount (Rupiah utuh), currency: "IDR"}` dengan header `Idempotency-key`. Format ini diambil dari spesifikasi pihak ketiga dan belum dicocokkan dengan sandbox; uji dulu dengan nominal kecil.
+- Webhook: pasang `https://<domain>/api/payments/xendit/payout-notify` (event Payout) di dashboard Xendit; token sama dengan webhook Top Up. Status selalu diambil ulang dari `GET /v2/payouts/{id}`.
+- Aturan uang sama dengan Iris: hanya penolakan 4xx yang jelas yang me-refund otomatis; respons tak pasti = UNKNOWN (admin memutuskan di `/admin/uang`); REVERSED dan status asing tidak mengubah apa pun; nominal dari Xendit harus sama dengan nominal kita.
+- Xendit tidak punya validasi nama rekening: hanya kode bank yang dicek (BCA, BNI, BRI, Mandiri, Permata, CIMB, BSI, BTN, Danamon, Maybank). id payout disimpan di kolom `Payout.irisRef`.
+- Uji logika: `scripts/test-xendit-payout.mjs` (Xendit tiruan, port 4013).

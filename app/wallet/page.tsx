@@ -6,8 +6,7 @@ import { WalletCard } from "@/components/WalletCard";
 import { TopUpForm, WithdrawForm } from "./wallet-forms";
 import { formatLedgerAmount, cn, formatTanggalWaktu, ledgerText, formatRupiah } from "@/lib/utils";
 
-import { irisEnabled } from "@/lib/iris";
-import { syncPayout } from "@/lib/payouts";
+import { payoutProvider, syncPayout } from "@/lib/payouts";
 import { getSettings } from "@/lib/settings";
 import { gatewayEnabled, syncOrder } from "@/lib/payments";
 import { CheckOrderButton } from "@/components/wallet-order-check";
@@ -24,8 +23,8 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
   const me0 = await db.user.findUnique({ where: { id: session.user.id } });
   if (!me0) redirect("/login");
   // Withdraw yang masih diproses: tanya Iris sekarang supaya status/saldo langsung terbarui.
-  const irisLive = await irisEnabled();
-  if (irisLive) {
+  const payoutLive = (await payoutProvider()) !== "MOCK";
+  if (payoutLive) {
     const open = await db.payout.findMany({ where: { userId: me0.id, status: "PROCESSING", irisRef: { not: null } }, take: 3, select: { id: true } });
     for (const p of open) await syncPayout(p.id, me0.id).catch(() => null);
   }
@@ -68,7 +67,7 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
           minWithdraw={cfg.minWithdraw}
           feeBase={cfg.withdrawFee}
           bank={bank}
-          live={irisLive}
+          live={payoutLive}
         />
       </div>
 

@@ -4,7 +4,7 @@ import { Badge, Flash, PageHeader } from "@/components/admin/ui";
 import { saveApiSettingsAction, testApiAction } from "@/app/admin/actions";
 import { credStatus, type Provider } from "@/lib/credentials";
 import { topUpProvider } from "@/lib/payments";
-import { irisEnabled } from "@/lib/iris";
+import { payoutProvider } from "@/lib/payouts";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +15,9 @@ const PROVIDERS: { id: Provider; name: string; desc: string; hook?: (origin: str
   {
     id: "xendit",
     name: "Xendit",
-    desc: "Top Up (QRIS dan metode lain). Withdraw Xendit belum tersedia.",
+    desc: "Top Up (QRIS dan metode lain) dan Withdraw ke rekening bank (aktifkan lewat \"Withdraw lewat Xendit\" = true; uji di mode test dulu).",
     hook: (o) => `${o}/api/payments/xendit/notify`,
-    hookNote: "Pasang di dashboard Xendit → Webhooks, event Payment Session.",
+    hookNote: "Pasang di dashboard Xendit → Webhooks, event Payment Session. Untuk Withdraw, pasang juga URL payout: <domain>/api/payments/xendit/payout-notify (event Payout).",
   },
   {
     id: "midtrans",
@@ -42,7 +42,7 @@ const SOURCE = {
 };
 
 export default async function AdminApiPage({ searchParams }: { searchParams: { ok?: string; err?: string } }) {
-  const [status, topup, wd] = await Promise.all([credStatus(), topUpProvider(), irisEnabled()]);
+  const [status, topup, wd] = await Promise.all([credStatus(), topUpProvider(), payoutProvider()]);
   const origin = (process.env.NEXTAUTH_URL || "").replace(/\/$/, "") || "https://superpowerchat.com";
   const topupLabel = { XENDIT: "Xendit", MIDTRANS: "Midtrans", MOCK: "Mock (tanpa uang sungguhan)" }[topup];
 
@@ -58,7 +58,7 @@ export default async function AdminApiPage({ searchParams }: { searchParams: { o
         </div>
         <div className="rounded-lg border border-border bg-surface p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Withdraw aktif lewat</p>
-          <p className="mt-1 text-lg font-extrabold text-ink">{wd ? "Midtrans Iris" : "Mock (tanpa uang sungguhan)"}</p>
+          <p className="mt-1 text-lg font-extrabold text-ink">{{ XENDIT: "Xendit", IRIS: "Midtrans Iris", MOCK: "Mock (tanpa uang sungguhan)" }[wd]}</p>
         </div>
       </div>
 

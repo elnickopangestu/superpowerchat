@@ -21,6 +21,7 @@ export const CRED_FIELDS: CredField[] = [
   { id: "xendit.secretKey", provider: "xendit", label: "Secret key", hint: "Xendit → Settings → API Keys (mode Test: xnd_development_…)", secret: true, env: "XENDIT_SECRET_KEY" },
   { id: "xendit.webhookToken", provider: "xendit", label: "Token webhook", hint: "Xendit → Settings → Webhooks (callback token)", secret: true, env: "XENDIT_WEBHOOK_TOKEN" },
   { id: "xendit.allowedChannels", provider: "xendit", label: "Metode bayar (opsional)", hint: "Kosong = semua yang aktif. Contoh: QRIS", secret: false, env: "XENDIT_ALLOWED_CHANNELS", placeholder: "QRIS" },
+  { id: "xendit.payoutEnabled", provider: "xendit", label: "Withdraw lewat Xendit", hint: "true = kirim Withdraw lewat Xendit (uji di mode test dulu). Kosong/false = mati", secret: false, env: "XENDIT_PAYOUT_ENABLED", placeholder: "false" },
   { id: "midtrans.serverKey", provider: "midtrans", label: "Server key", hint: "Midtrans → Settings → Access Keys", secret: true, env: "MIDTRANS_SERVER_KEY" },
   { id: "midtrans.isProduction", provider: "midtrans", label: "Mode produksi", hint: "true = live, kosong/false = sandbox", secret: false, env: "MIDTRANS_IS_PRODUCTION", placeholder: "false" },
   { id: "midtrans.enabledPayments", provider: "midtrans", label: "Metode bayar (opsional)", hint: "Contoh: gopay atau other_qris,gopay", secret: false, env: "MIDTRANS_ENABLED_PAYMENTS", placeholder: "gopay" },
@@ -128,7 +129,7 @@ export function validateCredValue(id: string, value: string): string | null {
   if (!value) return "Nilai kosong.";
   if (value.length > MAX_LEN) return `Terlalu panjang (maks ${MAX_LEN} karakter).`;
   if (/\s/.test(value)) return "Tidak boleh mengandung spasi atau baris baru.";
-  if (/(isProduction)$/.test(id) && !["true", "false"].includes(value)) return "Isi true atau false.";
+  if (/(isProduction|payoutEnabled)$/.test(id) && !["true", "false"].includes(value)) return "Isi true atau false.";
   return null;
 }
 

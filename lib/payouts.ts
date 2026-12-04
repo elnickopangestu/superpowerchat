@@ -1,4 +1,4 @@
-// Withdraw ke rekening bank. Aturan uang (jangan dilanggar):
+// Withdraw ke rekening bank (Xendit atau Iris; kolom irisRef menyimpan id payout gateway mana pun). Aturan uang (jangan dilanggar):
 //  1. Saldo dipotong lebih dulu dalam satu transaksi dengan guard "saldo cukup" (tidak bisa tarik ganda/melebihi saldo).
 //  2. Refund hanya saat payout PASTI gagal (Iris menolak, atau status gagal dari Iris). Hasil tidak pasti = UNKNOWN,
 //     tanpa refund otomatis, diputuskan admin setelah mengecek dashboard Iris.
@@ -10,9 +10,13 @@ import {
   IrisError, approvePayout, createPayout, getPayout, irisEnabled, mapPayoutStatus, nameMatches, resolveBank, validateAccount,
   type IrisPayout,
 } from "@/lib/iris";
+import { XenditError, createXenditPayout, getXenditPayout, mapXenditPayoutStatus, resolveXenditBank, xenditPayoutEnabled, type XenditPayout } from "@/lib/xendit";
 
 const ACTIVE = ["REQUESTED", "PROCESSING", "UNKNOWN"];
 const MAX_ACTIVE = 3;
+
+/** Penyedia Withdraw: Xendit bila diaktifkan di panel, lalu Iris bila kuncinya diisi, selain itu mock. */
+export const payoutProvider = async () => ((await xenditPayoutEnabled()) ? "XENDIT" : (await irisEnabled()) ? "IRIS" : "MOCK") as "XENDIT" | "IRIS" | "MOCK";
 
 const last4 = (s: string) => s.slice(-4);
 
@@ -35,10 +39,12 @@ export async function requestWithdraw(userId: string, amount: number) {
   const net = amount - fee;
   if (net <= 0) throw new Error("Nominal terlalu kecil setelah biaya.");
 
-  // Validasi rekening SEBELUM uang bergerak (hanya mode Iris).
+  // Validasi rekening SEBELUM uang bergerak. Xendit tidak punya validasi nama rekening: hanya kode bank yang dicek.
   let bankCode: string | null = null;
-  const live = await irisEnabled();
-  if (live) {
+  const provider = await payoutProvider();
+  const live = provider !== "MOCK";
+  if (provider === "XENDIT") bankCode = resolveXenditBank(user.bankName);
+  if (provider === "IRIS") {
     try {
       const bank = await resolveBank(user.bankName);
       bankCode = bank.code;
@@ -61,7 +67,7 @@ export async function requestWithdraw(userId: string, amount: number) {
       data: {
         userId, amount, fee, net,
         status: live ? "REQUESTED" : "COMPLETED",
-        provider: live ? "IRIS" : "MOCK",
+        provider,
         bankName: user.bankName!, bankCode, bankAccount: user.bankAccount!, bankHolder: user.bankHolder!,
         completedAt: live ? null : new Date(),
       },
@@ -76,6 +82,22 @@ export async function requestWithdraw(userId: string, amount: number) {
   });
 
   if (!live) return { payoutId: payout.id, received: net, fee, status: "COMPLETED" as const, mode: "mock" as const };
+
+  if (provider === "XENDIT") {
+    try {
+      const r = await createXenditPayout({ id: payout.id, name: user.bankHolder!, account: user.bankAccount!, channel: bankCode!, amount: net });
+      await db.payout.update({ where: { id: payout.id }, data: { irisRef: r.payoutId, status: "PROCESSING", gatewayStatus: r.status } });
+      return { payoutId: payout.id, received: net, fee, status: "PROCESSING" as const, mode: "xendit" as const };
+    } catch (e) {
+      if (e instanceof XenditError && e.definitive) {
+        await failPayout(payout.id, e.message);
+        throw new Error("Withdraw ditolak oleh sistem pembayaran. Saldo kamu dikembalikan. Periksa data rekening lalu coba lagi.");
+      }
+      console.error("[xendit] payout create tidak pasti", e instanceof Error ? e.message : e);
+      await db.payout.update({ where: { id: payout.id }, data: { status: "UNKNOWN", gatewayStatus: "create_unknown", failReason: e instanceof Error ? e.message.slice(0, 300) : "unknown" } });
+      return { payoutId: payout.id, received: net, fee, status: "UNKNOWN" as const, mode: "xendit" as const };
+    }
+  }
 
   // Kirim ke Iris. Bedakan "pasti ditolak" (refund) dari "tidak pasti" (UNKNOWN, tanpa refund).
   try {
@@ -119,30 +141,44 @@ export async function completePayout(payoutId: string) {
   return r.count === 1;
 }
 
-/** Terapkan detail payout dari Iris. Status tak dikenal dan nominal tak cocok tidak mengubah apa pun. */
-export async function applyPayoutDetail(payoutId: string, d: IrisPayout) {
+type Detail = { status?: string; amount?: number; error?: string; label: string; map: (s?: string) => "COMPLETED" | "FAILED" | "PROCESSING" | "UNRECOGNIZED" };
+
+/** Terapkan status payout dari gateway. Status tak dikenal dan nominal tak cocok tidak mengubah apa pun. */
+async function applyDetail(payoutId: string, d: Detail) {
   const p = await db.payout.findUnique({ where: { id: payoutId } });
   if (!p) throw new Error("Payout tidak ditemukan.");
-  if (d.amount !== undefined && Math.round(parseFloat(d.amount)) !== p.net) {
-    console.error("[iris] nominal payout tidak cocok", payoutId, d.amount, p.net);
+  if (d.amount !== undefined && Math.round(d.amount) !== p.net) {
+    console.error(`[${d.label}] nominal payout tidak cocok`, payoutId, d.amount, p.net);
     await db.payout.update({ where: { id: payoutId }, data: { gatewayStatus: `amount_mismatch:${d.status ?? ""}` } });
     return { status: p.status, changed: false };
   }
-  const next = mapPayoutStatus(d.status);
+  const next = d.map(d.status);
   if (next === "COMPLETED") return { status: "COMPLETED", changed: await completePayout(payoutId) };
-  if (next === "FAILED") return { status: "FAILED", changed: await failPayout(payoutId, d.error_message || `Iris: ${d.status}`) };
-  if (next === "UNRECOGNIZED") console.error("[iris] status tidak dikenal", payoutId, d.status);
+  if (next === "FAILED") return { status: "FAILED", changed: await failPayout(payoutId, d.error || `${d.label}: ${d.status}`) };
+  if (next === "UNRECOGNIZED") console.error(`[${d.label}] status tidak dikenal`, payoutId, d.status);
   if (d.status && d.status !== p.gatewayStatus) await db.payout.update({ where: { id: payoutId }, data: { gatewayStatus: d.status } });
   return { status: p.status, changed: false };
 }
+
+export const applyPayoutDetail = (payoutId: string, d: IrisPayout) =>
+  applyDetail(payoutId, { status: d.status, amount: d.amount !== undefined ? parseFloat(d.amount) : undefined, error: d.error_message, label: "iris", map: mapPayoutStatus });
+
+export const applyXenditPayout = (payoutId: string, d: XenditPayout) =>
+  applyDetail(payoutId, { status: d.status, amount: typeof d.amount === "number" ? d.amount : undefined, error: d.failure_code ? `Xendit: ${d.failure_code}` : undefined, label: "xendit", map: mapXenditPayoutStatus });
 
 /** Tanya Iris untuk payout yang punya reference_no dan belum final. */
 export async function syncPayout(payoutId: string, userId?: string) {
   const p = await db.payout.findFirst({ where: { id: payoutId, ...(userId ? { userId } : {}) } });
   if (!p) throw new Error("Payout tidak ditemukan.");
-  if (!ACTIVE.includes(p.status) || !p.irisRef || !(await irisEnabled())) return p;
-  const d = await getPayout(p.irisRef);
-  if (d) await applyPayoutDetail(p.id, d);
+  if (!ACTIVE.includes(p.status) || !p.irisRef) return p;
+  if (p.provider === "XENDIT") {
+    const d = await getXenditPayout(p.irisRef);
+    if (d && d.id === p.irisRef) await applyXenditPayout(p.id, d);
+  } else {
+    if (!(await irisEnabled())) return p;
+    const d = await getPayout(p.irisRef);
+    if (d) await applyPayoutDetail(p.id, d);
+  }
   return db.payout.findUniqueOrThrow({ where: { id: p.id } });
 }
 
