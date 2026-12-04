@@ -100,7 +100,7 @@ export function StatusCard({
             {t("s.claimed")} · +{formatRupiah(s.perClaimAmount)}
           </p>
         )}
-        <StatusBar statusId={s.id} eng={eng ?? EMPTY_ENG} loggedIn={!!viewerId} isMine={isMine} canBoost={isMine && s.isGlobal && s.globalState !== "ACTIVE"} />
+        <StatusBar statusId={s.id} eng={eng ?? EMPTY_ENG} loggedIn={!!viewerId} isMine={isMine} canBoost={isMine && s.isGlobal && s.globalState !== "ACTIVE"} share={{ username: s.author.username, body: s.body, isGlobal: s.isGlobal, globalState: s.globalState }} />
         <div className="mt-1 flex items-center gap-3 text-xs text-ink-subtle">
           <span className="inline-flex items-center gap-1">
             <Eye size={14} /> {new Intl.NumberFormat("id-ID").format(s.viewCount)} {t("s.views")}

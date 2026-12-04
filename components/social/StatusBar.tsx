@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Heart, MessageCircle, Repeat2, Bookmark, Rocket } from "lucide-react";
+import { Heart, MessageCircle, Repeat2, Bookmark, Rocket, Send } from "lucide-react";
+import { ShareSheet, type ShareInfo } from "@/components/social/ShareSheet";
 import { Button } from "@/components/ui/button";
 import { cn, formatRupiah } from "@/lib/utils";
 import type { Eng } from "@/lib/engage";
@@ -24,17 +25,20 @@ export function StatusBar({
   loggedIn,
   isMine,
   canBoost,
+  share,
 }: {
   statusId: string;
   eng: Eng;
   loggedIn: boolean;
   isMine: boolean;
   canBoost: boolean;
+  share: Omit<ShareInfo, "statusId" | "isMine">;
 }) {
   const router = useRouter();
   const [st, setSt] = useState(eng);
   const [err, setErr] = useState("");
   const [boostOpen, setBoostOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [per, setPer] = useState(100);
   const [count, setCount] = useState(100);
   const [busy, setBusy] = useState(false);
@@ -94,6 +98,9 @@ export function StatusBar({
           <Repeat2 size={20} />
           {st.reposts > 0 && <span className="tabular-nums">{nf(st.reposts)}</span>}
         </button>
+        <button type="button" onClick={() => setShareOpen(true)} aria-label="Bagikan" className={btn}>
+          <Send size={19} />
+        </button>
         <button type="button" onClick={() => react("save")} aria-pressed={st.saved} aria-label="Simpan" className={cn(btn, st.saved && "text-accent-ink")}>
           <Bookmark size={19} fill={st.saved ? "currentColor" : "none"} />
         </button>
@@ -103,6 +110,7 @@ export function StatusBar({
           </button>
         )}
       </div>
+      {shareOpen && <ShareSheet info={{ statusId, isMine, ...share }} onClose={() => setShareOpen(false)} />}
       {err && <p className="mt-1 text-xs font-semibold text-danger">{err}</p>}
       {boostOpen && (
         <div className="mt-2 flex flex-col gap-2 rounded-lg border border-border p-3">

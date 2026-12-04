@@ -16,6 +16,17 @@ export const dynamic = "force-dynamic";
 type C = { id: string; authorId: string; parentId: string | null; body: string; isClaim: boolean; createdAt: Date };
 const MAX_INDENT = 3; // lebih dalam dari ini dirender sejajar agar tetap terbaca di layar kecil
 
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const s = await db.status.findUnique({ where: { id: params.id }, select: { body: true, author: { select: { username: true } } } });
+  if (!s) return {};
+  const desc = s.body.length > 160 ? s.body.slice(0, 157).trimEnd() + "…" : s.body;
+  return {
+    title: `@${s.author.username} di Superpowerchat`,
+    description: desc,
+    openGraph: { title: `@${s.author.username} di Superpowerchat`, description: desc, type: "article" as const },
+  };
+}
+
 export default async function StatusPage({ params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
   const me = session?.user?.id ?? null;
