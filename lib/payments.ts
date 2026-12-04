@@ -21,7 +21,9 @@ export async function startTopUp(userId: string, amount: number, origin: string)
 
   const provider = await topUpProvider();
   if (provider === "MOCK") {
-    const r = await topUp(userId, amount); // mock
+    // Mock = Kredit gratis. Di produksi (juga preview, yang memakai database yang sama) dilarang keras.
+    if (process.env.NODE_ENV === "production") throw new Error("Top Up belum tersedia. Hubungi admin.");
+    const r = await topUp(userId, amount); // mock (hanya pengembangan lokal)
     return { mode: "mock" as const, ...r };
   }
 

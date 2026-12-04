@@ -43,6 +43,8 @@ export async function requestWithdraw(userId: string, amount: number) {
   let bankCode: string | null = null;
   const provider = await payoutProvider();
   const live = provider !== "MOCK";
+  // Mock = Kredit terpotong tanpa uang terkirim. Di produksi (juga preview) ditolak SEBELUM saldo bergerak.
+  if (!live && process.env.NODE_ENV === "production") throw new Error("Withdraw belum tersedia. Hubungi admin.");
   if (provider === "XENDIT") bankCode = resolveXenditBank(user.bankName);
   if (provider === "IRIS") {
     try {
