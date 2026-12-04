@@ -18,7 +18,7 @@ export const POST = authed(async (userId, req) => {
   if (!(await bcrypt.compare(password, other.passwordHash))) throw new Error(fail);
   if (other.id === userId) throw new Error("Itu akun yang sedang kamu pakai.");
   await linkPair(userId, other.id);
-  return { account: { id: other.id, username: other.username, name: other.name, isVerified: other.isVerified, isPro: other.isPro } };
+  return { account: { id: other.id, username: other.username, name: other.name, isVerified: other.isVerified, isPro: other.isPro, blueForever: other.blueForever } };
 });
 
 // DELETE { userId }: lepas tautan

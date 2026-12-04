@@ -23,7 +23,7 @@ export type CreatorRow = {
   name: string;
   avatarUrl: string | null;
   isVerified: boolean;
-  isPro: boolean;
+  isPro: boolean; blueForever: boolean;
   replied: number;
   responseRate: number;
   earned: number;
@@ -55,6 +55,7 @@ export async function getTopCreators(opts: {
           avatarUrl: true,
           isVerified: true,
           isPro: true,
+          blueForever: true,
         },
       },
     },
@@ -87,6 +88,7 @@ export async function getTopCreators(opts: {
     avatarUrl: r.avatarUrl,
     isVerified: r.isVerified,
     isPro: r.isPro,
+    blueForever: r.blueForever,
     replied: r.replied,
     earned: r.earned,
     responseRate:
@@ -105,7 +107,7 @@ export type SupporterRow = {
   name: string;
   avatarUrl: string | null;
   isVerified: boolean;
-  isPro: boolean;
+  isPro: boolean; blueForever: boolean;
   totalSupport: number;
   totalNominal: number;
   creatorsHelped: number;
@@ -137,6 +139,7 @@ export async function getTopSupporters(opts: {
           avatarUrl: true,
           isVerified: true,
           isPro: true,
+          blueForever: true,
         },
       },
     },
@@ -166,6 +169,7 @@ export async function getTopSupporters(opts: {
     avatarUrl: r.avatarUrl,
     isVerified: r.isVerified,
     isPro: r.isPro,
+    blueForever: r.blueForever,
     totalSupport: r.totalSupport,
     totalNominal: r.totalNominal,
     creatorsHelped: r.receivers.size,
@@ -181,7 +185,7 @@ export type WarRow = {
   name: string;
   avatarUrl: string | null;
   isVerified: boolean;
-  isPro: boolean;
+  isPro: boolean; blueForever: boolean;
   uniqueSupporters: number;
   totalNominal: number;
   points: number;
@@ -206,6 +210,7 @@ export async function getSupportWarStandings(limit = 10): Promise<WarRow[]> {
           avatarUrl: true,
           isVerified: true,
           isPro: true,
+          blueForever: true,
         },
       },
     },
@@ -234,6 +239,7 @@ export async function getSupportWarStandings(limit = 10): Promise<WarRow[]> {
     avatarUrl: r.avatarUrl,
     isVerified: r.isVerified,
     isPro: r.isPro,
+    blueForever: r.blueForever,
     uniqueSupporters: r.senders.size,
     totalNominal: r.totalNominal,
     points: r.senders.size * 10 + Math.floor(r.totalNominal / 10000),

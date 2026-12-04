@@ -21,7 +21,7 @@ export type CardStatus = {
   globalState: string;
   globalExpiresAt: Date | null;
   boostOfId?: string | null;
-  author: { id: string; username: string; name: string; isVerified: boolean; isPro?: boolean; avatarUrl?: string | null };
+  author: { id: string; username: string; name: string; isVerified: boolean; isPro?: boolean; blueForever?: boolean; avatarUrl?: string | null };
 };
 
 export function timeAgo(d: Date): string {
@@ -75,7 +75,7 @@ export function StatusCard({
           <Link href={`/profile/${s.author.username}`} className="truncate text-sm md:text-[15px] font-bold text-ink hover:underline">
             {s.author.username}
           </Link>
-          {s.author.isVerified && <VerifiedBadge size={14} pro={s.author.isPro} />}
+          {s.author.isVerified && <VerifiedBadge size={14} pro={s.author.isPro || s.author.blueForever} />}
           <Link href={`/status/${s.id}`} className="text-[13px] text-ink-subtle hover:underline md:text-sm">{timeAgo(s.createdAt)}</Link>
           {s.isGlobal && (
             <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary-ink">

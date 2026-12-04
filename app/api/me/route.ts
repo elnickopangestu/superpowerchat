@@ -21,6 +21,7 @@ export async function GET() {
       role: true,
       isVerified: true,
       isPro: true,
+      blueForever: true,
       proUntil: true,
       kycStatus: true,
       chatPrice: true,

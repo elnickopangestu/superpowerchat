@@ -35,6 +35,7 @@ model User {
 
   // Level
   isVerified    Boolean   @default(false) // Centang Biru
+  blueForever   Boolean   @default(false) // Centang biru permanen (dipilih admin), tidak tergantung PRO
   isPro         Boolean   @default(false)
   proUntil      DateTime?
 

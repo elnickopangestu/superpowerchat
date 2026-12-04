@@ -98,10 +98,22 @@ export async function toggleBanAction(formData: FormData) {
 export async function toggleVerifiedAction(formData: FormData) {
   const admin = await requireAdmin();
   const { id, user, path } = await loadTarget(admin, formData);
+  if (user.blueForever) back(path, "err", "Akun ini biru permanen. Cabut biru permanen dulu.");
   await db.user.update({ where: { id }, data: { isVerified: !user.isVerified } });
   await audit(admin.id, "USER_VERIFIED", `@${user.username} → ${!user.isVerified}`, id);
   revalidatePath(path);
   back(path, "ok", "Centang biru diperbarui.");
+}
+
+/** Centang biru permanen: tidak tergantung PRO atau masa berlaku. Ikut mengaktifkan centang verified. */
+export async function toggleBlueForeverAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const { id, user, path } = await loadTarget(admin, formData);
+  const on = !user.blueForever;
+  await db.user.update({ where: { id }, data: { blueForever: on, ...(on ? { isVerified: true } : {}) } });
+  await audit(admin.id, "USER_BLUE_FOREVER", `@${user.username} → ${on ? "biru permanen" : "dicabut"}`, id);
+  revalidatePath(path);
+  back(path, "ok", on ? "Centang biru permanen diberikan." : "Centang biru permanen dicabut (centang mengikuti KYC/PRO).");
 }
 
 export async function setKycAction(formData: FormData) {

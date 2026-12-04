@@ -4,7 +4,7 @@ import { runExpiry } from "@/lib/social";
 export { engagementMap } from "@/lib/engage";
 
 export const statusInclude = {
-  author: { select: { id: true, username: true, name: true, isVerified: true, isPro: true, avatarUrl: true } },
+  author: { select: { id: true, username: true, name: true, isVerified: true, isPro: true, blueForever: true, avatarUrl: true } },
 } as const;
 
 /** ID status yang sudah di-claim oleh viewer (untuk menyembunyikan kotak claim). */

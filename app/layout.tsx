@@ -22,7 +22,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   if (session?.user?.id) {
     const u = await db.user.findUnique({
       where: { id: session.user.id },
-      select: { username: true, name: true, isVerified: true, isPro: true, kreditTersedia: true, role: true, avatarUrl: true },
+      select: { username: true, name: true, isVerified: true, isPro: true, blueForever: true, kreditTersedia: true, role: true, avatarUrl: true },
     });
     if (u) {
       const unread = await db.notification.count({ where: { userId: session.user.id, readAt: null } }).catch(() => 0);

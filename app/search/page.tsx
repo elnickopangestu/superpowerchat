@@ -29,7 +29,7 @@ function Row({ u, q, me, following }: { u: SearchResult; q: string; me: string |
         <span className="min-w-0">
           <span className="flex items-center gap-1.5">
             <span className="truncate text-sm md:text-[15px] font-bold text-ink">{u.username}</span>
-            {u.isVerified && <VerifiedBadge size={14} pro={u.isPro} />}
+            {u.isVerified && <VerifiedBadge size={14} pro={u.isPro || u.blueForever} />}
             {u.isPro && <span className="text-[11px] font-bold text-warning">PRO</span>}
           </span>
           <span className="block truncate text-sm text-ink-muted">{u.name}</span>

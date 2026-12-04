@@ -64,7 +64,7 @@ export default async function SupportPageView({
               <h1 className="flex flex-wrap items-center gap-2 text-xl font-extrabold">
                 {user.name}
                 {user.isVerified && (
-                  <VerifiedBadge size={20} pro={user.isPro} />
+                  <VerifiedBadge size={20} pro={user.isPro || user.blueForever} />
                 )}
                 {user.isPro && <Badge tone="gold">PRO</Badge>}
               </h1>

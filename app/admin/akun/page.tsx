@@ -10,6 +10,7 @@ const FILTERS: Record<string, { label: string; where: Prisma.UserWhereInput }> =
   all: { label: "Semua", where: {} },
   creator: { label: "Verified", where: { isVerified: true } },
   pro: { label: "PRO", where: { isPro: true } },
+  blue: { label: "Biru permanen", where: { blueForever: true } },
   kyc: { label: "KYC menunggu", where: { kycStatus: "PENDING" } },
   banned: { label: "Diblokir", where: { isBanned: true } },
   admin: { label: "Admin", where: { role: "ADMIN" } },
@@ -27,7 +28,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: {
   const users = await db.user.findMany({
     where, orderBy: { createdAt: "desc" }, take: PAGE_SIZE + 1, skip: (page - 1) * PAGE_SIZE,
     select: {
-      id: true, username: true, name: true, email: true, role: true, category: true, isVerified: true, isPro: true,
+      id: true, username: true, name: true, email: true, role: true, category: true, isVerified: true, isPro: true, blueForever: true,
       isBanned: true, kycStatus: true, kreditTersedia: true, kreditTerkunci: true, createdAt: true,
     },
   });
@@ -68,7 +69,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: {
             <td className="px-4 py-2.5">
               <div className="flex flex-wrap gap-1">
                 {u.role === "ADMIN" && <Badge tone="gold">ADMIN</Badge>}
-                {u.isVerified && <Badge tone="blue">Verified</Badge>}
+                {u.blueForever ? <Badge tone="blue">Biru permanen</Badge> : u.isVerified && <Badge tone={u.isPro ? "blue" : "slate"}>{u.isPro ? "Biru (PRO)" : "Abu-abu (KYC)"}</Badge>}
                 {u.isPro && <Badge tone="gold">PRO</Badge>}
                 {u.kycStatus === "PENDING" && <Badge tone="red">KYC menunggu</Badge>}
                 {u.isBanned && <Badge tone="red">Diblokir</Badge>}

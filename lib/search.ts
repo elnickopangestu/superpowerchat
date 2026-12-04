@@ -16,7 +16,7 @@ export type SearchResult = {
   bio: string | null;
   category: string;
   isVerified: boolean;
-  isPro: boolean;
+  isPro: boolean; blueForever: boolean;
   chatPrice: number;
   rating: number;
   ratingCount: number;
@@ -32,6 +32,7 @@ const SELECT = {
   category: true,
   isVerified: true,
   isPro: true,
+  blueForever: true,
   chatPrice: true,
   rating: true,
   ratingCount: true,
@@ -52,7 +53,7 @@ export async function suggestedUsers({ limit = 12, excludeId }: { limit?: number
   const rows = await db.user.findMany({
     where: { ...NOT_SYSTEM, ...(excludeId ? { id: { not: excludeId } } : {}) },
     select: SELECT,
-    orderBy: [{ isPro: "desc" }, { isVerified: "desc" }, { totalEarned: "desc" }, { createdAt: "asc" }],
+    orderBy: [{ blueForever: "desc" }, { isPro: "desc" }, { isVerified: "desc" }, { totalEarned: "desc" }, { createdAt: "asc" }],
     take: limit,
   });
   return withFollowers(rows);
@@ -79,7 +80,7 @@ export async function searchUsers({
       ...(query ? { OR: [{ username: textMatch(query) }, { name: textMatch(query) }] } : {}),
     },
     select: SELECT,
-    orderBy: [{ isPro: "desc" }, { isVerified: "desc" }, { totalEarned: "desc" }, { createdAt: "asc" }],
+    orderBy: [{ blueForever: "desc" }, { isPro: "desc" }, { isVerified: "desc" }, { totalEarned: "desc" }, { createdAt: "asc" }],
     take: limit,
   });
   return withFollowers(rows);

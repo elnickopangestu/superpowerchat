@@ -31,7 +31,7 @@ import { cn, rupiahSingkat } from "@/lib/utils";
 import { useI18n } from "@/components/I18nProvider";
 import type { Key } from "@/lib/i18n/dict";
 
-export type NavSession = { username: string; name: string; isVerified: boolean; isPro: boolean; unread?: number; balance?: number; role?: string; otherUnread?: number; avatarUrl?: string | null } | null;
+export type NavSession = { username: string; name: string; isVerified: boolean; isPro: boolean; blueForever: boolean; unread?: number; balance?: number; role?: string; otherUnread?: number; avatarUrl?: string | null } | null;
 
 type Dest = { href: string; label: Key; icon: typeof Home; auth?: boolean; match?: (p: string) => boolean };
 

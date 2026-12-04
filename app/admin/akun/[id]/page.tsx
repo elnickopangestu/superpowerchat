@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Flash, inputCls, PageHeader, Stat, Table } from "@/components/admin/ui";
 import {
   adjustBalanceAction, editProfileAction, resetPasswordAction, setKycAction, setProAction, setRoleAction,
-  toggleBanAction, toggleVerifiedAction,
+  toggleBanAction, toggleBlueForeverAction, toggleVerifiedAction,
 } from "@/app/admin/actions";
 import { formatLedgerAmount, formatRupiah, formatTanggal, formatTanggalWaktu, STATUS_LABEL } from "@/lib/utils";
 
@@ -41,7 +41,8 @@ export default async function AdminUserDetail({ params, searchParams }: { params
       <PageHeader title={`@${u.username}`} desc={`${u.name} · ${u.email} · terdaftar ${formatTanggal(u.createdAt)}`}>
         <div className="flex flex-wrap gap-1.5">
           {u.role === "ADMIN" && <Badge tone="gold">ADMIN</Badge>}
-          {u.isVerified && <Badge tone={u.isPro ? "blue" : "slate"}>{u.isPro ? "Centang biru" : "Centang abu-abu (KYC)"}</Badge>}
+          {u.blueForever && <Badge tone="blue">Biru permanen</Badge>}
+          {u.isVerified && !u.blueForever && <Badge tone={u.isPro ? "blue" : "slate"}>{u.isPro ? "Centang biru (PRO)" : "Centang abu-abu (KYC)"}</Badge>}
           {u.isPro && <Badge tone="gold">PRO</Badge>}
           {u.isBanned && <Badge tone="red">DIBLOKIR</Badge>}
           <Badge>KYC: {u.kycStatus}</Badge>
@@ -62,6 +63,7 @@ export default async function AdminUserDetail({ params, searchParams }: { params
           <CardContent className="space-y-4">
             <div className="flex flex-wrap gap-2">
               <Act action={toggleVerifiedAction} userId={u.id}>{u.isVerified ? "Cabut centang abu-abu (KYC)" : "Beri centang abu-abu (KYC)"}</Act>
+              <Act action={toggleBlueForeverAction} userId={u.id}>{u.blueForever ? "Cabut biru permanen" : "Beri biru permanen"}</Act>
               <Act action={setProAction} userId={u.id}>{u.isPro ? "Cabut PRO" : "Beri PRO 30 hari"}</Act>
               <Act action={resetPasswordAction} userId={u.id}>Reset password</Act>
               {!self && u.role !== "ADMIN" && (

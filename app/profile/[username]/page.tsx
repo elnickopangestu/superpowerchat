@@ -34,7 +34,7 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
   const me = session?.user?.id ?? null;
   const user = await db.user.findUnique({
     where: { username: params.username },
-    select: { id: true, username: true, name: true, bio: true, isVerified: true, isPro: true, role: true, avatarUrl: true },
+    select: { id: true, username: true, name: true, bio: true, isVerified: true, isPro: true, blueForever: true, role: true, avatarUrl: true },
   });
   if (!user || user.username === "platform") notFound();
   await lazyExpire();
@@ -77,7 +77,7 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
         </div>
         <h1 className="mt-3 flex items-center justify-center gap-1.5 text-xl font-extrabold tracking-tight text-ink md:text-2xl">
           <span className="truncate">{user.name}</span>
-          {user.isVerified && <VerifiedBadge size={20} className="shrink-0" pro={user.isPro} />}
+          {user.isVerified && <VerifiedBadge size={20} className="shrink-0" pro={user.isPro || user.blueForever} />}
         </h1>
         <p className="text-sm text-ink-muted md:text-[15px]">@{user.username}</p>
         {user.bio && (
