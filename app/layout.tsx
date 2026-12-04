@@ -1,5 +1,5 @@
 import { otherAccountsUnread } from "@/lib/accounts";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
@@ -8,6 +8,9 @@ import { I18nProvider } from "@/components/I18nProvider";
 import { getLang } from "@/lib/i18n/server";
 import "./tokens.css";
 import "./globals.css";
+
+// Keyboard HP mengecilkan area halaman, jadi kolom ketik chat naik di atas keyboard (bukan tertutup).
+export const viewport: Viewport = { width: "device-width", initialScale: 1, interactiveWidget: "resizes-content" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://superpowerchat.com"),

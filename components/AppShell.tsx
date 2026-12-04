@@ -135,7 +135,7 @@ export function AppShell({ session, children }: { session: NavSession; children:
   const router = useRouter();
   const items = SIDEBAR.filter((d) => !d.auth || session);
   // Tab bar disembunyikan di alur pembayaran / form panjang.
-  const hideTabs = path.startsWith("/chat/") || path.startsWith("/login") || path.startsWith("/register");
+  const hideTabs = path.startsWith("/chat/") || /^\/messages\/[^/]+/.test(path) || path.startsWith("/login") || path.startsWith("/register");
 
   const firstPath = useRef<string | null>(null);
   useEffect(() => {
