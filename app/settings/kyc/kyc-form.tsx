@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form";
 import { formatTanggal } from "@/lib/utils";
@@ -30,33 +30,65 @@ export function KycForm({ verified }: { verified: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  const errRef = useRef<HTMLDivElement>(null);
+  const fail = (m: string) => {
+    setError(m);
+    // Pesan yang sama berulang tidak terlihat berubah; gulir ke pesan supaya jelas tombol sudah bekerja.
+    setTimeout(() => errRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
+  };
+  const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
+
+  // Foto dari kamera HP biasanya 2-5MB: kecilkan otomatis (maks 1400px, JPEG) alih-alih menolak.
+  async function shrink(file: File): Promise<string> {
+    const src = await toDataUrl(file);
+    if (file.size <= 400_000) return src;
+    const img = await new Promise<HTMLImageElement>((ok, no) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = () => no(new Error("Foto tidak bisa dibaca. Pakai JPG atau PNG."));
+      i.src = src;
+    });
+    let scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+    for (let q = 0.8; ; q -= 0.1) {
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      const out = c.toDataURL("image/jpeg", Math.max(q, 0.4));
+      if (out.length * 0.75 <= 380_000) return out;
+      if (q <= 0.45) scale *= 0.8;
+      if (scale < 0.2) throw new Error("Foto terlalu besar. Pakai foto lain.");
+    }
+  }
+
   async function pickFile(file: File | undefined, setter: (v: string) => void) {
     if (!file) return;
-    if (file.size > 400_000) {
-      setError("Ukuran foto maksimal 400KB (MVP).");
-      return;
+    try {
+      setter(await shrink(file));
+      setError(null);
+    } catch (e) {
+      setter("");
+      fail(e instanceof Error ? e.message : "Foto gagal diproses.");
     }
-    setter(await toDataUrl(file));
-    setError(null);
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     if (!/^\d{16}$/.test(ktpNumber)) {
-      setError("Nomor KTP harus 16 digit angka.");
+      fail("Nomor KTP harus 16 digit angka.");
       return;
     }
     if (!ktpPhoto || !selfie) {
-      setError("Upload foto KTP dan selfie wajib.");
+      fail("Upload foto KTP dan selfie wajib.");
       return;
     }
     if (!bankName || !bankAccount || !bankHolder) {
-      setError("Lengkapi data rekening.");
+      fail("Lengkapi data rekening.");
       return;
     }
-    if (ktpName && bankHolder.toLowerCase() !== ktpName.toLowerCase()) {
-      setError("Nama pemilik rekening harus sama dengan nama KTP.");
+    if (ktpName && norm(bankHolder) !== norm(ktpName)) {
+      fail("Nama pemilik rekening harus sama dengan nama KTP.");
       return;
     }
     setLoading(true);
@@ -67,13 +99,13 @@ export function KycForm({ verified }: { verified: boolean }) {
         body: JSON.stringify({ ktpNumber, ktpPhotoUrl: ktpPhoto, selfieUrl: selfie, ktpName, bankName, bankAccount, bankHolder }),
       });
       const data = await res.json();
-      if (!res.ok) setError(data.error ?? "Gagal submit KYC.");
+      if (!res.ok) fail(data.error ?? "Gagal submit KYC.");
       else {
         setSuccess(true);
         router.refresh();
       }
     } catch {
-      setError("Terjadi kesalahan jaringan.");
+      fail("Terjadi kesalahan jaringan.");
     } finally {
       setLoading(false);
     }
@@ -135,7 +167,7 @@ export function KycForm({ verified }: { verified: boolean }) {
         </div>
       </div>
 
-      {error && <div className="mt-4 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
+      {error && <div ref={errRef} role="alert" className="mt-4 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
 
       <Button type="submit" size="lg" className="mt-4 w-full sm:w-auto" disabled={loading}>
         {loading ? "Memproses..." : "Submit KYC"}

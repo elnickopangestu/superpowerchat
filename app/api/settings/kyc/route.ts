@@ -28,7 +28,8 @@ export async function POST(req: Request) {
     if (!bankName || !bankAccount || !bankHolder) {
       return NextResponse.json({ error: "Lengkapi data rekening." }, { status: 400 });
     }
-    if (bankHolder.toLowerCase() !== (body.ktpName || bankHolder).toLowerCase()) {
+    const norm = (v: string) => String(v).trim().replace(/\s+/g, " ").toLowerCase();
+    if (norm(bankHolder) !== norm(body.ktpName || bankHolder)) {
       // Nama pemilik rekening harus sama dengan nama KTP (KTP name = name akun di MVP)
       return NextResponse.json(
         { error: "Nama pemilik rekening harus sama dengan nama KTP." },
