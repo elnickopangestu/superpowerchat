@@ -153,6 +153,12 @@ export function ShareSheet({ info, onClose }: { info: ShareInfo; onClose: () => 
     setBusy(false);
   }
 
+  // Mode simpan: unduh gambar lalu buka Instagram (pilih dari galeri). Dipakai tombol "Buka Instagram".
+  function openInstagram() {
+    download();
+    setTimeout(() => { window.location.href = "instagram://story-camera"; }, 400);
+  }
+
   const total = per * count;
   const globalBlocked = info.isGlobal && info.globalState === "ACTIVE";
   const item = "flex w-[76px] shrink-0 flex-col items-center gap-2 text-center text-[13px] font-semibold text-ink";
@@ -165,7 +171,7 @@ export function ShareSheet({ info, onClose }: { info: ShareInfo; onClose: () => 
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border-strong md:hidden" />
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-base font-extrabold text-ink">
-            {step === "story" ? "Tambahkan ke Instagram Story" : step === "global" ? "Kirim ke Global" : "Bagikan"}
+            {step === "global" ? "Kirim ke Global" : "Bagikan"}
           </h2>
           <button type="button" onClick={step === "menu" ? onClose : () => setStep("menu")} aria-label={step === "menu" ? "Tutup" : "Kembali"} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-sunken">
             <X size={20} />
@@ -204,26 +210,6 @@ export function ShareSheet({ info, onClose }: { info: ShareInfo; onClose: () => 
           </>
         )}
 
-        {step === "story" && (
-          <div className="flex flex-col items-center gap-3">
-            <div className="flex aspect-[9/16] max-h-[52vh] w-full max-w-[280px] items-center justify-center overflow-hidden rounded-2xl border border-border bg-surface-sunken">
-              {imgState === "loading" ? <span className="text-sm text-ink-muted">Membuat gambar…</span> : imgUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={imgUrl} alt="Pratinjau Story" className="h-full w-full object-contain" />
-              ) : <span className="px-4 text-center text-sm text-danger">{err}</span>}
-            </div>
-            <Button type="button" size="lg" className="w-full" disabled={!file} onClick={shareStory}>
-              <Instagram size={18} /> Bagikan ke Instagram
-            </Button>
-            <Button type="button" variant="outline" size="lg" className="w-full" disabled={!file} onClick={download}>
-              Simpan gambar
-            </Button>
-            <a href="instagram://story-camera" className="text-sm font-semibold text-primary-ink underline md:hidden">Buka Instagram</a>
-            <p className="text-center text-xs text-ink-muted">Pilih Instagram lalu Story di menu yang muncul. Kalau tidak muncul, simpan gambar lalu tambahkan dari Instagram.</p>
-            {msg && <p className="text-center text-sm font-semibold text-success">{msg}</p>}
-          </div>
-        )}
-
         {step === "global" && (
           <div className="flex flex-col gap-2">
             {globalBlocked ? (
@@ -251,5 +237,41 @@ export function ShareSheet({ info, onClose }: { info: ShareInfo; onClose: () => 
       </div>
     </div>
   );
-  return createPortal(sheet, document.body);
+
+  // Layar penuh "Tambahkan ke Instagram Story" ala Threads: Batal, judul, pratinjau 9:16, Tambah, Buka Instagram.
+  const story = (
+    <div className="fixed inset-0 z-[110] flex flex-col bg-surface" role="dialog" aria-modal="true" aria-label="Tambahkan ke Instagram Story">
+      <div className="relative flex items-start justify-center px-4 pb-2 pt-4 text-center">
+        <button type="button" onClick={() => setStep("menu")} className="absolute left-4 top-3 flex h-11 items-center text-[15px] font-semibold text-ink">
+          Batal
+        </button>
+        <div>
+          <h2 className="text-base font-extrabold text-ink">Tambahkan ke Instagram Story</h2>
+          <p className="text-xs text-ink-subtle">@{info.username} · Publik</p>
+        </div>
+      </div>
+      <div className="flex min-h-0 flex-1 items-center justify-center px-8 py-3">
+        <div className="flex aspect-[9/16] max-h-full max-w-full items-center justify-center overflow-hidden rounded-3xl border border-border bg-[#F2F2F5]">
+          {imgState === "loading" ? (
+            <span className="text-sm text-ink-muted">Membuat gambar…</span>
+          ) : imgUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imgUrl} alt="Pratinjau Story" className="h-full w-full object-contain" />
+          ) : (
+            <span className="px-4 text-center text-sm text-danger">{err}</span>
+          )}
+        </div>
+      </div>
+      <div className="flex flex-col gap-3 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2">
+        {msg && <p className="text-center text-sm font-semibold text-success">{msg}</p>}
+        <button type="button" disabled={!file} onClick={shareStory} className="h-14 w-full rounded-full bg-ink text-base font-bold text-bg disabled:opacity-50">
+          Tambah
+        </button>
+        <button type="button" disabled={!file} onClick={openInstagram} className="h-14 w-full rounded-full border border-border-strong bg-surface text-base font-bold text-ink disabled:opacity-50">
+          Buka Instagram
+        </button>
+      </div>
+    </div>
+  );
+  return createPortal(step === "story" ? story : sheet, document.body);
 }

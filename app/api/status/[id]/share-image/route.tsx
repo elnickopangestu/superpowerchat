@@ -17,6 +17,15 @@ function ago(d: Date) {
 }
 const nf = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(".", ",")}rb` : String(n));
 
+function Stat({ n, children }: { n: string; children: React.ReactNode }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", marginRight: 44 }}>
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#444" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
+      {n && <span style={{ marginLeft: 12 }}>{n}</span>}
+    </div>
+  );
+}
+
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   const s = await db.status.findUnique({
     where: { id: params.id },
@@ -56,8 +65,11 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
             </div>
           </div>
           <div style={{ display: "flex", marginTop: 44, fontSize: size, lineHeight: 1.35, color: "#111", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{body}</div>
-          <div style={{ display: "flex", marginTop: 52, fontSize: 34, color: "#555", fontWeight: 600 }}>
-            {`${nf(likes)} suka  ·  ${nf(comments)} komentar  ·  ${nf(reposts)} repost`}
+          <div style={{ display: "flex", alignItems: "center", marginTop: 52, fontSize: 34, color: "#444", fontWeight: 600 }}>
+            <Stat n={nf(likes)}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></Stat>
+            <Stat n={nf(comments)}><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></Stat>
+            <Stat n={nf(reposts)}><path d="m2 9 3-3 3 3" /><path d="M13 18H7a2 2 0 0 1-2-2V6" /><path d="m22 15-3 3-3-3" /><path d="M11 6h6a2 2 0 0 1 2 2v10" /></Stat>
+            <Stat n=""><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></Stat>
           </div>
           <div style={{ display: "flex", marginTop: 56, paddingTop: 36, borderTop: "2px solid #ECECEF", fontSize: 34, fontWeight: 800, color: "#FD5D01" }}>
             superpowerchat.com
