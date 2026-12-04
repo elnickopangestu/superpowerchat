@@ -59,7 +59,7 @@ function RankCard({
     <div className="min-w-0 leading-tight">
       <div className="flex items-center gap-1.5">
         <span className="truncate font-bold text-ink">{person.name}</span>
-        {person.isVerified && <VerifiedBadge size={16} />}
+        {person.isVerified && <VerifiedBadge size={16} pro={person.isPro} />}
         {person.isPro && <Badge tone="gold">PRO</Badge>}
       </div>
       <div className="truncate text-xs text-ink-muted">@{person.username}</div>
@@ -82,7 +82,7 @@ function RankCard({
         <div className="mt-3 w-full">
           <div className="flex items-center justify-center gap-1.5">
             <span className="truncate font-bold text-ink">{person.name}</span>
-            {person.isVerified && <VerifiedBadge size={16} />}
+            {person.isVerified && <VerifiedBadge size={16} pro={person.isPro} />}
           </div>
           <div className="truncate text-xs text-ink-muted">@{person.username}</div>
           {person.isPro && (

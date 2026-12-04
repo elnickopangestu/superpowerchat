@@ -7,7 +7,7 @@ export async function listLinked(userId: string) {
   if (!links.length) return [];
   const users = await db.user.findMany({
     where: { id: { in: links.map((l) => l.linkedUserId) }, isBanned: false },
-    select: { id: true, username: true, name: true, isVerified: true, avatarUrl: true },
+    select: { id: true, username: true, name: true, isVerified: true, isPro: true, avatarUrl: true },
   });
   const um = new Map(users.map((u) => [u.id, u]));
   const unread = await db.notification.groupBy({
@@ -19,7 +19,7 @@ export async function listLinked(userId: string) {
   return links
     .map((l) => um.get(l.linkedUserId))
     .filter(Boolean)
-    .map((u) => ({ ...u!, unread: um2.get(u!.id) ?? 0 })) as { id: string; username: string; name: string; isVerified: boolean; unread: number; avatarUrl: string | null }[];
+    .map((u) => ({ ...u!, unread: um2.get(u!.id) ?? 0 })) as { id: string; username: string; name: string; isVerified: boolean; isPro: boolean; unread: number; avatarUrl: string | null }[];
 }
 
 /** Total notifikasi belum dibaca di akun-akun lain (untuk titik merah di pemicu ganti akun). */

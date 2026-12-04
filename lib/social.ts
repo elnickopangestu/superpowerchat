@@ -541,7 +541,7 @@ export async function topSupporters(limit = 100) {
     .slice(0, limit);
   const users = await db.user.findMany({
     where: { id: { in: ranked.map((r) => r.userId) } },
-    select: { id: true, username: true, name: true, isVerified: true, avatarUrl: true },
+    select: { id: true, username: true, name: true, isVerified: true, isPro: true, avatarUrl: true },
   });
   const map = new Map(users.map((u) => [u.id, u]));
   return ranked.flatMap((r, i) => (map.get(r.userId) ? [{ rank: i + 1, total: r.total, ...map.get(r.userId)! }] : []));
@@ -553,7 +553,7 @@ export async function topCreatorsByEarn(limit = 100) {
     where: { role: "USER", totalEarned: { gt: 0 } },
     orderBy: { totalEarned: "desc" },
     take: limit,
-    select: { id: true, username: true, name: true, isVerified: true, totalEarned: true },
+    select: { id: true, username: true, name: true, isVerified: true, isPro: true, totalEarned: true },
   });
   return users.map((u, i) => ({ rank: i + 1, total: u.totalEarned, ...u }));
 }
@@ -574,7 +574,7 @@ export async function myTopSupporters(userId: string, limit = 20) {
   const ranked = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit);
   const users = await db.user.findMany({
     where: { id: { in: ranked.map(([id]) => id) } },
-    select: { id: true, username: true, name: true, isVerified: true, avatarUrl: true },
+    select: { id: true, username: true, name: true, isVerified: true, isPro: true, avatarUrl: true },
   });
   const map = new Map(users.map((u) => [u.id, u]));
   return ranked.flatMap(([id, total], i) => (map.get(id) ? [{ rank: i + 1, total, ...map.get(id)! }] : []));

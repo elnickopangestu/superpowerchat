@@ -26,7 +26,7 @@ export default async function StatusPage({ params }: { params: { id: string } })
   const comments: C[] = await db.comment.findMany({ where: { statusId: s.id }, orderBy: { createdAt: "asc" }, take: 500 });
   const authors = await db.user.findMany({
     where: { id: { in: [...new Set(comments.map((c) => c.authorId))] } },
-    select: { id: true, username: true, name: true, isVerified: true, avatarUrl: true },
+    select: { id: true, username: true, name: true, isVerified: true, isPro: true, avatarUrl: true },
   });
   const am = new Map(authors.map((a) => [a.id, a]));
   const claims = await db.claim.findMany({ where: { statusId: s.id }, select: { claimerId: true, amount: true } });
@@ -54,7 +54,7 @@ export default async function StatusPage({ params }: { params: { id: string } })
               <Link href={`/profile/${a?.username ?? ""}`} className="truncate text-sm font-bold text-ink hover:underline">
                 {a?.username ?? "akun dihapus"}
               </Link>
-              {a?.isVerified && <VerifiedBadge size={13} />}
+              {a?.isVerified && <VerifiedBadge size={13} pro={a.isPro} />}
               <span className="text-xs text-ink-subtle">{timeAgo(c.createdAt)}</span>
               {c.isClaim && (
                 <span className="rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-bold text-success">

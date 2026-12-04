@@ -12,19 +12,19 @@ const SEAL_PATH = (() => {
   return `M${pts.join("L")}Z`;
 })();
 
-/** Centang Biru: lencana bergelombang biru (#0095F6) dengan tanda centang putih. Warna tetap di kedua tema. */
-export function VerifiedBadge({ size = 16, className }: { size?: number; className?: string }) {
+/** Lencana bergelombang dengan tanda centang putih. Biru (#0095F6) = creator PRO terverifikasi; abu-abu = KYC terverifikasi. Warna tetap di kedua tema. */
+export function VerifiedBadge({ size = 16, className, pro = false }: { size?: number; className?: string; pro?: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
       width={size}
       height={size}
       role="img"
-      aria-label="Centang Biru"
+      aria-label={pro ? "Centang Biru (PRO terverifikasi)" : "Centang Abu-abu (KYC terverifikasi)"}
       className={cn("inline-block shrink-0", className)}
     >
-      <title>Terverifikasi</title>
-      <path d={SEAL_PATH} fill="#0095F6" />
+      <title>{pro ? "PRO terverifikasi" : "KYC terverifikasi"}</title>
+      <path d={SEAL_PATH} fill={pro ? "#0095F6" : "#8E959E"} />
       <path d="M7.4 12.4l3.1 3.1 6.1-6.6" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

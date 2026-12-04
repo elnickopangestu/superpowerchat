@@ -41,7 +41,7 @@ export default async function AdminUserDetail({ params, searchParams }: { params
       <PageHeader title={`@${u.username}`} desc={`${u.name} · ${u.email} · terdaftar ${formatTanggal(u.createdAt)}`}>
         <div className="flex flex-wrap gap-1.5">
           {u.role === "ADMIN" && <Badge tone="gold">ADMIN</Badge>}
-          {u.isVerified && <Badge tone="blue">Verified</Badge>}
+          {u.isVerified && <Badge tone={u.isPro ? "blue" : "slate"}>{u.isPro ? "Centang biru" : "Centang abu-abu (KYC)"}</Badge>}
           {u.isPro && <Badge tone="gold">PRO</Badge>}
           {u.isBanned && <Badge tone="red">DIBLOKIR</Badge>}
           <Badge>KYC: {u.kycStatus}</Badge>
@@ -61,7 +61,7 @@ export default async function AdminUserDetail({ params, searchParams }: { params
           <CardHeader><CardTitle>Tindakan akun</CardTitle><CardDescription>Semua tindakan dicatat di Log Aktivitas.</CardDescription></CardHeader>
           <CardContent className="space-y-4">
             <div className="flex flex-wrap gap-2">
-              <Act action={toggleVerifiedAction} userId={u.id}>{u.isVerified ? "Cabut centang biru" : "Beri centang biru"}</Act>
+              <Act action={toggleVerifiedAction} userId={u.id}>{u.isVerified ? "Cabut centang abu-abu (KYC)" : "Beri centang abu-abu (KYC)"}</Act>
               <Act action={setProAction} userId={u.id}>{u.isPro ? "Cabut PRO" : "Beri PRO 30 hari"}</Act>
               <Act action={resetPasswordAction} userId={u.id}>Reset password</Act>
               {!self && u.role !== "ADMIN" && (

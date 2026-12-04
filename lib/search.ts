@@ -52,7 +52,7 @@ export async function suggestedUsers({ limit = 12, excludeId }: { limit?: number
   const rows = await db.user.findMany({
     where: { ...NOT_SYSTEM, ...(excludeId ? { id: { not: excludeId } } : {}) },
     select: SELECT,
-    orderBy: [{ isVerified: "desc" }, { totalEarned: "desc" }, { createdAt: "asc" }],
+    orderBy: [{ isPro: "desc" }, { isVerified: "desc" }, { totalEarned: "desc" }, { createdAt: "asc" }],
     take: limit,
   });
   return withFollowers(rows);
@@ -79,7 +79,7 @@ export async function searchUsers({
       ...(query ? { OR: [{ username: textMatch(query) }, { name: textMatch(query) }] } : {}),
     },
     select: SELECT,
-    orderBy: [{ isVerified: "desc" }, { isPro: "desc" }, { totalEarned: "desc" }, { createdAt: "asc" }],
+    orderBy: [{ isPro: "desc" }, { isVerified: "desc" }, { totalEarned: "desc" }, { createdAt: "asc" }],
     take: limit,
   });
   return withFollowers(rows);

@@ -8,8 +8,8 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type Acc = { id: string; username: string; name: string; isVerified: boolean; unread?: number; avatarUrl?: string | null };
-type Me = { username: string; name: string; isVerified?: boolean; otherUnread?: number; avatarUrl?: string | null };
+type Acc = { id: string; username: string; name: string; isVerified: boolean; isPro?: boolean; unread?: number; avatarUrl?: string | null };
+type Me = { username: string; name: string; isVerified?: boolean; isPro?: boolean; otherUnread?: number; avatarUrl?: string | null };
 
 async function api(url: string, method: string, body?: unknown) {
   const res = await fetch(url, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
@@ -102,7 +102,7 @@ export function AccountSwitcher({ me, variant = "chip", className }: { me: Me; v
         className={cn("relative flex h-11 min-w-0 max-w-full items-center gap-1 rounded-full px-1.5 text-ink hover:bg-surface-sunken", className)}
       >
         <span className="truncate text-[15px] font-extrabold tracking-tight">{me.username}</span>
-        {me.isVerified && <VerifiedBadge size={15} className="shrink-0" />}
+        {me.isVerified && <VerifiedBadge size={15} className="shrink-0" pro={me.isPro} />}
         <ChevronDown size={18} strokeWidth={2.4} className="shrink-0" />
         {dot && <span className="absolute right-0 top-2 h-2.5 w-2.5 rounded-full bg-danger ring-2 ring-bg" aria-label="Ada notifikasi di akun lain" />}
       </button>
@@ -146,7 +146,7 @@ export function AccountSwitcher({ me, variant = "chip", className }: { me: Me; v
             <Avatar name={me.name} username={me.username} src={me.avatarUrl} size={44} />
             <span className="flex min-w-0 flex-1 items-center gap-1.5 font-bold text-ink">
               <span className="truncate">{me.username}</span>
-              {me.isVerified && <VerifiedBadge size={14} />}
+              {me.isVerified && <VerifiedBadge size={14} pro={me.isPro} />}
             </span>
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-on-accent" aria-label="Akun aktif">
               <Check size={14} strokeWidth={3} />
@@ -159,7 +159,7 @@ export function AccountSwitcher({ me, variant = "chip", className }: { me: Me; v
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 font-semibold text-ink">
                     <span className="truncate">{a.username}</span>
-                    {a.isVerified && <VerifiedBadge size={14} />}
+                    {a.isVerified && <VerifiedBadge size={14} pro={a.isPro} />}
                   </span>
                   {!!a.unread && (
                     <span className="flex items-center gap-1.5 text-xs text-ink-muted">

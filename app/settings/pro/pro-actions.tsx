@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/form";
+import { PRO_PRICE, PRO_PRICE_NORMAL, rpPro } from "@/lib/pro";
 import { formatTanggal } from "@/lib/utils";
 
-// Settings PRO (PRD 5.12): langganan Rp50.000/bulan via Mock DOKU Recurring.
+// Settings PRO (PRD 5.12): langganan 30 hari dibayar dari Kredit (harga di lib/pro.ts) via Mock DOKU Recurring.
 export function ProActions({
   isPro,
   proUntil,
@@ -63,7 +64,7 @@ export function ProActions({
       ) : (
         <div className="card bg-surface-raised p-6">
           <div className="text-xl font-extrabold">Jadi kreator PRO</div>
-          <p className="mt-1 text-sm text-ink-muted">Tampil paling atas, withdraw gratis. Cuma Rp50.000 / bulan.</p>
+          <p className="mt-1 text-sm text-ink-muted">Tampil paling atas, withdraw gratis. Harga launching <b>{rpPro(PRO_PRICE)}</b> / bulan <s className="text-ink-faint">{rpPro(PRO_PRICE_NORMAL)}</s>. Plus centang biru. Dibayar dari Kredit tersedia.</p>
           <ul className="mt-4 grid gap-1.5 text-sm sm:grid-cols-2">
             <li>Prioritas pencarian</li>
             <li>Analytics</li>
@@ -73,7 +74,7 @@ export function ProActions({
             <li>Stiker PRO</li>
           </ul>
           <Button variant="gold" size="lg" className="mt-5 w-full sm:w-auto" onClick={() => call("subscribe")} disabled={loading !== null}>
-            {loading === "subscribe" ? "Memproses..." : "Langganan PRO Rp50.000 / Bulan"}
+            {loading === "subscribe" ? "Memproses..." : `Langganan PRO ${rpPro(PRO_PRICE)} / Bulan`}
           </Button>
         </div>
       )}
