@@ -14,6 +14,7 @@ import { claimedSet, engagementMap, lazyExpire, repostedStatuses, statusInclude 
 import { myTopSupporters, profileStats } from "@/lib/social";
 import { getT } from "@/lib/i18n/server";
 import { cn, formatRupiah, rupiahSingkat } from "@/lib/utils";
+import { Eye, Globe2, LayoutGrid, Rows3, Settings, Trophy } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +22,9 @@ const nf = (n: number) => new Intl.NumberFormat("id-ID").format(n);
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex-1 text-center">
-      <div className="font-mono text-base font-bold text-ink">{value}</div>
-      <div className="text-xs font-semibold text-ink-muted">{label}</div>
+    <div className="min-w-0 flex-1 text-center">
+      <div className="truncate font-mono text-base font-bold text-ink">{value}</div>
+      <div className="truncate text-xs font-semibold text-ink-muted">{label}</div>
     </div>
   );
 }
@@ -39,13 +40,13 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
   if (!user || user.username === "platform") notFound();
   await lazyExpire();
   const isMe = me === user.id;
-  const tab = searchParams.tab === "lb" ? "lb" : "feeds";
+  const tab = searchParams.tab === "lb" ? "lb" : searchParams.tab === "grid" ? "grid" : "feeds";
   const stats = await profileStats(user.id);
   const isFollowing = me && !isMe ? !!(await db.follow.findUnique({ where: { followerId_followingId: { followerId: me, followingId: user.id } } })) : false;
 
   // Feeds: status sendiri + status Global yang di-claim (menempel selamanya), diurutkan waktu.
   const [own, claims, reposts] =
-    tab === "feeds"
+    tab === "feeds" || tab === "grid"
       ? await Promise.all([
           db.status.findMany({ where: { authorId: user.id }, orderBy: { createdAt: "desc" }, take: 50, include: statusInclude }),
           db.claim.findMany({ where: { claimerId: user.id }, orderBy: { createdAt: "desc" }, take: 50, include: { status: { include: statusInclude } } }),
@@ -64,53 +65,84 @@ export default async function ProfilePage({ params, searchParams }: { params: { 
 
   return (
     <div className="mx-auto max-w-[640px]">
-      {/* Mobile first: header profil rata tengah (foto, nama, @username, bio, tombol, statistik) */}
-      <section className="px-4 pt-6 text-center md:px-6">
-        <div className="flex justify-center">
+      {/* Mobile first, gaya Threads: nama besar di kiri, foto di kanan; angka ala Instagram di bawah. */}
+      <section className="px-4 pt-5 md:px-6">
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <h1 className="flex items-center gap-1.5 text-2xl font-extrabold leading-tight tracking-tight text-ink">
+              <span className="truncate">{user.name}</span>
+              {user.isVerified && <VerifiedBadge size={20} className="shrink-0" pro={user.isPro || user.blueForever} />}
+            </h1>
+            <p className="truncate text-sm text-ink-muted md:text-[15px]">@{user.username}</p>
+          </div>
           {isMe ? (
-            <Link href="/settings/profile" aria-label={t("p.edit")} className="rounded-full">
-              <Avatar name={user.name} username={user.username} src={user.avatarUrl} size={96} />
-            </Link>
+            <>
+              <Link href="/settings/preferences" aria-label={t("nav.settings")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden">
+                <Settings size={22} />
+              </Link>
+              <Link href="/settings/profile" aria-label={t("p.edit")} className="shrink-0 rounded-full">
+                <Avatar name={user.name} username={user.username} src={user.avatarUrl} size={80} />
+              </Link>
+            </>
           ) : (
-            <Avatar name={user.name} username={user.username} src={user.avatarUrl} size={96} />
+            <span className="shrink-0">
+              <Avatar name={user.name} username={user.username} src={user.avatarUrl} size={80} />
+            </span>
           )}
         </div>
-        <h1 className="mt-3 flex items-center justify-center gap-1.5 text-xl font-extrabold tracking-tight text-ink md:text-2xl">
-          <span className="truncate">{user.name}</span>
-          {user.isVerified && <VerifiedBadge size={20} className="shrink-0" pro={user.isPro || user.blueForever} />}
-        </h1>
-        <p className="text-sm text-ink-muted md:text-[15px]">@{user.username}</p>
         {user.bio && (
-          <p className="mx-auto mt-3 max-w-[36ch] whitespace-pre-wrap break-words text-sm leading-5 text-ink md:text-[15px] md:leading-6">{user.bio}</p>
+          <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-[22px] text-ink">{user.bio}</p>
         )}
-        <div className="mt-4 flex gap-2">
-          {isMe ? (
-            <>
-              <Link href="/settings/profile" className={cn(buttonClasses("secondary"), "flex-1")}>{t("p.edit")}</Link>
-              <Link href="/insights" className={cn(buttonClasses("secondary"), "flex-1")}>{t("p.insight")}</Link>
-            </>
-          ) : (
-            <>
-              <Link href={`/support/${user.username}`} className={cn(buttonClasses("default"), "flex-1")}>{t("p.support")}</Link>
-              <Link href={me ? `/messages/new/${user.username}` : "/login"} className={cn(buttonClasses("secondary"), "flex-1")}>{t("p.message")}</Link>
-              <FollowButton username={user.username} initial={isFollowing} loggedIn={!!me} />
-            </>
-          )}
-        </div>
-        <dl className="mt-4 flex rounded-lg border border-border py-3 text-center">
+        <dl className="mt-4 flex">
           <Stat value={nf(stats.views)} label={t("p.views")} />
           <Stat value={nf(stats.followers)} label={t("p.followers")} />
           <Stat value={rupiahSingkat(stats.earned)} label={t("p.earned")} />
         </dl>
+        <div className="mt-4 flex gap-2">
+          {isMe ? (
+            <>
+              <Link href="/settings/profile" className={cn(buttonClasses("secondary"), "min-w-0 flex-1 px-2")}>{t("p.edit")}</Link>
+              <Link href="/insights" className={cn(buttonClasses("secondary"), "min-w-0 flex-1 px-2")}>{t("p.insight")}</Link>
+            </>
+          ) : (
+            <>
+              <Link href={`/support/${user.username}`} className={cn(buttonClasses("default"), "min-w-0 flex-1 px-2")}>{t("p.support")}</Link>
+              <Link href={me ? `/messages/new/${user.username}` : "/login"} className={cn(buttonClasses("secondary"), "min-w-0 flex-1 px-2")}>{t("p.message")}</Link>
+              <FollowButton username={user.username} initial={isFollowing} loggedIn={!!me} />
+            </>
+          )}
+        </div>
       </section>
       <div className="mt-4" />
+      {/* Tab ikon ala Instagram: daftar (utas), grid, leaderboard supporter */}
       <Tabs
         items={[
-          { href: base, label: t("p.feeds"), active: tab === "feeds" },
-          { href: `${base}?tab=lb`, label: t("p.lb"), active: tab === "lb" },
+          { href: base, label: <Rows3 size={22} />, ariaLabel: t("p.feeds"), active: tab === "feeds" },
+          { href: `${base}?tab=grid`, label: <LayoutGrid size={22} />, ariaLabel: "Grid", active: tab === "grid" },
+          { href: `${base}?tab=lb`, label: <Trophy size={22} />, ariaLabel: t("p.lb"), active: tab === "lb" },
         ]}
       />
-      {tab === "feeds" ? (
+      {tab === "grid" ? (
+        own.length === 0 ? (
+          <p className="px-6 py-16 text-center text-sm text-ink-muted">{t("s.empty")}</p>
+        ) : (
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-0.5">
+            {own.map((x) => (
+              <Link key={x.id} href={`/status/${x.id}`} className="flex aspect-square flex-col justify-between overflow-hidden bg-surface p-3">
+                <p className="line-clamp-4 break-words text-sm leading-5 text-ink">{x.body}</p>
+                <span className="flex min-w-0 items-center gap-1 text-xs text-ink-muted">
+                  <Eye size={13} className="shrink-0" /> <span className="truncate">{nf(x.viewCount)}</span>
+                  {x.isGlobal && (
+                    <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary-ink">
+                      <Globe2 size={12} /> {rupiahSingkat(x.perClaimAmount)}
+                    </span>
+                  )}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )
+      ) : tab === "feeds" ? (
         feed.length === 0 ? (
           <p className="px-6 py-16 text-center text-sm text-ink-muted">{t("s.empty")}</p>
         ) : (
