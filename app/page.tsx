@@ -15,6 +15,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
 import { Avatar } from "@/components/Avatar";
 import { StatusCard } from "@/components/social/StatusCard";
+import { GlobalRow } from "@/components/social/GlobalRow";
 import { ViewBeacon } from "@/components/social/ViewBeacon";
 import { claimedSet, engagementMap, followingIds, lazyExpire, repostedStatuses, statusInclude } from "@/lib/feed";
 import { getT } from "@/lib/i18n/server";
@@ -143,6 +144,7 @@ export default async function HomePage() {
   const myAvatar = (await db.user.findUnique({ where: { id: me }, select: { avatarUrl: true } }))?.avatarUrl;
   return (
     <div className="mx-auto max-w-[640px]">
+      <GlobalRow loggedIn />
       <Link href="/create" className="flex items-center gap-3 border-b border-border px-4 py-4 md:px-6">
         <Avatar name={name} username={session.user.username} src={myAvatar} size={40} />
         <span className="text-sm text-ink-subtle md:text-[15px]">{t("c.placeholder")}</span>

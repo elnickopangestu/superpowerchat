@@ -12,7 +12,16 @@ export const dynamic = "force-dynamic";
 export default async function PreferencesPage() {
   const t = getT();
   const session = await getServerSession(authOptions);
+  // Di HP, tujuan yang tidak ada di bottom nav (5 tab) bisa dicapai dari sini.
   const links = [
+    { href: "/settings/profile", label: t("p.edit") },
+    { href: "/wallet", label: t("nav.wallet") },
+    { href: "/dashboard", label: t("nav.dashboard") },
+    { href: "/saved", label: "Tersimpan" },
+    { href: "/leaderboard", label: t("t.leaderboard") },
+    { href: "/global-support", label: t("nav.global") },
+    { href: "/support-war", label: t("nav.war") },
+    ...(session?.user?.role === "ADMIN" ? [{ href: "/admin", label: "Panel Admin" }] : []),
     { href: "/settings/price", label: t("pref.price") },
     { href: "/settings/kyc", label: t("pref.kyc") },
     { href: "/settings/pro", label: t("pref.pro") },

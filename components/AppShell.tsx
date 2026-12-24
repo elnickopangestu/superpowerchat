@@ -47,16 +47,21 @@ const SIDEBAR: Dest[] = [
   { href: "/wallet", label: "nav.wallet", icon: Wallet, auth: true },
 ];
 
-// Bottom nav mobile (island kaca): 3 kiri, (+) di tengah, 3 kanan = 7 tujuan.
+// Bottom nav mobile (island kaca, gaya Threads/Instagram): 2 kiri, (+) di tengah, 2 kanan = 5 tujuan.
+// Pesan dan Dompet pindah ke top bar; Leaderboard ada di header Global.
 const TABS_LEFT: Dest[] = [
+  { href: "/", label: "t.home", icon: Home, match: (p) => p === "/" },
+  { href: "/global", label: "t.global", icon: Globe2 },
+];
+// Untuk pengunjung yang belum masuk.
+const TABS_GUEST: Dest[] = [
+  { href: "/", label: "t.home", icon: Home, match: (p) => p === "/" },
   { href: "/global", label: "t.global", icon: Globe2 },
   { href: "/leaderboard", label: "t.leaderboard", icon: Trophy },
-  { href: "/messages", label: "t.messages", icon: MessageCircle, auth: true },
 ];
 const TAB_CREATE: Dest = { href: "/create", label: "t.create", icon: Plus, auth: true };
 const TABS_RIGHT: Dest[] = [
   { href: "/notifications", label: "t.notif", icon: Heart, auth: true },
-  { href: "/wallet", label: "nav.wallet", icon: Wallet, auth: true },
   { href: "/me", label: "t.profile", icon: User, auth: true, match: (p) => p === "/me" || p.startsWith("/profile/") },
 ];
 
@@ -251,7 +256,7 @@ export function AppShell({ session, children }: { session: NavSession; children:
           </Link>
           {/* Mobile: nama pengguna + panah (gaya Instagram) membuka lembar ganti akun */}
           {session && (
-            <span className="min-w-0 md:hidden">
+            <span className="min-w-0 shrink md:hidden">
               <AccountSwitcher me={session} variant="chip" />
             </span>
           )}
@@ -277,12 +282,36 @@ export function AppShell({ session, children }: { session: NavSession; children:
                 <span className="font-mono text-xs">{rupiahSingkat(session.balance ?? 0)}</span>
               </Link>
             )}
-            <Link href="/search" aria-label={t("nav.search")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden">
-              <Search size={22} />
-            </Link>
-            <Link href="/settings/preferences" aria-label={t("nav.settings")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden">
-              <Settings size={22} />
-            </Link>
+            {session ? (
+              <>
+                {/* Mobile: saldo sebagai pil + ikon Pesan (pindahan dari bottom nav) */}
+                <Link
+                  href="/wallet"
+                  aria-label={`${t("nav.wallet")}: ${rupiahSingkat(session.balance ?? 0)}`}
+                  className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border-strong px-3 text-[13px] font-bold text-ink md:hidden"
+                >
+                  <Wallet size={16} />
+                  <span className="font-mono text-xs">{rupiahSingkat(session.balance ?? 0)}</span>
+                </Link>
+                <Link
+                  href="/messages"
+                  aria-label={t("t.messages")}
+                  aria-current={path.startsWith("/messages") ? "page" : undefined}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden"
+                >
+                  <MessageCircle size={23} strokeWidth={path.startsWith("/messages") ? 2.6 : 2} />
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/search" aria-label={t("nav.search")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden">
+                  <Search size={22} />
+                </Link>
+                <Link href="/settings/preferences" aria-label={t("nav.settings")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken md:hidden">
+                  <Settings size={22} />
+                </Link>
+              </>
+            )}
             <span className="hidden md:contents"><LanguageToggle /></span>
             <span className="hidden md:contents"><ThemeToggle /></span>
             {session ? (
@@ -322,7 +351,7 @@ export function AppShell({ session, children }: { session: NavSession; children:
               "pointer-events-auto mx-auto h-16 w-full max-w-[420px] rounded-full border border-[var(--glass-border)] px-1.5 shadow-lg",
               "bg-[var(--glass)] backdrop-blur-xl backdrop-saturate-150",
               "supports-[not(backdrop-filter:blur(1px))]:bg-surface",
-              session ? "grid grid-cols-7 items-center" : "flex items-center justify-around"
+              session ? "grid grid-cols-5 items-center" : "flex items-center justify-around"
             )}
           >
             {session ? (
@@ -336,7 +365,7 @@ export function AppShell({ session, children }: { session: NavSession; children:
                   className="group mx-auto flex h-12 w-12 items-center justify-center rounded-full"
                 >
                   {/* Area sentuh 48px; lingkaran yang terlihat lebih kecil (36px) */}
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-on-primary shadow-sm transition-transform group-active:scale-95">
+                  <span className="flex h-9 w-11 items-center justify-center rounded-[14px] bg-primary text-on-primary shadow-sm transition-transform group-active:scale-95">
                     <Plus size={20} strokeWidth={2.8} />
                   </span>
                 </Link>
@@ -352,8 +381,9 @@ export function AppShell({ session, children }: { session: NavSession; children:
               </>
             ) : (
               <>
-                <IslandTab d={TABS_LEFT[0]} active={isActive(TABS_LEFT[0], path)} label={t(TABS_LEFT[0].label)} />
-                <IslandTab d={TABS_LEFT[1]} active={isActive(TABS_LEFT[1], path)} label={t(TABS_LEFT[1].label)} />
+                {TABS_GUEST.map((d) => (
+                  <IslandTab key={d.href} d={d} active={isActive(d, path)} label={t(d.label)} />
+                ))}
                 <Link href="/login" className={cn(buttonClasses("default", "sm"), "h-11 px-5")}>
                   {t("nav.login")}
                 </Link>

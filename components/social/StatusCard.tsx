@@ -83,22 +83,33 @@ export function StatusCard({
             </span>
           )}
         </div>
-        <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-5 md:text-[15px] md:leading-6 text-ink">{s.body}</p>
+        <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-[22px] text-ink">{s.body}</p>
 
         {(s.isGlobal || targeted) && (
-          <p className="mt-2 text-xs font-semibold text-ink-muted">
-            {active
-              ? t("s.slots", { n: left, amt: new Intl.NumberFormat("id-ID").format(s.perClaimAmount) })
-              : s.globalState === "FULL"
-              ? t("s.full")
-              : t("s.ended")}
-          </p>
-        )}
-        {showClaim && active && !isMine && !claimed && (!targeted || viewerId === s.targetUserId) && <ClaimBox statusId={s.id} loggedIn={!!viewerId} />}
-        {claimed && !isMine && (
-          <p className="mt-2 text-xs font-bold text-success">
-            {t("s.claimed")} · +{formatRupiah(s.perClaimAmount)}
-          </p>
+          // Kotak Global di dalam kartu: harga per orang, sisa slot, bar progres, lalu Claim.
+          <div className="mt-2 rounded-lg border border-border bg-surface p-3">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="text-sm font-bold text-ink">{formatRupiah(s.perClaimAmount)}/orang</span>
+              <span className="ml-auto text-xs font-semibold text-ink-muted">
+                {active
+                  ? t("s.slots", { n: left, amt: new Intl.NumberFormat("id-ID").format(s.perClaimAmount) })
+                  : s.globalState === "FULL"
+                  ? t("s.full")
+                  : t("s.ended")}
+              </span>
+            </div>
+            {s.targetCount > 0 && (
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-primary-soft" role="progressbar" aria-valuemin={0} aria-valuemax={s.targetCount} aria-valuenow={s.claimedCount} aria-label="Slot terisi">
+                <div className="h-full rounded-full bg-ink" style={{ width: `${Math.min(100, Math.round((s.claimedCount / s.targetCount) * 100))}%` }} />
+              </div>
+            )}
+            {showClaim && active && !isMine && !claimed && (!targeted || viewerId === s.targetUserId) && <ClaimBox statusId={s.id} loggedIn={!!viewerId} />}
+            {claimed && !isMine && (
+              <p className="mt-2 text-xs font-bold text-success">
+                {t("s.claimed")} · +{formatRupiah(s.perClaimAmount)}
+              </p>
+            )}
+          </div>
         )}
         <StatusBar statusId={s.id} eng={eng ?? EMPTY_ENG} loggedIn={!!viewerId} isMine={isMine} canBoost={isMine && s.isGlobal && s.globalState !== "ACTIVE"} share={{ username: s.author.username, body: s.body, isGlobal: s.isGlobal, globalState: s.globalState }} />
         <div className="mt-1 flex items-center gap-3 text-xs text-ink-subtle">

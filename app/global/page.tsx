@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Trophy } from "lucide-react";
+import { Search, Trophy } from "lucide-react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/prisma";
 import { StatusCard } from "@/components/social/StatusCard";
+import { GlobalRow } from "@/components/social/GlobalRow";
 import { SearchBar, PageTitle } from "@/components/social/Tabs";
 import { ViewBeacon } from "@/components/social/ViewBeacon";
 import { claimedSet, engagementMap, followingIds, lazyExpire, statusInclude } from "@/lib/feed";
@@ -37,14 +38,20 @@ export default async function GlobalPage({ searchParams }: { searchParams: { q?:
     <div className="mx-auto max-w-[640px]">
       <PageTitle
         right={
-          <Link href="/leaderboard" aria-label={t("t.leaderboard")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken">
-            <Trophy size={22} />
-          </Link>
+          <span className="flex">
+            <Link href="/search" aria-label={t("nav.search")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken">
+              <Search size={22} />
+            </Link>
+            <Link href="/leaderboard" aria-label={t("t.leaderboard")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-sunken">
+              <Trophy size={22} />
+            </Link>
+          </span>
         }
       >
         {t("t.global")}
       </PageTitle>
       <SearchBar placeholder={t("g.search")} q={q} />
+      {!q && <GlobalRow loggedIn={!!me} />}
       {statuses.length === 0 ? (
         <p className="px-6 py-16 text-center text-sm text-ink-muted">{t("s.empty")}</p>
       ) : (
