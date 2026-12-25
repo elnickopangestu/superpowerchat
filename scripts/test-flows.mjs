@@ -185,7 +185,7 @@ async function main() {
   const refundLedger = await db.ledger.findFirst({ where: { type: "REFUND", referenceId: s8b.data.supportId } });
   check(!!refundLedger && refundLedger.amount === 100000, "Baris Ledger REFUND +100.000 tercatat");
 
-  console.log("\n=== 8. Withdraw: wajib KYC, min 100rb, biaya 1.500 ===");
+  console.log("\n=== 8. Withdraw: wajib KYC, min 100rb, biaya gateway ditanggung Creator ===");
   const w1 = await POSTjson(jar1, "/api/wallet/withdraw", { amount: 100000 });
   check(w1.status === 400 && w1.data.error?.includes("Verifikasi KTP"), "Withdraw sebelum KYC ditolak", JSON.stringify(w1.data));
   const k1 = await POSTjson(jar1, "/api/settings/kyc", {
@@ -196,7 +196,7 @@ async function main() {
   const w2 = await POSTjson(jar1, "/api/wallet/withdraw", { amount: 50000 });
   check(w2.status === 400, "Withdraw di bawah Rp 100.000 ditolak");
   const w3 = await POSTjson(jar1, "/api/wallet/withdraw", { amount: 100000 });
-  check(w3.status === 200 && w3.data.received === 98500, `Withdraw Rp 100.000 sukses, terima Rp 98.500 (biaya 1.500)`, JSON.stringify(w3.data));
+  check(w3.status === 200 && w3.data.fee > 0 && w3.data.received === 100000 - w3.data.fee, `Withdraw Rp 100.000 sukses, biaya gateway dipotong (terima ${w3.data.received})`, JSON.stringify(w3.data));
 
   console.log("\n=== 9. Global Support ke 10 Creator sekaligus ===");
   const g1 = await POSTjson(jar1, "/api/global-support", { totalBudget: 20000, perCreatorAmount: 2000, targetCategory: "ALL", message: "Semangat bikin konten para creator! Ini Support kecil dari aku." });

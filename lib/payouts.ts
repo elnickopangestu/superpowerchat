@@ -5,7 +5,8 @@
 //  3. Status final (COMPLETED/FAILED) tidak bisa berubah lagi; refund dan penyelesaian terjadi sekali.
 //  4. Setiap perubahan Kredit menulis baris Ledger.
 import { db } from "@/lib/prisma";
-import { getSettings } from "@/lib/settings";
+import { getSettings, withdrawFeeConfig } from "@/lib/settings";
+import { computeWithdrawFee } from "@/lib/withdraw-fee";
 import {
   IrisError, approvePayout, createPayout, getPayout, irisEnabled, mapPayoutStatus, nameMatches, resolveBank, validateAccount,
   type IrisPayout,
@@ -35,13 +36,14 @@ export async function requestWithdraw(userId: string, amount: number) {
   const active = await db.payout.count({ where: { userId, status: { in: ACTIVE } } });
   if (active >= MAX_ACTIVE) throw new Error("Masih ada beberapa Withdraw yang diproses. Tunggu selesai dulu.");
 
-  const fee = user.isPro ? 0 : cfg.withdrawFee;
+  // Biaya = biaya gateway untuk penyedia yang aktif (termasuk PPN), ditanggung Creator. Rumus sama dengan form di browser.
+  const provider = await payoutProvider();
+  const fee = computeWithdrawFee(amount, withdrawFeeConfig(cfg, provider, user.isPro));
   const net = amount - fee;
   if (net <= 0) throw new Error("Nominal terlalu kecil setelah biaya.");
 
   // Validasi rekening SEBELUM uang bergerak. Xendit tidak punya validasi nama rekening: hanya kode bank yang dicek.
   let bankCode: string | null = null;
-  const provider = await payoutProvider();
   const live = provider !== "MOCK";
   // Mock = Kredit terpotong tanpa uang terkirim. Di produksi (juga preview) ditolak SEBELUM saldo bergerak.
   if (!live && process.env.NODE_ENV === "production") throw new Error("Withdraw belum tersedia. Hubungi admin.");

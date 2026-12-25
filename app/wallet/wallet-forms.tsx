@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Label, Select } from "@/components/ui/form";
 import { formatRupiah } from "@/lib/utils";
+import { computeWithdrawFee, type WithdrawFeeConfig } from "@/lib/withdraw-fee";
 
 // Nominal sebagai teks supaya kolom bisa dikosongkan (Number("") = 0 membuat "0" tidak bisa dihapus).
 function useAmount(initial: number) {
@@ -119,9 +120,9 @@ export function TopUpForm({ live = false, min = 50000 }: { live?: boolean; min?:
 
 // Form Withdraw: potong saldo, kirim ke rekening terdaftar di KYC (minimum dan biaya dari pengaturan admin).
 export function WithdrawForm({
-  tersedia, isVerified, isPro, minWithdraw = 100000, feeBase = 1500, bank, live = false,
+  tersedia, isVerified, isPro, minWithdraw = 100000, feeConfig, bank, live = false,
 }: {
-  tersedia: number; isVerified: boolean; isPro: boolean; minWithdraw?: number; feeBase?: number;
+  tersedia: number; isVerified: boolean; isPro: boolean; minWithdraw?: number; feeConfig: WithdrawFeeConfig;
   bank?: { name: string; masked: string; holder: string } | null; live?: boolean;
 }) {
   const router = useRouter();
@@ -130,8 +131,10 @@ export function WithdrawForm({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const fee = isPro ? 0 : feeBase;
-  const received = Math.max(0, (Number.isInteger(amount) ? amount : 0) - fee);
+  const nominal = Number.isInteger(amount) ? amount : 0;
+  // Rumus sama dengan server (lib/withdraw-fee.ts): yang terlihat di sini = yang dipotong.
+  const fee = computeWithdrawFee(nominal, feeConfig);
+  const received = Math.max(0, nominal - fee);
 
   if (!isVerified) {
     return (
@@ -185,7 +188,7 @@ export function WithdrawForm({
     <form onSubmit={submit} id="cairkan" className="card p-5 shadow-sm">
       <h2 className="text-base font-bold md:text-lg">Withdraw</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Minimal {formatRupiah(minWithdraw)} · biaya {isPro ? "gratis (PRO)" : formatRupiah(feeBase)}
+        Minimal {formatRupiah(minWithdraw)} · biaya {isPro ? "gratis (PRO)" : "pencairan bank ditanggung kamu"}
         {bank ? "" : " · masuk ke rekening terdaftar di KYC."}
       </p>
       {bank && (
@@ -205,13 +208,25 @@ export function WithdrawForm({
           className="h-11 w-full rounded-md border border-border-strong px-3 font-bold focus:border-accent focus:outline-none focus:shadow-focus"
         />
       </div>
-      <div className="mt-3 rounded-md bg-primary-soft p-3 text-sm">
-        Kamu terima <b>{formatRupiah(received)}</b> {fee > 0 && <span className="text-ink-muted">(biaya {formatRupiah(fee)})</span>}
-      </div>
+      <dl className="mt-3 space-y-1.5 rounded-md bg-primary-soft p-3 text-[15px]" aria-live="polite">
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-ink-muted">Nominal</dt>
+          <dd className="shrink-0 tabular-nums">{formatRupiah(nominal)}</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="min-w-0 text-ink-muted">Biaya pencairan{isPro ? " (PRO)" : ""}</dt>
+          <dd className="shrink-0 tabular-nums">{fee > 0 ? `−${formatRupiah(fee)}` : "Gratis"}</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-3 border-t border-border pt-1.5">
+          <dt className="font-semibold text-ink">Kamu terima</dt>
+          <dd className="shrink-0 font-bold tabular-nums">{formatRupiah(received)}</dd>
+        </div>
+        {!isPro && <p className="pt-1 text-xs text-ink-muted">Biaya bank dan payment gateway (termasuk PPN), dipotong dari nominal.</p>}
+      </dl>
       {error && <div className="mt-3 rounded-md bg-danger-soft p-3 text-sm font-medium text-danger">{error}</div>}
       {success && <div className="mt-3 rounded-md bg-success-soft p-3 text-sm font-medium text-success">{success}</div>}
       <Button type="submit" size="lg" className="mt-4 w-full sm:w-auto" disabled={loading}>
-        {loading ? (live ? "Mengirim ke bank…" : "Memproses payout...") : `Withdraw ${formatRupiah(amount)}`}
+        {loading ? (live ? "Mengirim ke bank…" : "Memproses payout...") : `Withdraw · terima ${formatRupiah(received)}`}
       </Button>
     </form>
   );

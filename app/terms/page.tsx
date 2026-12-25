@@ -29,7 +29,8 @@ export default function TermsPage() {
         </p>
         <p>
           <b>Withdraw.</b> Creator yang sudah terverifikasi (KYC) dapat mencairkan Kredit minimal
-          Rp100.000 dengan biaya Rp1.500 per pencairan (gratis untuk Creator PRO). Nama pemilik rekening harus
+          Rp100.000. Biaya pencairan dari bank dan payment gateway (termasuk PPN) ditanggung Creator, dipotong dari nominal,
+          dan ditampilkan bersama jumlah yang diterima sebelum Creator mengonfirmasi (gratis untuk Creator PRO). Nama pemilik rekening harus
           sama dengan nama pada KTP.
         </p>
         <p>
