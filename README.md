@@ -52,7 +52,7 @@ scripts/test-flows.mjs          # uji end-to-end semua acceptance criteria
 - **Kirim Support** — HANYA database: validasi (≥ Rp 1.000, saldo cukup, pesan lolos filter, > Rp 500.000 wajib receiver Verified) → `kreditTersedia -= amount`, `kreditTerkunci += amount` → Ledger `SUPPORT_SENT`.
 - **Balas Support** — sender `kreditTerkunci -= amount`; receiver `kreditTersedia += 80%`; fee 20% dicatat di Ledger `FEE` milik akun PLATFORM; Ledger receiver `SUPPORT_RECEIVED`.
 - **Expired/Refund** — cron 5 menit: Support `WAITING` lewat 24 jam → `EXPIRED`, kredit kembali 100% → Ledger `REFUND`.
-- **Cairkan Kredit** — min Rp 100.000, wajib KYC `VERIFIED`, biaya Rp 1.500 (gratis utk PRO), `dokuPayout` (mock), Ledger `WITHDRAW`.
+- **Cairkan Kredit** — min Rp 100.000, wajib KYC `VERIFIED`, biaya = biaya gateway termasuk PPN, ditanggung Creator (gratis utk PRO; lihat `lib/withdraw-fee.ts`), `dokuPayout` (mock), Ledger `WITHDRAW`.
 - **Global Support** — per Creator ≥ Rp 1.000, total ≥ Rp 10.000; target sesuai kategori (ALL/GAMING/MASAK/EDUKASI/MUSIK/BISNIS/PRO_ONLY/RANDOM), sisa budget tidak habis dibulatkan (`floor(total/per)`).
 - Tidak ada tabel DOKU Sub Account. Semua perubahan kredit WAJIB menulis baris Ledger (aturan PRD section 3).
 
@@ -80,7 +80,7 @@ Mencakup semua acceptance criteria PRD V1.3 section 9: register/login, top up mo
 ## Keputusan implementasi (deviasi kecil dari PRD, terdokumentasi)
 
 - `User.passwordHash` & `User.category` ditambahkan (dibutuhkan login credentials & fitur kategori leaderboard/target Global Support). Kategori dipilih saat register.
-- PRO withdraw gratis sepenuhnya (implementasi "Withdraw Gratis 1x"); fee Rp 1.500 tetap untuk non-PRO.
+- PRO withdraw gratis sepenuhnya (implementasi "Withdraw Gratis 1x"); non-PRO membayar biaya gateway (Xendit 1% min Rp2.500 + Rp4.000, + PPN; Iris tetap, diatur di /admin/uang).
 - Pembayaran PRO via Mock DOKU Recurring langsung (di luar Kredit) — dicatat di Ledger `PRO_PAYMENT` tanpa mengubah saldo.
 - `/admin` (opsional di PRD) tidak dibuat; data fee platform sudah tersedia via Ledger `FEE`.
 - Kata "donasi/sumbangan" hanya muncul di kalimat footer wajib PRD section 6 (negasi), daftar filter `lib/filter.ts`, dan skrip uji — tidak ada di UI lain (terverifikasi grep).

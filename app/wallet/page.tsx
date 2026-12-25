@@ -7,7 +7,7 @@ import { TopUpForm, WithdrawForm } from "./wallet-forms";
 import { formatLedgerAmount, cn, formatTanggalWaktu, ledgerText, formatRupiah } from "@/lib/utils";
 
 import { payoutProvider, syncPayout } from "@/lib/payouts";
-import { getSettings } from "@/lib/settings";
+import { getSettings, withdrawFeeConfig } from "@/lib/settings";
 import { gatewayEnabled, syncOrder } from "@/lib/payments";
 import { CheckOrderButton } from "@/components/wallet-order-check";
 
@@ -23,7 +23,8 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
   const me0 = await db.user.findUnique({ where: { id: session.user.id } });
   if (!me0) redirect("/login");
   // Withdraw yang masih diproses: tanya Iris sekarang supaya status/saldo langsung terbarui.
-  const payoutLive = (await payoutProvider()) !== "MOCK";
+  const provider = await payoutProvider();
+  const payoutLive = provider !== "MOCK";
   if (payoutLive) {
     const open = await db.payout.findMany({ where: { userId: me0.id, status: "PROCESSING", irisRef: { not: null } }, take: 3, select: { id: true } });
     for (const p of open) await syncPayout(p.id, me0.id).catch(() => null);
@@ -65,7 +66,7 @@ export default async function WalletPage({ searchParams }: { searchParams: { ord
           isVerified={me.kycStatus === "VERIFIED"}
           isPro={me.isPro}
           minWithdraw={cfg.minWithdraw}
-          feeBase={cfg.withdrawFee}
+          feeConfig={withdrawFeeConfig(cfg, provider, me.isPro)}
           bank={bank}
           live={payoutLive}
         />
